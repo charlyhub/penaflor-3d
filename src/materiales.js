@@ -10,6 +10,7 @@ const D = {
   t_vieja: ['teja', '#f2e2cc', 1.72, 2.3, 1, .95], t_roja: ['teja', '#f2b69c', 1.72, 2.3, 1, .9], t_gris: ['teja', '#cfc4b4', 1.72, 2.3, 1, .95], t_uralita: ['chapa', '#a9a8a2', 1.6, 1.6, 1, .95], t_losa: ['sillar', '#cfc8b8', 3, 3, .5, 1],
   adoquin: ['adoquin', '#ffffff', 1.75, 1.75, .8, .92], cemento: ['cemento', '#ffffff', 5, 5, .7, .95], baldosa: ['baldosa', '#ffffff', 1.6, 1.6, .7, .9], tierra: ['tierra', '#ffffff', 4, 4, 1, 1],
   piedra_blanca: ['piedra', '#ffffff', 1.9, 1.9, .7, .95], losa: ['sillar', '#e6dfd2', 2.4, 2.4, .6, .95], hierba: ['arido', '#84b45a', .9, .9, 1, 1],
+  losetas: ['sillar', '#ccd3e2', 1.7, 1.7, .35, .95],
   verde: ['revoco', '#6d7f74', 1.2, 1.2, .5, .75], bloque: ['sillar', '#cfccc2', 1.7, 1.4, .5, 1], piedra_clara: ['piedra', '#fffaf0', 1.7, 1.7, .6, .95], sillar_gris: ['sillar', '#c3c8d2', 3, 3, .8, 1],
   ladrillo_mixto: ['ladrillo', '#e6b69a', 1.56, 1.56, .8, .9], ladrillo_claro: ['ladrillo_claro', '#ffffff', 1.56, 1.56, .8, .9],
   revoco: ['revoco', '#ffffff', 3, 3, .6, 1], t_color: ['teja', '#ffffff', 1.72, 2.3, 1, .95],

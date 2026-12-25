@@ -31,3 +31,4 @@
 - Este, segunda parte, ermita y carreteras: unas 60 vistas de Street View (septiembre de 2025; media calle Rafael Cavestany, de 2012), solo para mirar y medir.
 - Bajada a la piscina: trazado sobre la foto aérea PNOA del IGN y panorámica pública de diciembre de 2022, solo mirada. Relieve: MDT05 del IGN.
 - Cervantes, Unión, Sol y mirador: unas 45 vistas de Street View (septiembre de 2025) y una panorámica pública de 2019, solo para mirar y medir.
+- Parque del Cristo, fuente y báscula: foto aérea PNOA del IGN y unas 20 vistas de Street View de septiembre de 2025, solo para mirar y medir.

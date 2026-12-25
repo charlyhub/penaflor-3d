@@ -106,13 +106,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Del este, primera parte: plaza de Oriente, Dos de Mayo, final de Cantarranas, plaza del Cristo, Cerrada y Triana (fase 4)
 - Vistas de Street View de septiembre de 2025, salvo la calle Cerrada (septiembre de 2012) y dos o tres puntos de Triana (julio de 2013). Pueden haber cambiado.
 - Pabellón municipal (217): la altura de la nave sale de unos 11,8 m con dos medidas que coinciden, pero falta el LiDAR. El Catastro no separa la parte baja de la nave: el corte entre las dos es aproximado. Faltan la fila de ventanas altas, la banda blanca, el porche de la entrada y el rótulo.
-- Ermita del Cristo de las Eras (135): ya tiene porche con columnas y rejas, espadaña y pilares redondos. La altura de la nave y de la espadaña y el fondo del porche son aproximados. Faltan la cruz de piedra, los setos y el escalón de la entrada.
+- Ermita del Cristo de las Eras (135): ya tiene porche con columnas y rejas, espadaña y pilares redondos. La altura de la nave y de la espadaña y el fondo del porche son aproximados. La cruz, los setos y el escalón ya están (ver el parque del Cristo).
 - Calle Triana: las casas de arriba se vieron desde la calle de abajo, por encima de un muro. Las alturas de sus huecos pueden fallar 50 cm. En la 309, puerta y ventana de ese lado están colocadas a ojo.
 - Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123, y las ventanas del pabellón hacia la plaza.
 - Paredes que no se han visto y están lisas: 213 (norte), 115 (oeste), 207 (este), 209 (este), 214 (norte y sur), 299 (extremo este), 300, 303-306 (lado de la calle Sol), 312, 317, 218 (oeste), 219 (sur), 223, 226, 228, 229 y 394.
 - Solares y huertos con tapia supuesta: entre la 213 y la 214 (en la realidad, un patio abierto con muro de ladrillo), entre la 315 y la 314, y las ruinas con hiedra de la calle Triana.
 - El muro de contención de Triana con su remate de bloque, la barandilla y las escaleras: pendientes, con las tapias.
-- Falta el arbolado: plaza del Cristo, delante de la 122 y junto a la 219.
+- Falta el arbolado delante de la 122 y junto a la 219.
 
 ## Del este, segunda parte: Rafael Cavestany, final de Mayor y curva de la carretera (fase 4)
 - De la mitad de Rafael Cavestany hacia el este solo hay vistas de septiembre de 2012 (casas 28 a 34, 140, 141, 145, 146, 149 a 151). Lo demás, de septiembre de 2025.
@@ -143,3 +143,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La 38 tiene en la realidad porche y galería abiertos; aquí es una fachada plana. Sus ventanas de arco hacia Hospital están a ojo.
 - Sin ver: lado del valle de la 157, 158, 159, 160, 239 y 240; 239 y 240 al oeste; 2 y 39; 245 y 325 por detrás.
 - Quedan sin ninguna puerta ni ventana, por no verse desde la calle o ser corrales: 1, 2, 19, 39, 40, 62, 70, 106, 175, 182, 201, 205, 245, 269, 270, 272, 281, 293 a 296, 321, 323, 325, 327.
+
+## Del parque del Cristo, la fuente y la báscula (fase 4, mobiliario)
+- La planta (pavimento, cancha, juegos, báscula, jardín) sale de la foto aérea; las alturas, de vistas de septiembre de 2025. Error probable de los objetos sueltos: 50 cm a 1 m.
+- Los columpios y torres de juegos son formas sencillas, no copias de los reales. Faltan los aparatos de ejercicio, los aparcabicis y un balancín.
+- Báscula: losa y marco. No se ha visto si la caseta de pesaje es la del este o la del oeste.
+- Fuente: pared, bolas, pilón y asientos medidos. El número y la forma de los caños no se distinguen: se han puesto dos.
+- El panel luminoso se ha dejado en gris, sin imagen.
+- Macetas y bancos: situados por las manchas de la foto aérea; puede que alguno se haya movido.
+- Faroles de pared añadidos: 184, 180, 136 (dos) y 230. Hay otro al principio de la calle Mayor, por el oeste, que no se ha podido situar.
+- El patio detrás de la fuente de la ermita y la tapia del jardín de los cipreses siguen con altura supuesta.
