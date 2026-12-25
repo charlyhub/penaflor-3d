@@ -7,3 +7,5 @@ copias/
 datos/original/
 fotos/
 notas/
+# se vuelven a crear con herramientas/02_plano.py
+planos/
