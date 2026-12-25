@@ -2,6 +2,7 @@ import * as T from 'three'
 import paquete from '../datos/escena.txt?raw'
 import { preparar } from './materiales.js'
 import { mundo } from './mundo.js'
+import PENAS from '../datos/penas.json'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
 const E = await new Response(new Blob([bytes(paquete)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 const REL = new Int16Array(bytes(E.relieve.d).buffer), RN = E.relieve.n
@@ -82,9 +83,20 @@ $('nota').firstElementChild.onsubmit = async e => {
 }
 $('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('senalar').hidden = $('modos').hidden = false; if (tactil) pal.style.display = 'block'; else captura() }
 let antes = 0
+// ---- nombre de la calle, en pequeno, abajo a la derecha ----
+const NO = E.nombres, rotulo = Uint8Array.from(atob(NO.d), c => c.charCodeAt(0)); let visto = '', candidato = '', desde = 0
+const calleEn = (x, y) => { const i = Math.floor((x - NO.x) / NO.p), j = Math.floor((NO.y - y) / NO.p); return i < 0 || j < 0 || i >= NO.nx || j >= NO.ny ? '' : NO.n[rotulo[j * NO.nx + i] - 1] || '' }
+function rotula(t) {                                         // espera un momento para que no baile en los cruces
+  const p = PENAS.sitios.find(s => Math.hypot(s[1] - pos.x, s[2] - pos.y) < 8), k = calleEn(pos.x, pos.y) + '|' + (p ? 'Peña ' + p[0] : '')
+  if (k !== candidato) { candidato = k; desde = t } if (k === visto || t - desde < 350) return
+  visto = k; const [c, q] = k.split('|'), e = $('calle'); e.classList.toggle('v', !!(c || q)); if (!c && !q) return
+  e.textContent = c; if (q) { const s = document.createElement('small'); s.textContent = q; e.append(s) }
+}
+$('penas').textContent = PENAS.nombres.join(' · ')
 function bucle(t, mudo) {
   const dt = Math.max(.001, Math.min(.05, (t - antes) / 1000)); antes = t
   if (activo && $('nota').hidden) {
+    rotula(t)
     const k = (a, b) => (teclas.has(a) || teclas.has(b) ? 1 : 0); let f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y, l = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + mando.x; const d = Math.hypot(f, l)
     if (d > 1) { f /= d; l /= d }
     const M = MODOS[modo === 0 && k('ShiftLeft', 'ShiftRight') ? 1 : modo], s = Math.sin(giro), c = Math.cos(giro); if (modo === 2) { l *= .35; if (f < 0) f *= .25 }
@@ -98,6 +110,6 @@ function bucle(t, mudo) {
 }
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
   S.add(mundo(E, m, H)); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cam.rotation.set(b, a, 0); R.render(S, cam) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos }
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cam.rotation.set(b, a, 0); R.render(S, cam) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })

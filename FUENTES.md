@@ -21,3 +21,7 @@
 ## Fase 4
 - Calle Mayor: 41 vistas de Street View (septiembre de 2025), solo para mirar y medir. No se ha guardado ni usado ninguna imagen en el proyecto.
 - Plaza del ayuntamiento y calles que salen de ella: 36 vistas de Street View (septiembre de 2025), solo para mirar y medir. Posición del jardín contrastada con la foto aérea PNOA 2023 (IGN).
+- Plaza del Salvador y sus calles: 41 vistas de Street View (septiembre de 2025), solo para mirar y medir.
+- Nombres de las calles: direcciones INSPIRE del municipio 47116, Dirección General del Catastro (`datos/original/catastro/A.ES.SDGC.AD.47116.zip`, 22 KB). Se miró Google Maps solo para comparar nombres.
+- Nombre y estado de la iglesia del Salvador: P. M. Escudero Díez, «Un retablo desaparecido de Antonio Vázquez en Peñaflor de Hornija», Universidad de Cantabria.
+- Peñas: programas de las fiestas del Cristo de las Eras de 2018, 2019, 2022, 2023 y 2024, en La Mar de Campos (lamardecampos.org).

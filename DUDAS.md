@@ -39,7 +39,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Street View de la zona de la calle Rafael Cavestany (casas 31-33 y 149-151) es de 2012: puede haber cambiado.
 - Relieve: el dato oficial da un punto cada 5 m y sin decimales. Está suavizado; las cuestas y muros de contención de Triana, Sol y Fuente son aproximados.
 - Tapias y muretes: puestos en el borde de las parcelas, con altura supuesta (2,2 m y 0,9 m).
-- Pavimento: adoquín en la plaza de la iglesia y en la de Cantarranas; en el resto, cemento. Solo se ha visto en parte.
+- Pavimento: adoquín en la plaza de la iglesia y en la del Salvador; en el resto, cemento. Solo se ha visto en parte.
 - Las calles de las afueras se ven, pero todavía no se pueden pasear.
 
 ## De la calle Mayor (fase 4)
@@ -61,3 +61,21 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La fuente es sencilla: el detalle queda para la fase 6, igual que el escudo, el reloj y las banderas del ayuntamiento.
 - La tapia de la 266 tiene pintadas con nombres de quintos: no se han puesto.
 - Adoquín: el dibujo de franjas claras del suelo no se ha hecho.
+
+## De la plaza del Salvador y sus calles (fase 4)
+- Hasta ahora se la llamaba aquí «plaza de Cantarranas». En el Catastro es la plaza del Salvador; la calle Cantarranas pasa por su lado norte.
+- 22 edificios medidos en Street View (septiembre de 2025). Error probable de 20-40 cm en la plaza y de hasta 1 m a lo largo de la fachada en las calles estrechas (278, 282, 277, 286, 287, 288, 290, 300, 301).
+- Iglesia del Salvador, en ruinas: el Catastro solo da la parcela, no el edificio. La planta de la torre y de la cabecera se ha deducido cruzando vistas y la foto aérea (error probable: 1 m). Altura de la torre: unos 11,9 m; muro norte: 5,3 m; espadaña: 9,7 m.
+- No se han visto el muro sur de la ruina, el interior ni lo que hay detrás: hechos sencillos y con altura supuesta.
+- Existe un plano de la iglesia de 1996 en la Biblioteca Digital de Castilla y León. No se ha descargado. Serviría para la fase 6.
+- Las vallas verdes apiladas contra el muro norte parecen provisionales: no se han puesto.
+- Tapias de la 284, la 285, la 210 y la 264: siguen con altura y material supuestos. La de la 264 es de bloque en la realidad.
+- Casas vistas solo en parte: 206, 277, 282, 289, 300 y el lateral de la 264.
+- No se han puesto rótulos, placas, pintadas ni coches.
+
+## De los nombres de las calles
+- Salen de las direcciones del Catastro, que pueden ser antiguas. Falta comprobar con las placas: General Franco, avenida y travesía de José Antonio, y Valdematilla (Google la llama Triana).
+- El límite entre dos calles es aproximado: manda el portal más cercano.
+
+## De las peñas
+- Los nombres salen de programas de fiestas de 2018 a 2024: puede faltar alguna o haber desaparecido otra. No se sabe dónde está cada local.

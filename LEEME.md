@@ -7,3 +7,4 @@
 - **Medidas de cada pared:** un archivo por calle en `datos/fachadas/`. **Material, color y altura de cada casa:** `datos/fachadas/muros.json`.
 - **Rehacer:** `python herramientas/04_escena.py . datos/original/foto-aerea` y `npm run build` (necesita numpy, shapely y opencv).
 - **Versiones:** el historial está en git, solo en este ordenador. `paseo.html`, las fotos, las notas y los datos originales quedan fuera.
+- **Nombres de las calles:** `datos/calles.json` (se rehace con `herramientas/05_calles.py`). **Peñas:** `datos/penas.json`; para situar una, añadir `["nombre", x, y]` en `sitios`. **Árboles, farolas, bancos y fuente:** `datos/mobiliario.json`.

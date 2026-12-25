@@ -1,0 +1,19 @@
+{
+ "_ayuda": "nombres: las que salen en los programas de fiestas. sitios: [nombre,x,y] cuando se sepa donde esta cada local.",
+ "fuente": "Programas de las fiestas del Cristo de las Eras de 2018 a 2024, publicados en La Mar de Campos (lamardecampos.org)",
+ "nombres": [
+  "El Cachivache",
+  "El Descontrol",
+  "El Desfase",
+  "El Puño",
+  "El Rancho",
+  "El Recuerdo",
+  "El Trillo",
+  "Gran Hermano",
+  "La Cuba",
+  "La Farra",
+  "La Muralla",
+  "La Zarza"
+ ],
+ "sitios": []
+}
