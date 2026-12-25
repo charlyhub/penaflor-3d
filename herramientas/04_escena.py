@@ -59,17 +59,46 @@ for v in MU.values():
     if v['color']!='#ffffff': v['color']=suave(v['color'])
     if 'zoc' in v and v['zoc'][2]!='#ffffff': v['zoc'][2]=suave(v['zoc'][2])
 M=np.array(Image.open(R/'datos/mdt05.tif')).astype(np.float32)-839.6
-M=cv2.GaussianBlur(M,(0,0),1.3)                     # el original viene redondeado a 1 m
+M0=M.copy(); M=cv2.GaussianBlur(M,(0,0),1.3)                     # el original viene redondeado a 1 m
 PRUEBA=Polygon([(-58,-12),(-60,30),(-35,36),(5,38),(28,-12),(21,-47),(-12,-50),(-36,-22)])
 gx0,gy0=333500-OX,4621400-OY                         # esquina noroeste
 for j in range(640):
     for i in range(640):
         x,y=gx0+5*i+2.5,gy0-5*j-2.5
         if -100<x<70 and -90<y<80:
-            t=min(1,PRUEBA.distance(Point(x,y))/24); M[j,i]*=t*t*(3-2*t)
-def H(x,y):
+            t=min(1,PRUEBA.distance(Point(x,y))/24); M[j,i]*=t*t*(3-2*t); M0[j,i]*=t*t*(3-2*t)
+def Hg(x,y,M=M):                                     # relieve oficial, un punto cada 5 m
     u=(x-gx0)/5-.5; v=(gy0-y)/5-.5; i=int(u); j=int(v); u-=i; v-=j
     return float((M[j,i]*(1-u)+M[j,i+1]*u)*(1-v)+(M[j+1,i]*(1-u)+M[j+1,i+1]*u)*v)
+# Calles llanas a lo ancho. El relieve oficial mezcla la calle con la ladera de al lado: aqui se da a cada calle la cota de su lado firme
+PB=box(-690,-510,1130,910)
+CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02))
+fx0,fy0,fnx,fny=-170,170,600,420                     # cuadricula fina de 1 m
+FX,FY=np.meshgrid(fx0+np.arange(fnx),fy0-np.arange(fny))
+def tabla(M):
+    u=(FX-gx0)/5-.5; v=(gy0-FY)/5-.5; i=u.astype(int); j=v.astype(int); u=u-i; v=v-j
+    return (M[j,i]*(1-u)+M[j,i+1]*u)*(1-v)+(M[j+1,i]*(1-u)+M[j+1,i+1]*u)*v
+import shapely
+nuc=unary_union([loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(15).buffer(-6)
+nuc=unary_union([Polygon(g.exterior) for g in pols(nuc) if g.area>2500])
+ms=shapely.contains_xy(CALLE.intersection(nuc).buffer(.45),FX,FY)
+base=tabla(M); fino=tabla(cv2.GaussianBlur(M0,(0,0),.55)).astype(np.float32)
+disco=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
+m9=cv2.dilate(fino,disco(8)); m20=cv2.dilate(fino,disco(19)); t_=np.clip((m20-m9-1)/2,0,1)       # t=1: calle a media ladera; t=0: calle en el borde del llano
+cota=np.where(ms,(m9-.3)*(1-t_)+fino*t_,0).astype(np.float64); cerca0=np.hypot(FX-(-14),FY-(-6))
+for _ in range(260):                                 # se reparte solo por dentro de las calles, sin cruzar casas
+    s=np.zeros_like(cota); n_=np.zeros_like(cota)
+    for a,b in ((0,1),(0,-1),(1,1),(1,-1)):
+        s+=np.roll(cota*ms,b,a); n_+=np.roll(ms,b,a)
+    cota=np.where(ms,cota+.2*(s-n_*cota),0)
+d_,lab=cv2.distanceTransformWithLabels((~ms).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+val=np.zeros(lab.max()+1); val[lab[ms]]=cota[ms]; q_=np.clip((d_-2.2)/5,0,1); q_=q_*q_*(3-2*q_)
+bo=np.minimum.reduce([FX-fx0,fx0+fnx-1-FX,fy0-FY,FY-(fy0-fny+1)])/10; bo=np.clip(bo,0,1)
+FI=np.round(((val[lab]*(1-q_)+base*q_)*bo+base*(1-bo))*100).astype(int)
+def H(x,y):
+    u=x-fx0; v=fy0-y; i=math.floor(u); j=math.floor(v)
+    if i<0 or j<0 or i>fnx-2 or j>fny-2: return Hg(x,y)
+    u-=i; v-=j; return float((FI[j,i]*(1-u)+FI[j,i+1]*u)*(1-v)+(FI[j+1,i]*(1-u)+FI[j+1,i+1]*u)*v)/100
 FO=np.zeros((5600,7200,3),np.uint8)
 for x in (334300,335200):
     for y in (4619150,4619850): FO[(4620550-y-700)*4:(4620550-y)*4,(x-334300)*4:(x-334300+900)*4]=cv2.imread(str(ORI/f'pnoa_{x}_{y}.jpg'))
@@ -87,6 +116,11 @@ esp=[]                                              # cuerpos: dict(pol,planos,t
 def halves(g,alto,n,med):                           # diferencia de luz entre las dos aguas si la cumbrera va en ese sentido
     A=g.intersection(semiplano(-med,*n)); B=g.difference(semiplano(-med,*n)); a,b=muestra(A,alto) if A.area>4 else None,muestra(B,alto) if B.area>4 else None
     return 0 if a is None or b is None else abs(np.median(a[:,0])-np.median(b[:,0]))
+def pie(g,cen):                                      # cota desde la que se mide la altura: la calle a la que da la casa
+    b=g.boundary.intersection(CALLE.buffer(.7))
+    if b.length<1.5: return H(*cen)
+    n=max(4,int(b.length)); v=[H(*b.interpolate((i+.5)/n,normalized=True).coords[0]) for i in range(n)] if b.geom_type=='LineString' else [H(*q.interpolate(u).coords[0]) for q in getattr(b,'geoms',[b]) if q.length>.1 for u in np.arange(min(.5,q.length/2),q.length,1.)]
+    return float(np.percentile(v,75))
 def gen(casa,pol,alto,muro=None,teja=None,s=.3):
     mu=MU.get(casa)
     for g in pols(pol):
@@ -101,7 +135,7 @@ def gen(casa,pol,alto,muro=None,teja=None,s=.3):
         for n in (np.array([-t[1],t[0]]),t):
             v=C2@n; op.append((halves(g,alto,n,(v.min()+v.max())/2),n,v.min(),v.max()))
         k=1 if casa in PIN else 0 if any(f['casa']==casa for f in FN) else 1 if op[1][0]>8 and op[1][0]>1.7*op[0][0] and op[1][3]-op[1][2]<14 else 0   # la foto manda si es clara
-        _,n,v0,v1=op[k]; D=v1-v0; p=s if D<13 else .2 if D<20 else .14; z0=H(*cen)
+        _,n,v0,v1=op[k]; D=v1-v0; p=s if D<13 else .2 if D<20 else .14; z0=pie(g,cen)
         P=[(z0+alto-p*v0,p*n[0],p*n[1]),(z0+alto+p*v1,-p*n[0],-p*n[1])]
         esp.append(dict(casa=casa,pol=g,planos=P,teja=teja or 'auto',muro=muro or (mu['mat'] if mu else 'revoco'),color=None if muro else (mu['color'] if mu else None),zoc=None if muro else (mu or {}).get('zoc'),vuelo=.3,alto=alto))
 def gen_antiguo(casa,pol,alto,muro=None,teja=None,s=.3):
@@ -111,8 +145,6 @@ def gen_antiguo(casa,pol,alto,muro=None,teja=None,s=.3):
         c=g.minimum_rotated_rectangle.centroid.coords[0]; h=zlib.crc32(f'{casa}{round(c[0])}'.encode())
         P=[plano(r[i],r[(i+1)%4],alto,s,c),plano(r[(i+2)%4],r[(i+3)%4],alto,s,c)]
         esp.append(dict(casa=casa,pol=g,planos=P,teja=teja or ['vieja','vieja','gris','roja'][h%4],muro=muro or ['g_adobe','g_crema','g_claro','g_ocre','g_gris'][h//7%5],vuelo=.25))
-PB=box(-690,-510,1130,910)
-CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02))
 ALT={0:2.5,1:4.0,2:6.2,3:8.6}                         # medianas de lo medido
 porcasa={}
 for x in F['cuerpos']: porcasa.setdefault(x['casa'],[]).append(x)
@@ -121,6 +153,11 @@ for c in C:
     n=c['n']
     if n in F['quitar'] or n==71: continue
     partes=[(i,p['plantas'],unary_union([loc(g) for g in p['poligonos']])) for i,p in enumerate(c['partes'])]
+    if c['n'] not in porcasa:                        # las tiras de menos de 1,2 m se juntan con el cuerpo de al lado de las mismas plantas
+        for q in sorted(partes,key=lambda q:q[2].area):
+            if len(partes)<2 or not q[2].buffer(-.6).is_empty: continue
+            v=max((r for r in partes if r[0]!=q[0] and r[1]==q[1]),key=lambda r:r[2].buffer(.05).intersection(q[2]).area,default=None)
+            if v and v[2].distance(q[2])<.05: partes=[(r[0],r[1],unary_union([r[2],q[2]]).buffer(.02).buffer(-.02)) if r[0]==v[0] else r for r in partes if r[0]!=q[0]]
     usados=set()
     for x in porcasa.get(n,[]):
         if 'extra' in x:
@@ -143,6 +180,8 @@ for c in C:
         if h and pl==mx and pol.distance(CALLE)<.7: al=h
         elif h and pl<mx: al=min(al,h-.4)
         if fr and n in ALF: al=ALF[n]
+        to=[(LineString([f['a'],f['b']]).buffer(.35).intersection(pol).area,f['alto']) for f in FN if f['casa']==n and f.get('alto')]     # alturas distintas segun la calle a la que da cada parte
+        if to and max(to)[0]>.25: al=max(to)[1]
         if fr and n in CORT:                         # una finca con varias fachadas de distinta altura
             fs=[f for f in FN if f['casa']==n]; A=np.array(fs[0]['a']); w=np.array(fs[-1]['b'])-A; w=w/np.linalg.norm(w); u0=-60
             for u1,al_ in CORT[n]:
@@ -213,7 +252,7 @@ for f in FN:                                         # paredes nuevas: el perfil
     A,B=np.array(f['a'],float),np.array(f['b'],float); L=np.linalg.norm(B-A); w=(B-A)/L; nn=np.array([-w[1],w[0]]); S_=LineString([A,B])
     cs=[e for e in esp if e['casa']==f['casa'] and e['pol'].distance(S_)<.4]
     if not cs: print('SIN CUERPO',f['casa']); cs=[min((e for e in esp if e['casa']==f['casa']),key=lambda e:e['pol'].distance(S_))]
-    u_=unary_union([e['pol'] for e in cs]); m=(A+B)/2; f['n']=[round(float(v),5) for v in (-nn if u_.buffer(.05).contains(Point(m+nn*.7)) else nn)]
+    u_=unary_union([e['pol'] for e in cs]); m=(A+B)/2; f['n']=[round(float(v),5) for v in (-nn if u_.buffer(.05).contains(Point(m+nn*.3)) else nn)]
     h=[H(*(A+w*L*t)) for t in (0,.25,.5,.75,1)]; f['h']=round(sum(h)/5,3); f['hm']=round(min(h)-f['h']-.5,3)
     tr=[]
     for e in cs:
@@ -317,7 +356,7 @@ for j in range(1,ny-1):
         if rot[j,i]:
             v=[a for a in rot[j-1:j+2,i-1:i+2].ravel() if a]; m_=max(set(v),key=v.count); fil[j,i]=m_ if v.count(m_)>=5 else rot[j,i]
 nombres={'x':gx,'y':gy,'p':gp,'nx':nx,'ny':ny,'n':NOM,'d':base64.b64encode(fil.tobytes()).decode()}
-(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
 from collections import Counter
 print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))
