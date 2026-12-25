@@ -14,6 +14,7 @@ button{font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 18px;bord
 button:focus-visible,textarea:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
 button.b{background:#ded3bf;color:#2b2620}
 #senalar{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#f6efe2ee;color:#2b2620}
+#modos{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;border-radius:7px;overflow:hidden;background:#f6efe2ee}#modos button{background:none;color:#2b2620;border-radius:0;padding:10px 14px}#modos button[aria-pressed=true]{background:#8a3f26;color:#fff}
 #palanca{position:fixed;left:26px;bottom:max(30px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#fff4;border:2px solid #fff9;display:none;touch-action:none}
 #palanca i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc}
 #aviso{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620e6;color:#fff;padding:9px 15px;border-radius:7px;display:none;max-width:88vw;text-align:center}
@@ -23,13 +24,14 @@ textarea{width:100%;height:96px;font:16px system-ui;padding:9px;border:1px solid
 </style></head><body>
 <div id="mira"></div>
 <button id="senalar" hidden>Señalar</button>
+<div id="modos" role="group" aria-label="Cómo te mueves" hidden><button data-m="0" aria-pressed="true">Andar</button><button data-m="1" aria-pressed="false">Correr</button><button data-m="2" aria-pressed="false">Bici</button></div>
 <div id="palanca" aria-hidden="true"><i></i></div>
 <div id="aviso" role="status"></div>
 <div id="inicio"><div>
 <h1>Peñaflor de Hornija</h1>
-<p>El pueblo entero. La calle Hospital y la plaza de la iglesia ya tienen puertas y ventanas; el resto, de momento, solo muros y tejados.</p>
-<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Mayúsculas para ir más deprisa. Con la tecla N señalas algo que esté mal. Esc suelta el ratón.</p>
-<p class="dedo">Camina con el círculo de la izquierda y mira arrastrando el dedo. Con «Señalar» apuntas algo que esté mal.</p>
+<p>El pueblo entero. Las calles Mayor y Hospital y la plaza de la iglesia ya tienen puertas y ventanas; el resto, de momento, solo muros y tejados.</p>
+<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2 y 3 eliges andar, correr o bici; con Mayúsculas corres mientras la pulsas. Con la tecla N señalas algo que esté mal. Esc suelta el ratón.</p>
+<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Arriba eliges andar, correr o bici. Con «Señalar» apuntas algo que esté mal.</p>
 <button id="entrar" disabled>Preparando la calle…</button>
 <p class="fino" style="margin:16px 0 0">Recreación con errores posibles. Edificios y parcelas: Dirección General del Catastro. Relieve y foto aérea: PNOA, CC-BY 4.0 scne.es. Texturas propias.</p>
 </div></div>

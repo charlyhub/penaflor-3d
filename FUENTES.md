@@ -1,0 +1,22 @@
+# Fuentes
+
+- Edificios y parcelas: Dirección General del Catastro, servicio INSPIRE, archivos del 21-08-2026 (municipio 47116).
+- Foto aérea: PNOA, vuelo de julio de 2023, 25 cm por punto. CC-BY 4.0 scne.es
+- Relieve: modelo digital del terreno del IGN, un dato cada 5 m. CC-BY 4.0 scne.es
+- Fotos de Wikimedia Commons, autora Lourdes Cardenal, 25-05-2008:
+  - Ayuntamiento, CC BY-SA 4.0
+  - Iglesia, CC BY-SA 3.0
+- Pendiente: LiDAR-PNOA-cob3, 2025. CC-BY 4.0 scne.es
+
+## Fase 2
+- Street View (septiembre de 2025): solo para mirar y medir. No se ha guardado ni usado ninguna imagen en el proyecto.
+- Foto de la iglesia de Wikimedia: solo como referencia, no aparece en el paseo.
+- Texturas: propias, dibujadas por ordenador (`herramientas/03_texturas.py`).
+- Three.js, licencia MIT.
+
+## Fase 3
+- Foto aérea del entorno (3,2 x 3,2 km): PNOA, CC-BY 4.0 scne.es
+- Street View: 35 vistas miradas para apuntar materiales y medir aleros (septiembre de 2025, salvo una de 2012). No se ha guardado ni usado ninguna imagen en el proyecto.
+
+## Fase 4
+- Calle Mayor: 41 vistas de Street View (septiembre de 2025), solo para mirar y medir. No se ha guardado ni usado ninguna imagen en el proyecto.

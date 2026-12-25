@@ -9,6 +9,8 @@ const D = {
   g_adobe: ['adobe', '#f0e6d6', 4, 4, .8, 1], g_crema: ['revoco', '#e4dac2', 3, 3, .5, 1], g_claro: ['revoco', '#ddd6c8', 3, 3, .5, 1], g_ocre: ['revoco', '#dfc8a4', 3, 3, .5, 1], g_gris: ['revoco', '#bdb5a8', 3, 3, .5, 1],
   t_vieja: ['teja', '#f2e2cc', 1.72, 2.3, 1, .95], t_roja: ['teja', '#f2b69c', 1.72, 2.3, 1, .9], t_gris: ['teja', '#cfc4b4', 1.72, 2.3, 1, .95], t_uralita: ['chapa', '#a9a8a2', 1.6, 1.6, 1, .95], t_losa: ['sillar', '#cfc8b8', 3, 3, .5, 1],
   adoquin: ['adoquin', '#ffffff', 1.75, 1.75, .8, .92], cemento: ['cemento', '#ffffff', 5, 5, .7, .95], baldosa: ['baldosa', '#ffffff', 1.6, 1.6, .7, .9], tierra: ['tierra', '#ffffff', 4, 4, 1, 1],
+  verde: ['revoco', '#6d7f74', 1.2, 1.2, .5, .75], bloque: ['sillar', '#cfccc2', 1.7, 1.4, .5, 1], piedra_clara: ['piedra', '#fffaf0', 1.7, 1.7, .6, .95], sillar_gris: ['sillar', '#c3c8d2', 3, 3, .8, 1],
+  ladrillo_mixto: ['ladrillo', '#e6b69a', 1.56, 1.56, .8, .9], ladrillo_claro: ['ladrillo_claro', '#ffffff', 1.56, 1.56, .8, .9],
   revoco: ['revoco', '#ffffff', 3, 3, .6, 1], t_color: ['teja', '#ffffff', 1.72, 2.3, 1, .95],
   campo: ['campo', '#ffffff', 1, 1, 0, 1], lejos: ['campo_lejos', '#ffffff', 1, 1, 0, 1],
   madera: ['madera', '#ffffff', 1.1, 2.4, 1, .85], chapa: ['chapa', '#ffffff', 1.3, 1.3, 1, .55], liso: [null, '#ffffff', 1, 1, 0, .8], metal: [null, '#ffffff', 1, 1, 0, .5], vidrio: [null, '#ffffff', 1, 1, 0, .12]

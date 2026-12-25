@@ -1,0 +1,53 @@
+# Dudas y cosas sin comprobar
+
+Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
+
+## Decisiones tomadas por defecto (se pueden cambiar)
+- Zona: todo el casco.
+- Para quién: solo el dueño del proyecto. No se publica nada.
+- Calle de prueba (fase 2): plaza de Santa María, alrededor de la iglesia (71), y una calle que salga de ella.
+
+## Del plano (fase 1)
+- Cada número es un edificio del Catastro. Incluye naves, corrales y almacenes, no solo viviendas.
+- Hay tejados en la foto aérea que no tienen edificio en el Catastro. Falta repasarlos uno a uno.
+- Edificios sin plantas sobre el suelo según el Catastro: 401, 432.
+- Marcados por el Catastro como en mal estado o en ruina: 42, 87, 258, 333, 381, 382, 394, 405, 407, 410, 413, 422, 435.
+- El ayuntamiento es el edificio 188 (visto en Street View de septiembre de 2025: balcón, banderas y escudo). La iglesia (71) se ha reconocido por su forma en la foto aérea.
+- Las dos fotos de Wikimedia son de 2008: puede haber cambios desde entonces.
+- Las plantas del Catastro no dan metros ni forma del tejado. Para eso hace falta el LiDAR.
+
+## Pendiente
+- LiDAR 2025: archivos 334-4620 y 335-4620.
+
+## De la prueba (fase 2, calle Hospital)
+- El edificio 62 está en el Catastro y en la foto aérea de 2023, pero en Street View de septiembre de 2025 parece un solar vallado. Se ha dejado como solar.
+- Entre la 183 y la 177 hay una casa (parcela 5098207UM3159N) que no tiene edificio en el Catastro. Se ha hecho unida a la 183.
+- La 183 figura con una planta, pero su fachada tiene dos.
+- Huecos y alturas medidos desde Street View (septiembre de 2025) con las paredes del Catastro como regla. Error probable: 20-30 cm; más en las zonas altas de la iglesia. Falta contrastarlo con el LiDAR.
+- Pendientes y fondos de los tejados: a ojo con la foto aérea.
+- Casas sin puertas ni ventanas: aún sin mirar. Su altura sale del número de plantas y su color es inventado.
+- Lado norte de la iglesia, traseras y patios: sin ver, hechos sencillos.
+- Suelo llano: el relieve oficial marca más o menos 1 m de desnivel en la zona.
+- Pavimento de la calle Mayor y de las calles del fondo: supuesto.
+
+## Del pueblo entero (fase 3)
+- Sin LiDAR, las alturas salen de medir aleros en Street View (error probable: 50-70 cm). Donde no se pudo, se usa la mediana de lo medido: 4,0 m con una planta, 6,2 m con dos y 8,6 m con tres.
+- Se probó a medir alturas con la inclinación de los tejados en la foto aérea. No es fiable y se descartó.
+- Color y material de pared sin ver (color neutro): 1-7, 9, 12-13, 16, 19-25, 28-30, 34, 37-40, 56, 58, 69-70, 76-78, 84, 87, 90, 92-93, 100, 102-103, 113-119, 122-125, 127, 132-138, 140-148, 152-156, 161, 172-173, 175, 181-182, 185, 187-189, 193, 195-196, 198, 201-203, 205-207, 213, 216, 218, 222-228, 230-244, 251, 257, 261, 270-272, 275-278, 281, 284-287, 289, 291, 293-299, 311-312, 316, 318, 323, 329-331, y todas las naves de las afueras (332 en adelante).
+- Color y material de tejado: sacados de la foto aérea de 2023. El sentido de las aguas es una deducción: alero hacia la calle, salvo que la foto diga otra cosa.
+- El color de la pared visible se ha puesto en toda la casa, también en laterales y traseras que no se han visto.
+- Street View de la zona de la calle Rafael Cavestany (casas 31-33 y 149-151) es de 2012: puede haber cambiado.
+- Relieve: el dato oficial da un punto cada 5 m y sin decimales. Está suavizado; las cuestas y muros de contención de Triana, Sol y Fuente son aproximados.
+- Tapias y muretes: puestos en el borde de las parcelas, con altura supuesta (2,2 m y 0,9 m).
+- Pavimento: adoquín en la plaza de la iglesia y en la de Cantarranas; en el resto, cemento. Solo se ha visto en parte.
+- Las calles de las afueras se ven, pero todavía no se pueden pasear.
+
+## De la calle Mayor (fase 4)
+- 36 edificios con puertas, ventanas y balcones medidos en Street View (septiembre de 2025). Error probable: 20-30 cm cerca y hasta 50 cm en lo alto.
+- El ayuntamiento (188) sale naranja en la foto de Wikimedia de 2008 y con la piedra vista en 2025. Se ha hecho como en 2025. La fachada a la plaza se midió desde lejos; el escudo, el reloj y las banderas se dejan para la fase 6.
+- La numeración del Catastro no siempre coincide con las fachadas: la 130 son tres fachadas distintas (adobe, ocre y blanca con verde) y el garaje de la 118 cae en la 117.
+- Sin ver o a medias: las casas 106 y 175, la parte izquierda de la 181 y de la 165, y casi toda la 91. Tienen menos huecos de los reales.
+- Laterales de las esquinas: solo se ha hecho el de la 107. Los demás siguen lisos.
+- No se han puesto rótulos, toldos, mesas ni coches.
+- Aceras: ancho supuesto de 1 m, vistas solo en parte. Faroles: los siete que se vieron.
+- Faltan los árboles de la plaza del ayuntamiento.

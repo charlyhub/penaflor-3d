@@ -54,6 +54,7 @@ def ladrillo(nom,pal,jun,sem,v=.14):
 ladrillo('ladrillo',[[186,104,76],[176,94,68],[193,112,84]],[190,166,136],31)
 ladrillo('ladrillo_nuevo',[[196,128,100],[176,104,82],[206,146,118],[150,104,98],[190,118,92]],[214,200,178],32,.2)
 ladrillo('ladrillo_oscuro',[[112,74,68],[98,64,62],[124,84,74],[90,66,70]],[168,154,138],33,.2)
+ladrillo('ladrillo_claro',[[206,172,116],[190,154,100],[216,184,132],[182,142,92]],[158,138,112],34)
 # revoco neutro (el color lo pone cada pared)
 man=ruido(5,2,41); guarda('revoco',C(236,234,230)*(.86+.1*grano[...,None]+.1*man[...,None]),grano*.6+ruido(3,96,42)*.5,1.6)
 # adobe con el revoco comido
