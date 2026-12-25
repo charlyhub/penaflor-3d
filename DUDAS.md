@@ -119,7 +119,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Casas 24, 25, 28 y 29: puertas, ventanas y balcones colocados por parejas, porque la calle es estrecha y no dan medida buena. También a ojo: la 132 (la grande de ladrillo; el porche es una pared plana), ventana de la 26, la 27, el lado de la 31 y la 139 a la calle la Corta.
 - Google llama «calle la Corta» a la que baja de Rafael Cavestany a Mayor. En el Catastro no sale con ese nombre: falta confirmarlo.
 - La 153 tiene en la realidad galería y porche con columnas de ladrillo; aquí es una fachada plana.
-- Escuela (144): se ve de lejos, detrás de la valla de colores. La valla y los árboles, pendientes; ahora hay una tapia de piedra supuesta.
+- Escuela (144): hechos la valla de colores, puertas, setos, árboles, postes y la torre del transformador. Sin poner: portería, juegos y bancos del patio, contenedor, cables. El tejado curvo de la torre es un tejado normal. Postes y árboles pueden tener 1 m de error.
 - Sin ver: 137 y 138 (sur), 147, 152 (este), 153 (lados), 154 a 156 (sur), 23 (oeste), 126 (sur).
 
 ## De los alrededores: recuestos, piscina y carreteras
@@ -147,9 +147,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Del parque del Cristo, la fuente y la báscula (fase 4, mobiliario)
 - La planta (pavimento, cancha, juegos, báscula, jardín) sale de la foto aérea; las alturas, de vistas de septiembre de 2025. Error probable de los objetos sueltos: 50 cm a 1 m.
 - Los columpios y torres de juegos son formas sencillas, no copias de los reales. Faltan los aparatos de ejercicio, los aparcabicis y un balancín.
-- Báscula: losa y marco. No se ha visto si la caseta de pesaje es la del este o la del oeste.
-- Fuente: pared, bolas, pilón y asientos medidos. El número y la forma de los caños no se distinguen: se han puesto dos.
+- Báscula: losa y marco. RESUELTO (dueño del proyecto): la caseta de pesar es la de la izquierda vista desde la báscula, la del este.
+- Fuente: pared, bolas, pilón y asientos medidos. RESUELTO (dueño del proyecto): tiene dos caños. Su forma no se distingue.
 - El panel luminoso se ha dejado en gris, sin imagen.
 - Macetas y bancos: situados por las manchas de la foto aérea; puede que alguno se haya movido.
 - Faroles de pared añadidos: 184, 180, 136 (dos) y 230. Hay otro al principio de la calle Mayor, por el oeste, que no se ha podido situar.
 - El patio detrás de la fuente de la ermita y la tapia del jardín de los cipreses siguen con altura supuesta.
+
+## Calle Santa María, ancho (corregido)
+- El Catastro dibuja entre 1 y 1,8 m de calle entre las casas 77-78 y la 87. Las vistas dan unos 3,5-4 m. Se han retirado las fachadas (hasta 1,5 m la acera norte y 0,8 m la sur; `datos/ajustes.json`). Error probable: 50 cm. El reparto entre una acera y otra es una estimación.
+- Repaso del resto del casco: no queda ningún otro paso entre casas de menos de 2,6 m. Las que midan más pero sean más anchas en la realidad no se detectan así.

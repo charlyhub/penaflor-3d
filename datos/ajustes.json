@@ -1,0 +1,5 @@
+{"_ayuda":"Correcciones al plano del Catastro donde una calle sale mas estrecha de lo que es. Cada una retira la linea de fachada hacia dentro de la finca: linea a->b, lado (1 izquierda, -1 derecha), fondo hasta el que se nota, y pares [metros a lo largo, metros que se retira].",
+"fuente":"Vistas de septiembre de 2025, solo miradas. Aviso del dueno del proyecto: por la calle Santa Maria cabe un coche.",
+"retirar":[
+{"calle":"Santa Maria, acera norte (78, 77, 76, 84)","a":[5.2,32.8],"b":[42.3,55.0],"lado":1,"fondo":9,"cuanto":[[-5,0],[0,1.5],[22,1.5],[33,0.8],[42,0]]},
+{"calle":"Santa Maria, acera sur (87, 88)","a":[4.8,31.3],"b":[28.4,42.5],"lado":-1,"fondo":8,"cuanto":[[-4,0],[0,0.8],[14,0.8],[18,0.5],[24,0.4],[27,0]]}]}

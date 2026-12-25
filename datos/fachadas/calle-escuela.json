@@ -1,0 +1,36 @@
+{
+"_ayuda": "Igual que calle-hospital.json. Transformador junto a la escuela.",
+"altos": {
+"227": 6.2
+},
+"pinon": [
+227
+],
+"cortes": {},
+"paredes": [
+{
+"casa": 227,
+"a": [
+352.6,
+69.87
+],
+"b": [
+355.04,
+70.38
+],
+"mat": "revoco|#b9ab95",
+"huecos": [
+[
+"puerta",
+0.55,
+1.7,
+0.15,
+2.3,
+{
+"c": "#9aa3a6"
+}
+]
+]
+}
+]
+}

@@ -287,6 +287,21 @@ function parque(g, Q, H) {
   for (const [x, y, gi] of Q.bancos) { const z = H(x, y) + (x > 199 ? .1 : 0), m = giroM(x, y, gi, 1.7), c = x > 199 ? '#cfd3d4' : '#5b3d2c'; for (const d of [-.2, -.09, .02, .13]) bloque(m, 'liso', 0, 1.7, z + .41, z + .44, d, d + .08, c); for (const k of [.54, .66, .78]) bloque(m, 'liso', 0, 1.7, z + k, z + k + .07, -.27 - (k - .5) * .16, -.235 - (k - .5) * .16, c); for (const u of [.12, 1.55]) { barra('metal', m.P(u, z, .2), m.P(u, z + .41, .17), .02, c); barra('metal', m.P(u, z, -.26), m.P(u, z + .41, -.2), .02, c); barra('metal', m.P(u, z + .41, -.2), m.P(u, z + .86, -.34), .02, c) } }
   for (const a of Q.arboles) arbol(gr, H, a)
 }
+// Escuela: valla de colores sobre murete, puertas, setos, arbolitos y postes
+function escuela(g, Q, H) {
+  const gr = new T.Group(); g.add(gr); g.userData.escuela = gr
+  const [A, B] = Q.linea, l = Math.hypot(B[0] - A[0], B[1] - A[1]), m = marco(A, B, [(B[1] - A[1]) / l, -(B[0] - A[0]) / l]), Z = u => H(A[0] + (B[0] - A[0]) * u / l, A[1] + (B[1] - A[1]) * u / l), M = '#d0a08c'
+  const barrotes = (u0, u1, z, h0, h1, c, d = 0) => { for (const h of [h0 + .1, h1 - .22]) bloque(m, 'liso', u0, u1, z + h, z + h + .045, d - .015, d + .015, c); const n = Math.round((u1 - u0) / .125); for (let i = 0; i < n; i++) { const u = u0 + (i + .5) * (u1 - u0) / n; barra('liso', m.P(u, z + h0, d), m.P(u, z + h1, d), .0125, c, 4) } }
+  for (const [u0, u1, c] of Q.paneles) { const z = Math.max(Z(u0), Z(u1)); bloque(m, 'revoco', u0, u1, Math.min(Z(u0), Z(u1)) - .3, z + .55, -.12, .12, M); barrotes(u0 + .05, u1 - .05, z, .55, 1.95, c); for (const u of [u0 + .03, u1 - .03]) bloque(m, 'liso', u - .025, u + .025, z + .55, z + 1.85, -.025, .025, c) }
+  for (const [u0, u1, h] of Q.pilares) { const z = Z((u0 + u1) / 2); bloque(m, 'revoco', u0, u1, z - .3, z + h, -.2, .2, M) }
+  { const [a, b] = Q.contador, z = Z(a); bloque(m, 'revoco', a, b, z - .3, z + 1.45, -.2, .2, M); bloque(m, 'liso', a + .08, b - .08, z + .75, z + 1.35, .2, .23, '#c9c5b6') }
+  for (const [u0, u1] of Q.puertas) { const z = Math.max(Z(u0), Z(u1)), c = '#cf4a45'; barrotes(u0 + .05, u1 - .05, z, .08, 1.95, c); for (const u of [u0 + .03, u1 - .03]) bloque(m, 'liso', u - .03, u + .03, z + .02, z + 1.95, -.03, .03, c) }
+  const r = azar(77), mata = (x, y, z, l, w, h, gi, n) => hojas(gr, n, (i, d, tinte) => { const u = (r() - .5) * l, v = (r() - .5) * w, c = Math.cos(gi), s = Math.sin(gi); d.position.copy(V(x + u * c - v * s, y + u * s + v * c, z + r() * h)); const e = .05 + .04 * r(); d.scale.set(e * 1.4, e * .8, e); d.rotation.set(r() * 3, r() * 6, 0); tinte(new T.Color().setHSL(.27 + .05 * r(), .38, .07 + .05 * r())) })
+  { const [a, b] = Q.seto, L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = marco(a, b, [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]), z = H(...a); bloque(s, 'hierba', 0, L, z - .1, z + 1.3, -.4, .4, '#5b7a45'); mata((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + .1, L + .15, .95, 1.3, Math.atan2(b[1] - a[1], b[0] - a[0]), 420) }
+  for (const [x, y, R] of Q.arbustos) mata(x, y, H(x, y) + .1, R * 2, R * 1.7, 1.15, 0, 300)
+  for (const a of Q.arboles) arbol(gr, H, a)
+  for (const [x, y, h] of Q.postes) { const z = H(x, y); barra('cemento', V(x, y, z - .2), V(x, y, z + h), .13, '#f2eee4', 4) }
+}
 // Bajada por los recuestos: escalones, torre, hito y piscina
 function recuestos(g, E, H) {
   const B = E.bajada, P = B.piscina, arriba = new T.Vector3(0, 1, 0)
@@ -423,7 +438,7 @@ export function mundo(E, mats, H) {
     for (const [a, b, z0, z1] of [[.18, .36, 1.15, 2.95], [1.72, 1.9, 1.15, 2.95], [.18, 1.9, 2.77, 2.95], [.18, 1.9, 1.05, 1.2]]) caja(v, 'revoco_blanco', a, b, z0, z1, 0, .4)
     caja(v, 'vidrio', .36, 1.72, 1.2, 2.77, 0, .365, '#262d31'); for (let z = 1.7; z < 2.75; z += .055) caja(v, 'liso', .37, 1.71, z, z + .05, .365, .385, '#4a342b'); caja(v, 'liso', 1.01, 1.07, 1.2, 1.7, .365, .385, '#5a3a28')
   }
-  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
+  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
   lotes = {}
   return g
