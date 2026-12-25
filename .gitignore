@@ -1,0 +1,9 @@
+node_modules/
+dist/
+# se vuelve a crear con "npm run build"
+paseo.html
+# pesan mucho o son privados: se quedan en la carpeta, fuera del historial
+copias/
+datos/original/
+fotos/
+notas/

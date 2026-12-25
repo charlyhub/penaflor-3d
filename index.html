@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Peñaflor de Hornija en 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd8;font:16px/1.45 system-ui,sans-serif;color:#2b2620;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none;position:fixed;inset:0}
+#mira{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
+#inicio,#nota{position:fixed;inset:0;display:grid;place-items:center;background:#2b262066;padding:20px;z-index:5}
+#inicio>div,#nota form{background:#f6efe2;padding:24px;border-radius:10px;max-width:430px;width:100%;max-height:100%;overflow:auto}
+h1{font:600 27px/1.15 Georgia,serif;margin:0 0 8px}p{margin:0 0 12px}.fino{font-size:13px;color:#6a6053}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:7px;background:#8a3f26;color:#fff;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
+button.b{background:#ded3bf;color:#2b2620}
+#senalar{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#f6efe2ee;color:#2b2620}
+#palanca{position:fixed;left:26px;bottom:max(30px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#fff4;border:2px solid #fff9;display:none;touch-action:none}
+#palanca i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc}
+#aviso{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620e6;color:#fff;padding:9px 15px;border-radius:7px;display:none;max-width:88vw;text-align:center}
+textarea{width:100%;height:96px;font:16px system-ui;padding:9px;border:1px solid #a99c86;border-radius:6px;background:#fff;color:#2b2620;margin-bottom:12px;user-select:text;-webkit-user-select:text}
+.fila{display:flex;gap:10px;flex-wrap:wrap}[hidden]{display:none!important}
+.tactil .raton,body:not(.tactil) .dedo{display:none}
+</style></head><body>
+<div id="mira"></div>
+<button id="senalar" hidden>Señalar</button>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<div id="aviso" role="status"></div>
+<div id="inicio"><div>
+<h1>Peñaflor de Hornija</h1>
+<p>Prueba de la calle Hospital y la plaza de la iglesia.</p>
+<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Mayúsculas para ir más deprisa. Con la tecla N señalas algo que esté mal. Esc suelta el ratón.</p>
+<p class="dedo">Camina con el círculo de la izquierda y mira arrastrando el dedo. Con «Señalar» apuntas algo que esté mal.</p>
+<button id="entrar" disabled>Preparando la calle…</button>
+<p class="fino" style="margin:16px 0 0">Recreación con errores posibles. Edificios y parcelas: Dirección General del Catastro. Relieve: CC-BY 4.0 scne.es. Texturas propias.</p>
+</div></div>
+<div id="nota" hidden><form>
+<h1 id="donde">Señalar</h1><textarea id="texto" aria-label="Qué falla" placeholder="Qué falla aquí"></textarea>
+<div class="fila"><button type="submit">Guardar</button><button type="button" class="b" id="cancelar">Cancelar</button></div></form></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
