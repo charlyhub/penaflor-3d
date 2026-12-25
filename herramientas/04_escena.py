@@ -318,6 +318,11 @@ bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),ca
 con=unary_union([g for r,g in PAR if g.intersection(todos).area>8]); cp=prep(con.buffer(.2)); cc_=prep(casco)
 for l in getattr(bor,'geoms',[bor]):
     q=list(l.coords)
+    if l.length>.4:                                  # la tapia llega hasta la pared de la casa, sin dejar rendija
+        for k,o in ((0,1),(-1,-2)):
+            e=todos.boundary.interpolate(todos.boundary.project(Point(q[k]))).coords[0]; d=math.dist(e,q[k])
+            if .02<d<.6 and ((e[0]-q[k][0])*(q[k][0]-q[o][0])+(e[1]-q[k][1])*(q[k][1]-q[o][1]))/(d*(math.dist(q[k],q[o]) or 1))>-.3: q[k]=e if math.dist(q[k],q[o])>.8 else q[k]; 
+            if math.dist(q[k],e)>.02 and d<.6: q=[e]+q if k==0 else q+[e]
     for a,b in zip(q,q[1:]):
         L=math.dist(a,b)
         if L<.4: continue

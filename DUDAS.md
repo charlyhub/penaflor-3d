@@ -86,3 +86,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - En la calle Cervantes hay una casa nueva, blanca con piedra, que no tiene edificio en el Catastro. No se ha hecho. Tampoco se han mirado aún las casas 239, 240, 319, 320, 322 y 323.
 - Falta la casita con puerta azul entre la 282 y la 280, y la tapia de bloque y ladrillo de la calle Unión: en su sitio hay una tapia de piedra supuesta.
 - La cuesta de Valdematilla (Triana) y sus muros de contención son aproximados: ahí el suelo puede tener más de 1 m de error.
+
+## Del norte: León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco, Ronda de Sanchuelo y final de Hospital (fase 4)
+- 78 edificios vistos en Street View. Casi todo es de septiembre de 2025; el callejón entre Fuente y León (casas 50, 51, 57 y 58) es de julio de 2013 y la Rinconada (42, 43 y 46) de septiembre de 2012: pueden haber cambiado.
+- Son calles de 3 a 5 m: algún hueco puede estar corrido hasta 1 m.
+- Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 41; ventanas altas de la 51, 68, 83, 85 y 86; planta baja de la 67; anejo de la 82; garaje y ventana de la 11 hacia Santa María; puertas de la 6.
+- Paredes que no se han visto y están lisas: lado norte de la 41, 42, 43 y 44; lados de atrás de la 12, 13 y 45; lado norte de la 5; lateral de la 16.
+- La casa 86 tiene un porche abierto con barandilla y escalera: se ha puesto cerrado, como un portón. La 16 tiene porches con arcos: también están cerrados.
+- La casa 61 enseña el hastial a la calle León; el tejado está puesto al revés.
+- Entre la 5 y la 6 hay garajes y una casa nueva de piedra que no salen en el Catastro. No se han hecho: hay una tapia supuesta.
+- Portones y vallas de los patios (Santa María entre 100 y 101, Hospital entre 76 y 77 y junto a la 65, León delante de la 66): hay una tapia de piedra supuesta. Se harán con las tapias.
+- No se han puesto la parra de la 13, las hiedras de la 46, bancos, farolas ni el crucero del final de la calle Fuente.
+- En la calle Isabel la Católica hay una placa de «calle Paco el de la Criolla»: no se sabe si es un nombre oficial. No se ha puesto.
+- Google llama «Almendral» al final de la calle Fuente y «Rinconada» a la plazuela junto a la 43. El Catastro no: falta ver las placas.

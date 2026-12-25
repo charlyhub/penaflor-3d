@@ -100,6 +100,7 @@ function pared(f) {
       const tope = o.celosia ? z1 - o.celosia : z1; caja(m, 'chapa', u0, u1, z0, tope, I, I + .04, co); for (const u of [u0, (u0 + u1) / 2 - .02, u1 - .05]) caja(m, 'metal', u, u + .05, z0, z1, I + .04, I + .07, co)
       if (o.celosia) { cuad('vidrio', [P(u0, tope, I), P(u1, tope, I), P(u1, z1, I), P(u0, z1, I)], m.N, [[0, 0], [1, 0], [1, 1], [0, 1]], '#3a4348'); reja(m, u0, u1, tope, z1, I + .04, .2) }
     } else if (tipo === 'porton') { caja(m, 'madera', u0, u1, z0, z1, I, I + .05, co); for (const t of [.16, .5, .84]) caja(m, 'madera', u0, u1, z0 + (z1 - z0) * t - .05, z0 + (z1 - z0) * t + .05, I + .05, I + .08, co) }
+    else if (tipo === 'arco' && o.lisa) relleno([c], t => tri('chapa', t.map(q => P(q[0], q[1], I)), m.N, t, o.c))
     else if (tipo === 'arco') { relleno([c], t => tri('madera', t.map(q => P(q[0], q[1], I)), m.N, t, '#4a3f38')); reja(m, u0 + .02, u1 - .02, z0, z1 - w / 2, I + .08, .11); for (let i = 1; i < 12; i++) { const u = u0 + w * i / 12, a = u - (u0 + u1) / 2; barra('metal', P(u, z1 - w / 2, I + .08), P(u, z1 - w / 2 + Math.sqrt(w * w / 4 - a * a), I + .08), .008, HIERRO, 4) } }
     if (o.reja) reja(m, u0, u1, z0, z1, -.03)
     if (o.baranda) reja(m, u0, u1, z0, z0 + .5, -.02, .15)

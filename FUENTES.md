@@ -26,3 +26,4 @@
 - Nombres de las calles: direcciones INSPIRE del municipio 47116, Dirección General del Catastro (`datos/original/catastro/A.ES.SDGC.AD.47116.zip`, 22 KB). Se miró Google Maps solo para comparar nombres.
 - Nombre y estado de la iglesia del Salvador: P. M. Escudero Díez, «Un retablo desaparecido de Antonio Vázquez en Peñaflor de Hornija», Universidad de Cantabria.
 - Peñas: programas de las fiestas del Cristo de las Eras de 2018, 2019, 2022, 2023 y 2024, en La Mar de Campos (lamardecampos.org).
+- Norte del pueblo (León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco, Ronda de Sanchuelo y final de Hospital): unas 115 vistas de Street View (septiembre de 2025; el callejón entre Fuente y León es de 2013 y la Rinconada de 2012), solo para mirar y medir.
