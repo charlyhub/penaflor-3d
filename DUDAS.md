@@ -87,7 +87,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - 34 edificios vistos en Street View (septiembre de 2025). Son calles de 3 a 5 m: algún hueco puede estar corrido hasta 1 m.
 - En estas calles solo se ven unos 5-8 m de pared en cada parada. Lo que quedó entre medias está liso: sobre todo en la 255, la 257, la 260, la 282, la 328 y la 329.
 - En la calle Cervantes hay una casa nueva, blanca con piedra, que no tiene edificio en el Catastro. No se ha hecho. Tampoco se han mirado aún las casas 239, 240, 319, 320, 322 y 323.
-- Falta la casita con puerta azul entre la 282 y la 280, y la tapia de bloque y ladrillo de la calle Unión: en su sitio hay una tapia de piedra supuesta.
+- Falta la casita con puerta azul entre la 282 y la 280.
 - La cuesta de Valdematilla (Triana) y sus muros de contención son aproximados: ahí el suelo puede tener más de 1 m de error.
 
 ## Del norte: León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco, Ronda de Sanchuelo y final de Hospital (fase 4)
@@ -98,7 +98,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La casa 86 tiene un porche abierto con barandilla y escalera: se ha puesto cerrado, como un portón. La 16 tiene porches con arcos: también están cerrados.
 - La casa 61 enseña el hastial a la calle León; el tejado está puesto al revés.
 - Entre la 5 y la 6 hay garajes y una casa nueva de piedra que no salen en el Catastro. No se han hecho: hay una tapia supuesta.
-- Portones y vallas de los patios (Santa María entre 100 y 101, Hospital entre 76 y 77 y junto a la 65, León delante de la 66): hay una tapia de piedra supuesta. Se harán con las tapias.
+- Portones y vallas de los patios (Santa María, Hospital, León): hechos; ver «Tapias y portones».
 - No se han puesto la parra de la 13, las hiedras de la 46, bancos, farolas ni el crucero del final de la calle Fuente.
 - La calle Paco el de la Criolla: resuelto, ver «De los nombres de las calles».
 - Google llama «Almendral» al final de la calle Fuente y «Rinconada» a la plazuela junto a la 43. El Catastro no: falta ver las placas.
@@ -157,3 +157,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Calle Santa María, ancho (corregido)
 - El Catastro dibuja entre 1 y 1,8 m de calle entre las casas 77-78 y la 87. Las vistas dan unos 3,5-4 m. Se han retirado las fachadas (hasta 1,5 m la acera norte y 0,8 m la sur; `datos/ajustes.json`). Error probable: 50 cm. El reparto entre una acera y otra es una estimación.
 - Repaso del resto del casco: no queda ningún otro paso entre casas de menos de 2,6 m. Las que midan más pero sean más anchas en la realidad no se detectan así.
+
+## Tapias y portones (fase 4)
+- Hechos según las vistas de 2025: Santa María (junto a la 101), Hospital (76-77, 77-78, 65 y su esquina, 82, y la casa nueva junto a la 38), León (66-67, 55-48 y el portón rojo de la 161), San Antón (107), Ronda de Sanchuelo, calle de Oriente (130-132 y 125), Mayor (121), plaza del Cristo (118 y 122), entre 139 y 140, entre 221 y 222, junto a la 219 y calle Unión (174 y 176).
+- Dos entradas que el plano da como cerradas se han abierto hasta su portón: en León, entre la 55 y la 48, y en Oriente, entre la 130 y la 132.
+- Colocados a ojo, porque se ven demasiado de cerca o de lado (error probable: medio metro): portones de Santa María, Hospital, Sanchuelo, León y Oriente; alturas de la 65, la 67 y la 114.
+- La casa nueva de la calle Hospital junto a la 38 está como un muro con sus dos puertas, sin los arcos de ladrillo.
+- No se han puesto: el mural de la plaza del Cristo, pintadas, letreros ni cables.
+- Siguen con tapia supuesta las demás, sobre todo al sur y al este: 264, 284, 285, 210, entre 5 y 6, entre 213 y 214, y Triana.

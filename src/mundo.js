@@ -287,6 +287,25 @@ function parque(g, Q, H) {
   for (const [x, y, gi] of Q.bancos) { const z = H(x, y) + (x > 199 ? .1 : 0), m = giroM(x, y, gi, 1.7), c = x > 199 ? '#cfd3d4' : '#5b3d2c'; for (const d of [-.2, -.09, .02, .13]) bloque(m, 'liso', 0, 1.7, z + .41, z + .44, d, d + .08, c); for (const k of [.54, .66, .78]) bloque(m, 'liso', 0, 1.7, z + k, z + k + .07, -.27 - (k - .5) * .16, -.235 - (k - .5) * .16, c); for (const u of [.12, 1.55]) { barra('metal', m.P(u, z, .2), m.P(u, z + .41, .17), .02, c); barra('metal', m.P(u, z, -.26), m.P(u, z + .41, -.2), .02, c); barra('metal', m.P(u, z + .41, -.2), m.P(u, z + .86, -.34), .02, c) } }
   for (const a of Q.arboles) arbol(gr, H, a)
 }
+// Tapias y portones de los patios, tal como se ven desde la calle
+function cierres(g, Q, H) {
+  const gr = new T.Group(); g.add(gr); const r = azar(31), arriba = new T.Vector3(0, 1, 0)
+  for (const w of Q.muros) {
+    const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), m = marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), za = H(...w.a), zb = H(...w.b), zm = Math.max(za, zb), z0 = Math.min(za, zb) - .5, z1 = zm + w.alto, [mat, c0] = w.mat.split('|'), c = c0 || '#ffffff', Z = u => za + (zb - za) * u / l
+    const lienzo = (u0, u1, h0, h1) => { if (u1 - u0 < .03 || h1 - h0 < .03) return; const zc = w.zocalo ? zm + w.zocalo[0] : -99; if (h0 < zc) bloque(m, w.zocalo[1], u0, u1, h0, Math.min(h1, zc), -.16, .17, '#ffffff'); if (h1 > zc) bloque(m, mat, u0, u1, Math.max(h0, zc), h1, -.15, .15, c) }
+    let u = 0; for (const [a, b, h, co, mp] of [...w.huecos].sort((p, q) => p[0] - q[0])) {
+      lienzo(u, a, z0, z1); u = b; const zh = zm + h; lienzo(a, b, zh, z1); bloque(m, 'madera', a - .1, b + .1, zh, zh + .12, -.17, .19, '#8a735c')
+      bloque(m, mp, a, b, Math.min(Z(a), Z(b)) + .03, zh, -.03, .03, co); const n = Math.max(1, Math.round((b - a) / 1.6)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; bloque(m, 'metal', Math.max(a, x - .025), Math.min(b, x + .025), Math.min(Z(a), Z(b)) + .03, zh, -.045, .045, '#6f7274') } }
+    lienzo(u, l, z0, z1)
+    if (w.remate) { const t = w.remate === 'teja', k = t ? 't_vieja' : 'chapa', x = .38, p = (a, d, h) => m.P(a, z1 + h, d), co = t ? '#ffffff' : '#8d8f8d'
+      for (const s of [-1, 1]) { cuad(k, [p(-.05, x * s, .02), p(l + .05, x * s, .02), p(l + .05, 0, .2), p(-.05, 0, .2)], m.N.clone().multiplyScalar(s * .42).add(arriba).normalize(), [[0, 0], [l, 0], [l, .42], [0, .42]], co); cuad('madera', [p(-.05, x * s, .015), p(l + .05, x * s, .015), p(l + .05, 0, .015), p(-.05, 0, .015)], arriba.clone().negate(), [[0, 0], [l, 0], [l, .4], [0, .4]], '#8a735c') } }
+    if (w.verja) { const n = Math.ceil(l / 2.2), alta = w.verja === 'rejas' ? 1.0 : 1.2, co = w.verja === 'rejas' ? '#2c2f2e' : '#8e9190'
+      for (let i = 0; i <= n; i++) { const x = Math.min(l - .15, Math.max(.15, l * i / n)); if (w.verja === 'rejas') bloque(m, mat, x - .15, x + .15, z1 - .05, z1 + alta + .1, -.16, .16, c); else barra('metal', m.P(x, z1), m.P(x, z1 + alta), .025, co) }
+      if (w.verja === 'rejas') { for (const h of [.1, alta - .1]) barra('metal', m.P(0, z1 + h), m.P(l, z1 + h), .014, co, 4); for (let x = .1; x < l; x += .13) barra('metal', m.P(x, z1), m.P(x, z1 + alta), .009, co, 4) } else for (let h = .1; h <= alta; h += .22) barra('metal', m.P(0, z1 + h), m.P(l, z1 + h), .006, co, 3) }
+    if (w.setos) for (let x = .7; x < l; x += 1.4) { const p = [w.a[0] + m.t[0] * x - m.n[0] * .8, w.a[1] + m.t[1] * x - m.n[1] * .8], z = H(...p), R = .45 + .25 * r(); hojas(gr, 260, (i, d, tinte) => { const e = .05 + .04 * r(); d.position.copy(V(p[0] + (r() - .5) * 2 * R, p[1] + (r() - .5) * 2 * R, z + .1 + r() * (.7 + R))); d.scale.set(e * 1.4, e * .8, e); d.rotation.set(r() * 3, r() * 6, 0); tinte(new T.Color().setHSL(.25 + .05 * r(), .4, .07 + .05 * r())) }) }
+  }
+  for (const a of Q.arboles) arbol(gr, H, a)
+}
 // Escuela: valla de colores sobre murete, puertas, setos, arbolitos y postes
 function escuela(g, Q, H) {
   const gr = new T.Group(); g.add(gr); g.userData.escuela = gr
@@ -438,7 +457,7 @@ export function mundo(E, mats, H) {
     for (const [a, b, z0, z1] of [[.18, .36, 1.15, 2.95], [1.72, 1.9, 1.15, 2.95], [.18, 1.9, 2.77, 2.95], [.18, 1.9, 1.05, 1.2]]) caja(v, 'revoco_blanco', a, b, z0, z1, 0, .4)
     caja(v, 'vidrio', .36, 1.72, 1.2, 2.77, 0, .365, '#262d31'); for (let z = 1.7; z < 2.75; z += .055) caja(v, 'liso', .37, 1.71, z, z + .05, .365, .385, '#4a342b'); caja(v, 'liso', 1.01, 1.07, 1.2, 1.7, .365, .385, '#5a3a28')
   }
-  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
+  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
   lotes = {}
   return g

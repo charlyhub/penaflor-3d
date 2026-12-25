@@ -33,3 +33,4 @@
 - Cervantes, Unión, Sol y mirador: unas 45 vistas de Street View (septiembre de 2025) y una panorámica pública de 2019, solo para mirar y medir.
 - Parque del Cristo, fuente y báscula: foto aérea PNOA del IGN y unas 20 vistas de Street View de septiembre de 2025, solo para mirar y medir.
 - Escuela y ancho de la calle Santa María: unas 20 vistas de Street View de septiembre de 2025, solo para mirar y medir, y foto aérea PNOA del IGN.
+- Tapias y portones: unas 32 vistas de Street View de septiembre de 2025, solo para mirar y medir, y foto aérea PNOA del IGN.
