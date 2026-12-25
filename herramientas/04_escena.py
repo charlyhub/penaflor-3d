@@ -5,10 +5,16 @@ import numpy as np
 from shapely.geometry import Polygon, LineString, Point, box, MultiPolygon, shape
 from shapely.ops import unary_union
 from shapely import constrained_delaunay_triangles, set_precision
-R=Path(sys.argv[1]); OX,OY=334980,4619650; RADIO=105
+R=Path(sys.argv[1]); OX,OY=334980,4619650
+import cv2
+from PIL import Image
+from shapely.prepared import prep
+from shapely.strtree import STRtree
+ORI=Path(sys.argv[2])                                # carpeta con la foto aerea original
 F=json.loads((R/'datos/fachadas/calle-hospital.json').read_text(encoding='utf-8'))
-C=[c for c in json.loads((R/'datos/casas.json').read_text(encoding='utf-8'))['casas'] if math.hypot(c['centro'][0]-OX,c['centro'][1]-OY)<RADIO]
-PAR=[(p['ref'],shape(p['g']).buffer(0)) for p in json.loads((R/'datos/parcelas-prueba.json').read_text())]
+C=[c for c in json.loads((R/'datos/casas.json').read_text(encoding='utf-8'))['casas']]
+MU={int(k):v for k,v in json.loads((R/'datos/fachadas/muros.json').read_text(encoding='utf-8')).items()}
+PAR=[(p['ref'],shape(p['g']).buffer(0)) for p in json.loads((R/'datos/parcelas.json').read_text())]
 loc=lambda g:Polygon([(x-OX,y-OY) for x,y in g['fuera']],[[(x-OX,y-OY) for x,y in h] for h in g['huecos']]).buffer(0)
 pols=lambda g:[q for q in getattr(g,'geoms',[g]) if q.geom_type=='Polygon' and q.area>.02]
 def plano(a,b,alto,s,dentro):
@@ -37,14 +43,68 @@ def perfil(a,b,P):
                 t=(v[i][0]-v[j][0])/d
                 if .001<t<.999: T.add(t)
     return [[round(t,4),round(min(c+m*t for c,m in v),3)] for t in sorted(T)]
+import colorsys
+def suave(h):                                        # los colores apuntados en pantalla salen fuertes con luz de sol
+    v=[int(h[i:i+2],16)/255 for i in (1,3,5)]; a,l,b=colorsys.rgb_to_hls(*v); v=colorsys.hls_to_rgb(a,min(.95,l*.86+.14),b*.62); return '#'+''.join(f'{round(q*255):02x}' for q in v)
+for v in MU.values():
+    if v['color']!='#ffffff': v['color']=suave(v['color'])
+    if 'zoc' in v and v['zoc'][2]!='#ffffff': v['zoc'][2]=suave(v['zoc'][2])
+M=np.array(Image.open(R/'datos/mdt05.tif')).astype(np.float32)-839.6
+M=cv2.GaussianBlur(M,(0,0),1.3)                     # el original viene redondeado a 1 m
+PRUEBA=Polygon([(-58,-12),(-60,30),(-35,36),(5,38),(28,-12),(21,-47),(-12,-50),(-36,-22)])
+gx0,gy0=333500-OX,4621400-OY                         # esquina noroeste
+for j in range(640):
+    for i in range(640):
+        x,y=gx0+5*i+2.5,gy0-5*j-2.5
+        if -100<x<70 and -90<y<80:
+            t=min(1,PRUEBA.distance(Point(x,y))/24); M[j,i]*=t*t*(3-2*t)
+def H(x,y):
+    u=(x-gx0)/5-.5; v=(gy0-y)/5-.5; i=int(u); j=int(v); u-=i; v-=j
+    return float((M[j,i]*(1-u)+M[j,i+1]*u)*(1-v)+(M[j+1,i]*(1-u)+M[j+1,i+1]*u)*v)
+FO=np.zeros((5600,7200,3),np.uint8)
+for x in (334300,335200):
+    for y in (4619150,4619850): FO[(4620550-y-700)*4:(4620550-y)*4,(x-334300)*4:(x-334300+900)*4]=cv2.imread(str(ORI/f'pnoa_{x}_{y}.jpg'))
+LAB=cv2.cvtColor(FO,cv2.COLOR_BGR2LAB)
+px=lambda x,y:((x+OX-334300)*4,(4620550-y-OY)*4)
+def muestra(g,alto):                                 # color real del tejado en la foto (corrige su inclinacion)
+    q=g.buffer(-.7); q=q if not q.is_empty else g; o=[]
+    for p in pols(q):
+        c=np.array([px(x-.09*alto,y+.21*alto) for x,y in p.exterior.coords]); a=np.floor(c.min(0)).astype(int); b=np.ceil(c.max(0)).astype(int)+1
+        if a.min()<0 or b[0]>7200 or b[1]>5600: continue
+        m=np.zeros((b[1]-a[1],b[0]-a[0]),np.uint8); cv2.fillPoly(m,[np.int32(np.round(c-a))],1); o.append(LAB[a[1]:b[1],a[0]:b[0]][m>0])
+    return np.vstack(o).astype(float) if o else None
+CREF={'teja':None}
 esp=[]                                              # cuerpos: dict(pol,planos,teja,muro,vuelo,casa)
+def halves(g,alto,n,med):                           # diferencia de luz entre las dos aguas si la cumbrera va en ese sentido
+    A=g.intersection(semiplano(-med,*n)); B=g.difference(semiplano(-med,*n)); a,b=muestra(A,alto) if A.area>4 else None,muestra(B,alto) if B.area>4 else None
+    return 0 if a is None or b is None else abs(np.median(a[:,0])-np.median(b[:,0]))
 def gen(casa,pol,alto,muro=None,teja=None,s=.3):
+    mu=MU.get(casa)
+    for g in pols(pol):
+        if g.area<1.5: continue
+        cen=g.representative_point().coords[0]; e=list(g.exterior.coords); lado=None
+        for a,b in zip(e,e[1:]):                       # el lado mas largo que da a la calle
+            l=math.dist(a,b); m=Point((a[0]+b[0])/2,(a[1]+b[1])/2)
+            if l>2 and CALLE.distance(m)<.7 and (lado is None or l>lado[0]): lado=(l,a,b)
+        if lado is None:
+            r=list(g.minimum_rotated_rectangle.exterior.coords); lado=max((math.dist(a,b),a,b) for a,b in zip(r,r[1:]))
+        t=np.array(lado[2])-np.array(lado[1]); t/=np.linalg.norm(t); C2=np.array(e); op=[]
+        for n in (np.array([-t[1],t[0]]),t):
+            v=C2@n; op.append((halves(g,alto,n,(v.min()+v.max())/2),n,v.min(),v.max()))
+        k=1 if op[1][0]>8 and op[1][0]>1.7*op[0][0] and op[1][3]-op[1][2]<14 else 0   # la foto manda si es clara
+        _,n,v0,v1=op[k]; D=v1-v0; p=s if D<13 else .2 if D<20 else .14; z0=H(*cen)
+        P=[(z0+alto-p*v0,p*n[0],p*n[1]),(z0+alto+p*v1,-p*n[0],-p*n[1])]
+        esp.append(dict(casa=casa,pol=g,planos=P,teja=teja or 'auto',muro=muro or (mu['mat'] if mu else 'revoco'),color=None if muro else (mu['color'] if mu else None),zoc=None if muro else (mu or {}).get('zoc'),vuelo=.3,alto=alto))
+def gen_antiguo(casa,pol,alto,muro=None,teja=None,s=.3):
     for g in pols(pol):
         if g.area<1.5: continue
         r=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; l=[np.linalg.norm(r[(i+1)%4]-r[i]) for i in range(4)]; i=int(np.argmax(l))
         c=g.minimum_rotated_rectangle.centroid.coords[0]; h=zlib.crc32(f'{casa}{round(c[0])}'.encode())
         P=[plano(r[i],r[(i+1)%4],alto,s,c),plano(r[(i+2)%4],r[(i+3)%4],alto,s,c)]
         esp.append(dict(casa=casa,pol=g,planos=P,teja=teja or ['vieja','vieja','gris','roja'][h%4],muro=muro or ['g_adobe','g_crema','g_claro','g_ocre','g_gris'][h//7%5],vuelo=.25))
+PB=box(-690,-510,1130,910)
+CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02))
+ALT={0:2.5,1:4.0,2:6.2,3:8.6}                         # medianas de lo medido
 porcasa={}
 for x in F['cuerpos']: porcasa.setdefault(x['casa'],[]).append(x)
 ref={c['ref']:c for c in C}; mapa={c['n']:c for c in C}
@@ -69,7 +129,11 @@ for c in C:
             gen(n,pol.difference(corte),x.get('resto_alto',A['alto']-1),x.get('resto_muro','g_adobe'),x['teja'] if x['teja']!='uralita' else 'gris')
         for g in pols(front): esp.append(dict(casa=n,pol=g,planos=P,teja=x['teja'],muro=x['muro'],vuelo=x['vuelo']))
     for i,pl,pol in partes:
-        if i not in usados and pl>0: gen(n,pol,3.2 if pl==1 else 2.75*pl+.3)
+        if i in usados: continue
+        al=ALT.get(pl,2.9*pl); mx=c['plantas_max']; h=MU.get(n,{}).get('alto')
+        if h and pl==mx and pol.distance(CALLE)<.7: al=h
+        elif h and pl<mx: al=min(al,h-.4)
+        gen(n,pol,al)
 # Iglesia (71): cabecera alta, nave con portico, cuerpo oeste
 S=(-26.3,4.5); T=(-12.5,10.8); s=.42
 cab=Polygon([(-13,12),(-1,17.4),(.4,22.7),(-.5,24.7),(-2.3,28.8),(-7.4,31.3),(-19.2,25.2)])
@@ -88,9 +152,9 @@ def cerca(a,b):
         A,B=np.array(f['a']),np.array(f['b']); l=np.linalg.norm(B-A); w=(B-A)/l; u=(m-A)@w; d=abs((m-A)@np.array([-w[1],w[0]]))
         if -.1<u<l+.1 and d<.6 and abs(t@w)>.8: return True
     return False
-todos=unary_union([e['pol'] for e in esp]); sal=[]
+CR=[]; todos=unary_union([e['pol'] for e in esp]); sal=[]; ARB=STRtree([e['pol'] for e in esp])
 for n,e in enumerate(esp):
-    otros=unary_union([q['pol'] for m,q in enumerate(esp) if m!=n and q['pol'].distance(e['pol'])<2 and q.get('base',0)==0]); P=e['planos']; te=[]
+    otros=unary_union([esp[m]['pol'] for m in ARB.query(e['pol'].buffer(2)) if m!=n and esp[m].get('base',0)==0]); P=e['planos']; te=[]
     if e['teja']:
         cub=e['pol'] if e['vuelo']==0 else e['pol'].buffer(e['vuelo'],join_style=2,mitre_limit=2).difference(otros.buffer(.01))
         cub=unary_union([g for g in pols(cub) if g.intersects(e['pol'].buffer(-.05))])
@@ -101,8 +165,16 @@ for n,e in enumerate(esp):
             q=list(r.coords)
             for a,b in zip(q,q[1:]):
                 if math.dist(a,b)<.03 or cerca(a,b) and e['casa']!=71 or e['casa']==99 and max(a[1],b[1])<-22.3 and max(a[0],b[0])<17.7: continue
-                mu.append({'a':[round(v,3) for v in a],'b':[round(v,3) for v in b],'t':perfil(a,b,P)})
-    sal.append({'casa':e['casa'],'teja':e['teja'],'muro':e['muro'],'base':e.get('base',0),'tejado':te,'muros':mu})
+                zb=min(H(*a),H(*b),H((a[0]+b[0])/2,(a[1]+b[1])/2)); ca=CALLE.distance(Point((a[0]+b[0])/2,(a[1]+b[1])/2))<.7; mu.append({'s':round((H(*a)+H(*b))/2,2) if ca else None,'z':round(zb-.6,2),'a':[round(v,3) for v in a],'b':[round(v,3) for v in b],'t':perfil(a,b,P)})
+    tj=e['teja']; tc='#ffffff'
+    if tj in ('vieja','roja','gris'): tj='auto'
+    if tj=='auto':
+        q=muestra(e['pol'],e.get('alto') or (15 if e['pol'] is cab else 6)); tj='vieja'
+        if q is not None:
+            L,A,B=np.median(q,0); cr=math.hypot(A-128,B-128); CR.append((round(cr,1),round(L),e['casa'],round(e['pol'].area))); rgb=cv2.cvtColor(np.uint8([[[L,A,B]]]),cv2.COLOR_LAB2RGB)[0,0]; tj='uralita' if cr<5.3 else 'color'
+            base=np.array([168,166,160]) if tj=='uralita' else np.array([150,124,102]); f=np.clip((rgb/255.)**2.2/(base/255.)**2.2,.25,2.2); tc=[round(float(v),3) for v in f]
+    if e['muro']=='revoco' and not e.get('color'): e['color']='#cfc6b4'
+    sal.append({'s':int(any(m['s'] is not None for m in mu)),'casa':e['casa'],'teja':tj,'tc':tc,'muro':e['muro'],'color':e.get('color') or '#ffffff','zoc':e.get('zoc'),'base':e.get('base',0),'tejado':te,'muros':mu})
 # perfil superior de cada pared con ficha
 for f in F['paredes']:
     m=((f['a'][0]+f['b'][0])/2,(f['a'][1]+f['b'][1])/2); cs=[e for e in esp if e['casa']==f['casa']]
@@ -110,39 +182,65 @@ for f in F['paredes']:
     c=e['pol'].representative_point().coords[0]; A,B=np.array(f['a']),np.array(f['b']); w=(B-A)/np.linalg.norm(B-A); nn=np.array([-w[1],w[0]])
     q=np.array(m)+nn*.5
     f['n']=[round(float(v),5) for v in (-nn if e['pol'].contains(Point(q)) else nn)]
-# Suelo: lo que no es parcela ni edificio es calle
-circ=Point(-8,0).buffer(RADIO+40); parc=unary_union([g for r,g in PAR]); calle=[g for g in pols(circ.difference(unary_union([parc,todos]).buffer(.02).buffer(-.02))) if g.contains(Point(-20,0))][0]
-aceras=[]
-for a,b,w in [((-.6,5.5),(6.5,-12.8),.85),((6.5,-12.8),(12.4,-28.2),.85),((3.5,5.2),(7.1,-3.6),.6),((11.1,-13.6),(14.7,-22.5),.7),((14.7,-22.5),(17.6,-23.6),.9),((17.6,-23.3),(22.6,-21.4),.9)]:
-    aceras.append(LineString([a,b]).buffer(w,cap_style=2))
-aceras=unary_union(aceras).intersection(calle).buffer(-.02).buffer(.02)
-plaza=calle.intersection(unary_union([Polygon([(-120,-40),(-2,-20),(-2.5,9),(-1.5,16),(-20,60),(-120,120)]),])).difference(aceras)
-resto=calle.difference(aceras).difference(plaza)
-solar=unary_union([g for r,g in PAR if r in [mapa[n]['ref'] for n in F['quitar'] if n in mapa]]).difference(todos)
-patios=circ.difference(calle).difference(solar)
+# Suelo
+parc=unary_union([g for r,g in PAR]); casco=unary_union([e['pol'].buffer(15) for e in esp]).buffer(-9)
+casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250])
+calle=CALLE.difference(todos).intersection(casco.buffer(3))
+aceras=unary_union([LineString([a,b]).buffer(w,cap_style=2) for a,b,w in [((-.6,5.5),(6.5,-12.8),.85),((6.5,-12.8),(12.4,-28.2),.85),((3.5,5.2),(7.1,-3.6),.6),((11.1,-13.6),(14.7,-22.5),.7),((14.7,-22.5),(17.6,-23.6),.9),((17.6,-23.3),(22.6,-21.4),.9)]]).intersection(calle).buffer(-.02).buffer(.02)
+ancho=[g for g in pols(calle.buffer(-6.3).buffer(6.8)) if g.centroid.distance(Point(60,-60))<75 and g.area>250 and g.centroid.x>5]
+plaza=calle.intersection(unary_union([Polygon([(-58,-22),(-2,-22),(-2.5,9),(-1.5,16),(-14,13),(-34,15),(-37,30),(-62,22)])]+ancho)).difference(aceras)
+resto=calle.difference(plaza)
+solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F['quitar']]]).difference(todos)
+patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
+cerca_=unary_union([casco,calle]).buffer(45)
+campo=cerca_.difference(unary_union([patios,calle,solar]))
+G=5.
+def malla(nom,g,paso=G):                             # se corta con la cuadricula del relieve para que encaje sin grietas
+    out=[]; ar=0
+    for p in pols(set_precision(g,.01)):
+        x0,y0,x1,y1=p.bounds; pp=prep(p); X=gx0+2.5; Y=gy0-2.5
+        for i in range(int((x0-X)//paso),int((x1-X)//paso)+1):
+            for j in range(int((Y-y1)//paso),int((Y-y0)//paso)+1):
+                q=box(X+i*paso,Y-(j+1)*paso,X+(i+1)*paso,Y-j*paso)
+                if pp.contains(q): c=[q]
+                elif pp.intersects(q): c=pols(p.intersection(q))
+                else: continue
+                for k in c:
+                    ar+=k.area
+                    if len(k.exterior.coords)==5 and k.area>paso*paso-.01: a=list(k.exterior.coords); T=[[a[0],a[1],a[2]],[a[0],a[2],a[3]]]
+                    else: T=[t.exterior.coords[:3] for t in constrained_delaunay_triangles(k).geoms if t.area>1e-5]
+                    out+=[[round(v,2) for u in t for v in (u[0],u[1],H(*u))] for t in T]
+    print('suelo',nom,len(out),'triangulos, area',round(ar),'de',round(g.area)); return out
+import gzip,base64
+suelo={k:malla(k,g) for k,g in dict(plaza=plaza,cemento=unary_union([resto,LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,solar=solar,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
 J=lambda g:[[[[round(a,2),round(b,2)] for a,b in r.coords[:-1]] for r in [q.exterior,*q.interiors]] for q in pols(g)]
-def T3(nom,g):                                      # suelo ya partido en triangulos, sin solapes
-    q=[t for p in pols(set_precision(g,.005)) for t in constrained_delaunay_triangles(p).geoms if t.area>1e-5]
-    d=abs(sum(t.area for t in q)-g.area); assert d<g.area*.002+.5,(nom,d,g.area)
-    return [[[round(a,3),round(b,3)] for a,b in t.exterior.coords[:3]] for t in q]
-# tapias: borde de parcela a la calle sin edificio
-bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),cab.buffer(9),nave.buffer(3),circ.boundary.buffer(1)])).simplify(.05); tap=[]
+# tapias y muretes
+bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),cab.buffer(9),nave.buffer(3),casco.buffer(3).boundary.buffer(1)])).simplify(.05); tap=[]
+con=unary_union([g for r,g in PAR if g.intersection(todos).area>8]); cp=prep(con.buffer(.2)); cc_=prep(casco)
 for l in getattr(bor,'geoms',[bor]):
     q=list(l.coords)
     for a,b in zip(q,q[1:]):
-        if math.dist(a,b)>.4: tap.append([[round(v,2) for v in a],[round(v,2) for v in b]])
+        L=math.dist(a,b)
+        if L<.4: continue
+        m=((a[0]+b[0])/2,(a[1]+b[1])/2); n=(-(b[1]-a[1])/L,(b[0]-a[0])/L); s_=1 if not CALLE.contains(Point(m[0]+n[0]*.4,m[1]+n[1]*.4)) else -1
+        baja=H(*m)-H(m[0]+n[0]*s_*9,m[1]+n[1]*s_*9)
+        h=2.2 if cp.intersects(Point(m)) and cc_.contains(Point(m[0]+n[0]*s_*3,m[1]+n[1]*s_*3)) else .85 if baja>1.4 and m[0]<420 else 0
+        if baja>2.2 and h>1: h=.95
+        if not h: continue
+        k=max(1,math.ceil(L/6))
+        for i in range(k):
+            p=[a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]; r_=[a[0]+(b[0]-a[0])*(i+1)/k,a[1]+(b[1]-a[1])*(i+1)/k]
+            tap.append([*[round(v,2) for v in (*p,*r_,H(*p),H(*r_))],h])
 val=solar.boundary.intersection(calle.buffer(.15)); val=[[[round(v,2) for v in a],[round(v,2) for v in b]] for l in getattr(val,'geoms',[val]) if l.geom_type=='LineString' for a,b in zip(l.coords,l.coords[1:]) if math.dist(a,b)>.4]
-libre=calle.difference(todos.buffer(.02)).simplify(.03); libre=max(pols(libre),key=lambda g:g.area); paseo=libre.intersection(Point(-10,-2).buffer(62)); paseo=max(pols(paseo),key=lambda g:g.area)
+paseo=max(pols(calle.buffer(-.01).simplify(.04)),key=lambda g:g.area)
 cho=[[[round(v,2) for v in a],[round(v,2) for v in b]] for r in [paseo.exterior,*paseo.interiors] for a,b in zip(r.coords,r.coords[1:])]
 casas=[{'n':c['n'],'g':J(unary_union([loc(g) for g in c['contorno']]))} for c in C if c['n'] not in F['quitar']]
-(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes'],'suelo':{k:T3(k,g) for k,g in dict(plaza=plaza,cemento=resto,acera=aceras,tierra=patios,solar=solar).items()},'bordillo':J(aceras),'tapias':tap,'valla':val,'choque':cho,'casas':casas},ensure_ascii=False,separators=(',',':')))
-print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'valla',len(val),'choque',len(cho),'KB',(R/'datos/escena.json').stat().st_size//1024)
-for f in F['paredes']: print(f['casa'],round(math.dist(f['a'],f['b']),1),f['n'],f['t'])
-import cv2
-im=np.full((1300,1300,3),40,np.uint8); q=lambda r:np.int32([[(x+75)*10,(65-y)*10] for x,y in r])
-for g,c in [(patios,(90,120,130)),(resto,(170,170,170)),(plaza,(140,150,175)),(aceras,(80,90,200)),(solar,(60,160,200))]:
-    for p in J(g): cv2.fillPoly(im,[q(r) for r in p],c)
-for e in sal:
-    for t in e['tejado']: cv2.polylines(im,[q(r) for r in t['g']],True,(255,255,255) if e['teja'] else (0,0,255),1)
-for a,b in tap: cv2.line(im,tuple(q([a])[0]),tuple(q([b])[0]),(0,255,255),2)
-cv2.imwrite('/tmp/plano.png',im)
+rel={'x':gx0+2.5,'y':gy0-2.5,'n':640,'d':base64.b64encode(np.round(M*100).astype('<i2').tobytes()).decode()}
+(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes'],'suelo':suelo,'bordillo':J(aceras),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'relieve':rel},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
+from collections import Counter
+print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))
+(R/'datos/escena.txt').write_text(base64.b64encode(gzip.compress((R/'datos/escena.json').read_bytes(),9)).decode()); (R/'datos/escena.json').unlink(); print('paquete KB',(R/'datos/escena.txt').stat().st_size//1024)
+
+if len(sys.argv)>3:
+    v=np.array([c[0] for c in CR]); print(np.histogram(v,[0,1,2,3,4,5,6,7,8,9,10,12,15,20,30])); print([c for c in sorted(CR) if c[3]>60][::9])
