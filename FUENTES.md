@@ -20,3 +20,4 @@
 
 ## Fase 4
 - Calle Mayor: 41 vistas de Street View (septiembre de 2025), solo para mirar y medir. No se ha guardado ni usado ninguna imagen en el proyecto.
+- Plaza del ayuntamiento y calles que salen de ella: 36 vistas de Street View (septiembre de 2025), solo para mirar y medir. Posición del jardín contrastada con la foto aérea PNOA 2023 (IGN).

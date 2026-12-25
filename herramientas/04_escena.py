@@ -20,6 +20,12 @@ CORT={int(k):v for o in OTRAS for k,v in o.get('cortes',{}).items()}
 PAR=[(p['ref'],shape(p['g']).buffer(0)) for p in json.loads((R/'datos/parcelas.json').read_text())]
 loc=lambda g:Polygon([(x-OX,y-OY) for x,y in g['fuera']],[[(x-OX,y-OY) for x,y in h] for h in g['huecos']]).buffer(0)
 pols=lambda g:[q for q in getattr(g,'geoms',[g]) if q.geom_type=='Polygon' and q.area>.02]
+for f in FN:                                         # las esquinas de cada ficha se ajustan a la esquina exacta del Catastro
+    ve=[p for c in C if c['n']==f['casa'] for g in c['contorno'] for r in [loc(g).exterior,*loc(g).interiors] for p in r.coords]
+    if ve:
+        for e in 'ab':
+            q=min(ve,key=lambda p:math.dist(p,f[e]))
+            if math.dist(q,f[e])<.15: f[e]=[round(q[0],3),round(q[1],3)]
 def plano(a,b,alto,s,dentro):
     a,b=np.array(a,float),np.array(b,float); t=(b-a)/np.linalg.norm(b-a); n=np.array([-t[1],t[0]])
     if (np.array(dentro)-a)@n<0: n=-n
@@ -221,19 +227,27 @@ for f in FN:                                         # paredes nuevas: el perfil
         P=max(ok,key=lambda q:z(q[2],*(A+w*(a+b)/2)))[2]
         t+=[[round((a+(b-a)*x)/L,4),round(v-f['h'],3)] for x,v in perfil(A+w*a,A+w*b,P)]
     t[0][0]=0. if t[0][0]<.02 else t[0][0]; t[-1][0]=1. if t[-1][0]>.98 else t[-1][0]
-    f['t']=t; tope=min(v for _,v in t); mal=[q[:5] for q in f['huecos'] if q[4]>min(v for x,v in t if q[1]-.3<=x*L<=q[2]+.3 or True)-.1]
-    if mal: print('hueco alto',f['casa'],round(tope,2),mal)
-    f['huecos']=[q if q[4]<tope-.1 else [*q[:4],round(max(q[3]+.3,tope-.15),2),q[5]] for q in f['huecos']]
+    f['t']=t; tj=[x*L for x,_ in t]; tv=[v for _,v in t]
+    tope=lambda q:min([float(np.interp(u,tj,tv)) for u in(q[1],q[2])]+[v for x,v in zip(tj,tv) if q[1]<x<q[2]])     # borde del muro justo encima del hueco
+    mal=[(q[:5],round(tope(q),2)) for q in f['huecos'] if q[4]>tope(q)-.1]
+    if mal: print('hueco alto',f['casa'],mal)
+    f['huecos']=[q if q[4]<tope(q)-.1 else [*q[:4],round(max(q[3]+.3,tope(q)-.15),2),q[5]] for q in f['huecos']]
 # Suelo
 parc=unary_union([g for r,g in PAR]); casco=unary_union([e['pol'].buffer(15) for e in esp]).buffer(-9)
 casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250])
 calle=CALLE.difference(todos).intersection(casco.buffer(3))
 aceras=unary_union([LineString([a,b]).buffer(w,cap_style=2) for a,b,w in [((-.6,5.5),(6.5,-12.8),.85),((6.5,-12.8),(12.4,-28.2),.85),((3.5,5.2),(7.1,-3.6),.6),((11.1,-13.6),(14.7,-22.5),.7),((14.7,-22.5),(17.6,-23.6),.9),((17.6,-23.3),(22.6,-21.4),.9)]]).intersection(calle).buffer(-.02).buffer(.02)
 ancho=[g for g in pols(calle.buffer(-6.3).buffer(6.8)) if g.centroid.distance(Point(60,-60))<75 and g.area>250 and g.centroid.x>5]
-plaza=calle.intersection(unary_union([Polygon([(-58,-22),(-2,-22),(-2.5,9),(-1.5,16),(-14,13),(-34,15),(-37,30),(-62,22)])]+ancho)).difference(aceras)
+PLAZA2=Polygon([(-24.5,-54.5),(-17.9,-49.2),(-5,-49.2),(14.5,-87),(10.1,-92),(4.6,-95),(-.5,-97.8),(-4.6,-97.6)])   # plaza del ayuntamiento
+plaza=calle.intersection(unary_union([Polygon([(-58,-22),(-2,-22),(-2.5,9),(-1.5,16),(-14,13),(-34,15),(-37,30),(-62,22)]),PLAZA2]+ancho)).difference(aceras)
 losas=unary_union([LineString([f['a'],f['b']]).buffer(1.05,cap_style=2) for f in FN if min(f['a'][0],f['b'][0])>-19 and f['casa'] not in (107,) or f['casa']==107 and f['a'][0]>73]).intersection(calle).difference(aceras.buffer(.05)).buffer(-.03).buffer(.03)
 losas=unary_union([g for g in pols(losas) if g.area>.8])
 resto=calle.difference(plaza)
+MOB=json.loads((R/'datos/mobiliario.json').read_text(encoding='utf-8'))
+cesped=unary_union([Polygon(q) for q in MOB['cesped']]); enlosado=unary_union([Polygon(q) for q in MOB['enlosado']]).difference(cesped)
+def giro_(x,y,g,l,a):
+    c_,s_=math.cos(math.radians(g)),math.sin(math.radians(g)); return Polygon([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in ((-l,-a),(l,-a),(l,a),(-l,a))])
+OBS=unary_union([Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']])
 solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F['quitar']]]).difference(todos)
 patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
 cerca_=unary_union([casco,calle]).buffer(45)
@@ -256,7 +270,7 @@ def malla(nom,g,paso=G):                             # se corta con la cuadricul
                     out+=[[round(v,2) for u in t for v in (u[0],u[1],H(*u))] for t in T]
     print('suelo',nom,len(out),'triangulos, area',round(ar),'de',round(g.area)); return out
 import gzip,base64
-suelo={k:malla(k,g) for k,g in dict(plaza=plaza,cemento=unary_union([resto,LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,losas=losas,solar=solar,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
+suelo={k:malla(k,g) for k,g in dict(cesped=cesped,enlosado=enlosado,plaza=plaza.difference(unary_union([cesped,enlosado])),cemento=unary_union([resto.difference(unary_union([cesped,enlosado])),LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,losas=losas,solar=solar,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
 J=lambda g:[[[[round(a,2),round(b,2)] for a,b in r.coords[:-1]] for r in [q.exterior,*q.interiors]] for q in pols(g)]
 # tapias y muretes
 bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),cab.buffer(9),nave.buffer(3),casco.buffer(3).boundary.buffer(1)])).simplify(.05); tap=[]
@@ -276,11 +290,11 @@ for l in getattr(bor,'geoms',[bor]):
             p=[a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]; r_=[a[0]+(b[0]-a[0])*(i+1)/k,a[1]+(b[1]-a[1])*(i+1)/k]
             tap.append([*[round(v,2) for v in (*p,*r_,H(*p),H(*r_))],h])
 val=solar.boundary.intersection(calle.buffer(.15)); val=[[[round(v,2) for v in a],[round(v,2) for v in b]] for l in getattr(val,'geoms',[val]) if l.geom_type=='LineString' for a,b in zip(l.coords,l.coords[1:]) if math.dist(a,b)>.4]
-paseo=max(pols(calle.buffer(-.01).simplify(.04)),key=lambda g:g.area)
+paseo=max(pols(calle.difference(OBS).buffer(-.01).simplify(.04)),key=lambda g:g.area)
 cho=[[[round(v,2) for v in a],[round(v,2) for v in b]] for r in [paseo.exterior,*paseo.interiors] for a,b in zip(r.coords,r.coords[1:])]
 casas=[{'n':c['n'],'g':J(unary_union([loc(g) for g in c['contorno']]))} for c in C if c['n'] not in F['quitar']]
 rel={'x':gx0+2.5,'y':gy0-2.5,'n':640,'d':base64.b64encode(np.round(M*100).astype('<i2').tobytes()).decode()}
-(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'relieve':rel},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+(R/'datos/escena.json').write_text(json.dumps({'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado')},'relieve':rel},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
 from collections import Counter
 print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))

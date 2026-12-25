@@ -50,4 +50,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Laterales de las esquinas: solo se ha hecho el de la 107. Los demás siguen lisos.
 - No se han puesto rótulos, toldos, mesas ni coches.
 - Aceras: ancho supuesto de 1 m, vistas solo en parte. Faroles: los siete que se vieron.
-- Faltan los árboles de la plaza del ayuntamiento.
+
+## De la plaza del ayuntamiento y las calles que salen de ella (fase 4)
+- 25 edificios medidos en Street View (septiembre de 2025). En la plaza, error probable de 20-40 cm.
+- En las calles estrechas la posición de la cámara falla hasta 1-2 m. La distancia a la pared se corrigió hasta que puertas y ventanas daban tamaños normales: ahí los huecos pueden estar corridos hasta 1 m. Afecta a 171 (lado de Cantarranas), 172, 173, 185, 195, 196, 250, 251, 252, 253, 254, 262 y 268.
+- Vistos solo en parte: el resto de la fachada de la 250, de la 254, de la 172 y de la 262, y casi toda la 269. Tienen menos huecos de los reales.
+- La furgoneta y los coches tapaban parte de la 169 y de la 168.
+- Jardín: tres árboles, dos farolas, dos bancos, dos papeleras, dos jardineras y la fuente, situados cruzando varias vistas (error probable: 50 cm). La altura de árboles y farolas es aproximada. La segunda jardinera se vio a medias.
+- En la foto aérea de 2023 parece haber otro árbol junto a la farola norte; en las vistas de 2025 no está. No se ha puesto.
+- La fuente es sencilla: el detalle queda para la fase 6, igual que el escudo, el reloj y las banderas del ayuntamiento.
+- La tapia de la 266 tiene pintadas con nombres de quintos: no se han puesto.
+- Adoquín: el dibujo de franjas claras del suelo no se ha hecho.
