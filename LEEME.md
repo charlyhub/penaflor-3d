@@ -10,6 +10,7 @@
 - **Nombres de las calles:** `datos/calles.json` (se rehace con `herramientas/05_calles.py`). **Peñas:** `datos/penas.json`; para situar una, añadir `["nombre", x, y]` en `sitios`. **Árboles, farolas, bancos y fuente:** `datos/mobiliario.json`.
 
 - `datos/bajada.json`: caminos y carreteras de fuera del pueblo, piscina, torre y árboles de la bajada.
+- `datos/triana.json`: calle Triana en dos alturas, con su muro y escaleras.
 - `datos/tapias.json`: tapias y portones de los patios.
 - `datos/escuela.json`: valla y patio de la escuela. `datos/ajustes.json`: calles que el Catastro dibuja demasiado estrechas.
 - `datos/parque.json`: parque del Cristo, fuente y báscula. `datos/faroles.json`: faroles de pared.

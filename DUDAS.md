@@ -69,7 +69,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - No se han visto el muro sur de la ruina, el interior ni lo que hay detrás: hechos sencillos y con altura supuesta.
 - Existe un plano de la iglesia de 1996 en la Biblioteca Digital de Castilla y León. No se ha descargado. Serviría para la fase 6.
 - Las vallas verdes apiladas contra el muro norte parecen provisionales: no se han puesto.
-- Tapias de la 284, la 285, la 210 y la 264: siguen con altura y material supuestos. La de la 264 es de bloque en la realidad.
+- Tapia de la 264: sigue con altura y material supuestos; en la realidad es de bloque. Las de la 284, la 285 y la 210 ya están hechas.
 - Casas vistas solo en parte: 206, 277, 282, 289, 300 y el lateral de la 264.
 - No se han puesto rótulos, placas, pintadas ni coches.
 
@@ -88,7 +88,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - En estas calles solo se ven unos 5-8 m de pared en cada parada. Lo que quedó entre medias está liso: sobre todo en la 255, la 257, la 260, la 282, la 328 y la 329.
 - En la calle Cervantes hay una casa nueva, blanca con piedra, que no tiene edificio en el Catastro. No se ha hecho. Tampoco se han mirado aún las casas 239, 240, 319, 320, 322 y 323.
 - Falta la casita con puerta azul entre la 282 y la 280.
-- La cuesta de Valdematilla (Triana) y sus muros de contención son aproximados: ahí el suelo puede tener más de 1 m de error.
+- La cuesta de Valdematilla (Triana): ver «Calle Triana en dos alturas».
 
 ## Del norte: León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco, Ronda de Sanchuelo y final de Hospital (fase 4)
 - 78 edificios vistos en Street View. Casi todo es de septiembre de 2025; el callejón entre Fuente y León (casas 50, 51, 57 y 58) es de julio de 2013 y la Rinconada (42, 43 y 46) de septiembre de 2012: pueden haber cambiado.
@@ -110,8 +110,8 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Calle Triana: las casas de arriba se vieron desde la calle de abajo, por encima de un muro. Las alturas de sus huecos pueden fallar 50 cm. En la 309, puerta y ventana de ese lado están colocadas a ojo.
 - Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123, y las ventanas del pabellón hacia la plaza.
 - Paredes que no se han visto y están lisas: 213 (norte), 115 (oeste), 207 (este), 209 (este), 214 (norte y sur), 299 (extremo este), 300, 303-306 (lado de la calle Sol), 312, 317, 218 (oeste), 219 (sur), 223, 226, 228, 229 y 394.
-- Solares y huertos con tapia supuesta: entre la 213 y la 214 (en la realidad, un patio abierto con muro de ladrillo), entre la 315 y la 314, y las ruinas con hiedra de la calle Triana.
-- El muro de contención de Triana con su remate de bloque, la barandilla y las escaleras: pendientes, con las tapias.
+- Solares con tapia supuesta: entre la 315 y la 314.
+- Muro de contención de Triana, barandilla y escaleras: hechos; ver «Calle Triana en dos alturas».
 - Falta el arbolado delante de la 122 y junto a la 219.
 
 ## Del este, segunda parte: Rafael Cavestany, final de Mayor y curva de la carretera (fase 4)
@@ -164,4 +164,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Colocados a ojo, porque se ven demasiado de cerca o de lado (error probable: medio metro): portones de Santa María, Hospital, Sanchuelo, León y Oriente; alturas de la 65, la 67 y la 114.
 - La casa nueva de la calle Hospital junto a la 38 está como un muro con sus dos puertas, sin los arcos de ladrillo.
 - No se han puesto: el mural de la plaza del Cristo, pintadas, letreros ni cables.
-- Siguen con tapia supuesta las demás, sobre todo al sur y al este: 264, 284, 285, 210, entre 5 y 6, entre 213 y 214, y Triana.
+- Siguen con tapia supuesta: 264, entre 5 y 6, junto a 315-314, patios de la 235 y la 237, la calle San Juan junto a la 249, y otras del borde del pueblo.
+
+## Calle Triana en dos alturas (fase 4)
+- El plano del relieve mezclaba las dos calles en una cuesta llana. Ahora la de arriba pasa por delante de las casas 302 a 309 y la de abajo va hasta 2,8 m más baja, con el muro de piedra y el remate de bloque entre las dos. El desnivel está calculado con las hiladas de bloque y la altura de la cámara: puede fallar 50 cm.
+- El trazado del muro sale de la foto aérea y cinco puntos de vista. Las escaleras: se ven las dos, pero su largo y número de peldaños son aproximados.
+- El tramo de ladrillo junto a la 302 y el final de la calle de abajo solo se ven en imágenes de 2013. El suelo más allá de ese final es aproximado.
+- Sin poner: la puerta pequeña que hay en el muro, el pavimento rosado de la calle de arriba, los postes y los cables.
+
+## Tapias y portones del sur (fase 4)
+- Hechos según las vistas de 2025: junto a 284, 285, 210, 299, 297, 209, 214, 225, 317, 201, 261, 256-257, 243, 173, 258 y 242. El de la 222 (calle Cerrada) se ve en una imagen de 2012.
+- Colocados a ojo, por verse muy de cerca: los portones de la 299, 297, 209, 214, 256 y 173.
+- No se han puesto pintadas ni rótulos en las tapias, ni la puerta tapiada de la 242.

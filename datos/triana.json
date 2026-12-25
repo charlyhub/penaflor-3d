@@ -1,0 +1,6 @@
+{"_ayuda":"Calle Triana en dos alturas. muro: [x, y, metros que baja la calle de abajo en ese punto], de suroeste a nordeste; la calle de abajo queda a la derecha. escaleras: [metro del muro donde empieza el rellano, ancho del rellano, metro donde llega abajo].",
+"fuente":"Vistas de septiembre de 2025 y de julio de 2013, solo miradas. Alturas calculadas con las hiladas de bloque y la altura de camara.",
+"muro":[[113.9,-137.8,0],[118.5,-133.85,2.2],[126.2,-127.2,2.0],[128.6,-125.6,1.8],[134,-119.6,2.0],[142.6,-108.5,2.6],[148.4,-103.4,2.7],[157,-91.8,2.8],[162.1,-85.3,2.1],[172.3,-73,0]],
+"ladrillo_hasta":2,"ancho_escalera":1.4,"escaleras":[[20.0,1.5,25.6],[64.0,1.5,71.2]],
+"arboles":[[139.8,-110.6,4.2,1.5,"arce"]],"matas":[[137.2,-114.0,0.9],[138.6,-112.4,0.8]],
+"farola":[[150.4,-99.6,308]]}
