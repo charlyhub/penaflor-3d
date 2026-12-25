@@ -5223,9 +5223,13 @@
     113.2,
     42.3
    ],
-   "mat": "revoco|#cd9548",
+   "mat": "revoco|#b9ab94",
    "huecos": [],
-   "alto": 4.4
+   "franja": [
+    0,
+    2.7,
+    "piedra"
+   ]
   },
   {
    "casa": 21,

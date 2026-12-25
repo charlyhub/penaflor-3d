@@ -1,0 +1,14 @@
+{
+ "_ayuda": "Nombres leidos en las placas de la calle (Street View) o confirmados por el dueno del proyecto. Mandan sobre los del Catastro. 'y_min': solo los portales al norte de esa coordenada.",
+ "cambios": [
+  {
+   "catastro": "Calle Isabel la Católica",
+   "placa": "Calle Paco el de la Criolla",
+   "y_min": 20
+  },
+  {
+   "catastro": "Calle Valdematilla",
+   "placa": "Calle Triana"
+  }
+ ]
+}

@@ -341,7 +341,11 @@ cho=[[[round(v,2) for v in a],[round(v,2) for v in b]] for r in [paseo.exterior,
 casas=[{'n':c['n'],'g':J(unary_union([loc(g) for g in c['contorno']]))} for c in C if c['n'] not in F['quitar']]
 rel={'x':gx0+2.5,'y':gy0-2.5,'n':640,'d':base64.b64encode(np.round(M*100).astype('<i2').tobytes()).decode()}
 # nombre de la calle en cada punto: votan los portales mas cercanos que se ven sin cruzar edificios
-CA=json.loads((R/'datos/calles.json').read_text(encoding='utf-8'))['portales']; NOM=sorted(CA); por=[(x,y,i) for i,n in enumerate(NOM) for x,y in CA[n]]; PXY=np.array([p[:2] for p in por])
+CA=json.loads((R/'datos/calles.json').read_text(encoding='utf-8'))['portales'];
+for c in json.loads((R/'datos/placas.json').read_text(encoding='utf-8'))['cambios']:   # lo que ponen las placas manda sobre el Catastro
+    v=CA.pop(c['catastro'],[]); si=[p for p in v if p[1]>=c.get('y_min',-1e9)]; no=[p for p in v if p not in si]; CA.setdefault(c['placa'],[]).extend(si)
+    if no: CA[c['catastro']]=no
+NOM=sorted(CA); por=[(x,y,i) for i,n in enumerate(NOM) for x,y in CA[n]]; PXY=np.array([p[:2] for p in por])
 PLZ=[('Plaza Mayor',PLAZA2),('Plaza de Santa María',Polygon([(-52,-3),(-46,-12),(-30,-9),(-12,1),(-8,9),(-14,13),(-34,15),(-42,12)])),('Plaza del Salvador',Polygon([(44.9,-100.2),(43.8,-88),(47.2,-85.6),(48,-81.7),(57,-76),(66,-71.5),(76,-66.5),(83.5,-62),(88.5,-75),(82,-78.4),(78.2,-80.2),(80.6,-89.4),(64,-97.5),(56.3,-102.1),(50.5,-109.5)]))]
 gx,gy,gp=-140,150,2; nx,ny=290,190; IT=STRtree([g for g in pols(todos)]); GP=pols(todos); rot=np.zeros((ny,nx),np.uint8); cp_=prep(calle.buffer(1.5))
 for j in range(ny):

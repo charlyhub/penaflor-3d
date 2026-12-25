@@ -74,7 +74,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - No se han puesto rótulos, placas, pintadas ni coches.
 
 ## De los nombres de las calles
-- Salen de las direcciones del Catastro, que pueden ser antiguas. Falta comprobar con las placas: General Franco, avenida y travesía de José Antonio, y Valdematilla (Google la llama Triana).
+- Salen de las direcciones del Catastro, que pueden ser antiguas. Lo leído en las placas manda y se apunta en `datos/placas.json`.
+- «Calle Paco el de la Criolla»: hay dos placas en la calle que el Catastro llama Isabel la Católica, junto a la plaza de Oriente y a la altura de Santa María. El dueño del proyecto confirma que es el nombre oficial. Se ha puesto desde la plaza de Oriente hacia el norte. Al sur de la calle Mayor no se ha visto ninguna placa: ahí sigue Isabel la Católica.
+- «Calle Triana»: se lee en una placa (imagen de julio de 2013). Sustituye a Valdematilla.
+- Falta comprobar con las placas: General Franco, y avenida y travesía de José Antonio. Google llama «calle Oriente» a la que sale de la plaza de Oriente hacia el norte y «calle Cristo» a la del sur de la ermita; el Catastro, no.
 - El límite entre dos calles es aproximado: manda el portal más cercano.
 
 ## De las peñas
@@ -97,5 +100,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Entre la 5 y la 6 hay garajes y una casa nueva de piedra que no salen en el Catastro. No se han hecho: hay una tapia supuesta.
 - Portones y vallas de los patios (Santa María entre 100 y 101, Hospital entre 76 y 77 y junto a la 65, León delante de la 66): hay una tapia de piedra supuesta. Se harán con las tapias.
 - No se han puesto la parra de la 13, las hiedras de la 46, bancos, farolas ni el crucero del final de la calle Fuente.
-- En la calle Isabel la Católica hay una placa de «calle Paco el de la Criolla»: no se sabe si es un nombre oficial. No se ha puesto.
+- La calle Paco el de la Criolla: resuelto, ver «De los nombres de las calles».
 - Google llama «Almendral» al final de la calle Fuente y «Rinconada» a la plazuela junto a la 43. El Catastro no: falta ver las placas.
+
+## Del este, primera parte: plaza de Oriente, Dos de Mayo, final de Cantarranas, plaza del Cristo, Cerrada y Triana (fase 4)
+- Vistas de Street View de septiembre de 2025, salvo la calle Cerrada (septiembre de 2012) y dos o tres puntos de Triana (julio de 2013). Pueden haber cambiado.
+- Pabellón municipal (217): la altura de la nave sale de unos 11,8 m con dos medidas que coinciden, pero falta el LiDAR. El Catastro no separa la parte baja de la nave: el corte entre las dos es aproximado. Faltan la fila de ventanas altas, la banda blanca, el porche de la entrada y el rótulo.
+- Ermita del Cristo (135): hecha sencilla. Faltan la espadaña, las columnas del porche y el escalonado del tejado. Quedan para la fase 6, igual que la cruz de piedra de la plaza.
+- Calle Triana: las casas de arriba se vieron desde la calle de abajo, por encima de un muro. Las alturas de sus huecos pueden fallar 50 cm. En la 309, puerta y ventana de ese lado están colocadas a ojo.
+- Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123, y las ventanas del pabellón hacia la plaza.
+- Paredes que no se han visto y están lisas: 213 (norte), 115 (oeste), 207 (este), 209 (este), 214 (norte y sur), 299 (extremo este), 300, 303-306 (lado de la calle Sol), 312, 317, 218 (oeste), 219 (sur), 223, 226, 228, 229 y 394.
+- Solares y huertos con tapia supuesta: entre la 213 y la 214 (en la realidad, un patio abierto con muro de ladrillo), entre la 315 y la 314, y las ruinas con hiedra de la calle Triana.
+- El muro de contención de Triana con su remate de bloque, la barandilla y las escaleras: pendientes, con las tapias.
+- Falta el arbolado: plaza del Cristo, delante de la 122 y junto a la 219.

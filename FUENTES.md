@@ -27,3 +27,4 @@
 - Nombre y estado de la iglesia del Salvador: P. M. Escudero Díez, «Un retablo desaparecido de Antonio Vázquez en Peñaflor de Hornija», Universidad de Cantabria.
 - Peñas: programas de las fiestas del Cristo de las Eras de 2018, 2019, 2022, 2023 y 2024, en La Mar de Campos (lamardecampos.org).
 - Norte del pueblo (León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco, Ronda de Sanchuelo y final de Hospital): unas 115 vistas de Street View (septiembre de 2025; el callejón entre Fuente y León es de 2013 y la Rinconada de 2012), solo para mirar y medir.
+- Este, primera parte (plazas de Oriente y del Cristo, Dos de Mayo, final de Cantarranas, Cerrada y Triana): unas 70 vistas de Street View (la mayoría de septiembre de 2025; Cerrada, de 2012; algún punto de Triana, de 2013), solo para mirar y medir. De ahí salen también los nombres leídos en las placas.

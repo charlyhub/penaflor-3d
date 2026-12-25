@@ -13,28 +13,32 @@ h1{font:600 27px/1.15 Georgia,serif;margin:0 0 8px}p{margin:0 0 12px}.fino{font-
 button{font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:7px;background:#8a3f26;color:#fff;cursor:pointer}
 button:focus-visible,textarea:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
 button.b{background:#ded3bf;color:#2b2620}
-#senalar{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#f6efe2ee;color:#2b2620}
 #modos{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;border-radius:7px;overflow:hidden;background:#f6efe2ee}#modos button{background:none;color:#2b2620;border-radius:0;padding:10px 14px}#modos button[aria-pressed=true]{background:#8a3f26;color:#fff}
 #palanca{position:fixed;left:26px;bottom:max(30px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#fff4;border:2px solid #fff9;display:none;touch-action:none}
 #palanca i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc}
 #calle{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;line-height:1.3;color:#fff;text-align:right;text-shadow:0 0 3px #000c,0 1px 2px #000a;opacity:0;transition:opacity .35s;pointer-events:none;max-width:52vw}#calle.v{opacity:.88}#calle small{display:block;font-size:12.5px}
 summary{cursor:pointer;min-height:32px;padding:5px 0;font-weight:600}details p{margin:4px 0 10px}
+#mapa{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 54px);width:min(236px,44vw);opacity:.78;pointer-events:none;filter:drop-shadow(0 0 1px #0007)}#mapa canvas{position:static;width:100%;height:auto}#mapa svg{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px;overflow:visible}
+#arriba{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px}#arriba button{background:#f6efe2ee;color:#2b2620;padding:10px 13px}#arriba #vermapa[aria-pressed=true]{background:#8a3f26;color:#fff}
+@media(max-width:430px){#modos button{padding:10px 9px}#arriba{gap:6px}#arriba button{padding:10px 9px}#modos button,#arriba button{font-size:15px}}
+@media(max-width:345px){#modos button,#arriba button{font-size:13px;padding:10px 6px}}
 #aviso{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620e6;color:#fff;padding:9px 15px;border-radius:7px;display:none;max-width:88vw;text-align:center}
 textarea{width:100%;height:96px;font:16px system-ui;padding:9px;border:1px solid #a99c86;border-radius:6px;background:#fff;color:#2b2620;margin-bottom:12px;user-select:text;-webkit-user-select:text}
 .fila{display:flex;gap:10px;flex-wrap:wrap}[hidden]{display:none!important}
 .tactil .raton,body:not(.tactil) .dedo{display:none}
 </style></head><body>
 <div id="mira"></div>
-<button id="senalar" hidden>Señalar</button>
+<div id="arriba" hidden><button id="vermapa" aria-pressed="true" aria-controls="mapa">Mapa</button><button id="senalar">Señalar</button></div>
+<div id="mapa" role="img" aria-label="Mapa del pueblo con el sitio en el que estás" hidden><canvas></canvas><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-9L6 7 0 3.4-6 7z" fill="#d2361c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <div id="modos" role="group" aria-label="Cómo te mueves" hidden><button data-m="0" aria-pressed="true">Andar</button><button data-m="1" aria-pressed="false">Correr</button><button data-m="2" aria-pressed="false">Bici</button></div>
 <div id="palanca" aria-hidden="true"><i></i></div>
 <div id="calle" aria-label="Calle por la que vas"></div>
 <div id="aviso" role="status"></div>
 <div id="inicio"><div>
 <h1>Peñaflor de Hornija</h1>
-<p>El pueblo entero. Las calles Mayor, Hospital, San Juan, Sol, Unión, León, Fuente, Santa María, San Antón, Isabel la Católica, General Franco y Ronda de Sanchuelo y las plazas de Santa María, Mayor y del Salvador ya tienen puertas y ventanas; el resto, de momento, solo muros y tejados.</p>
-<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2 y 3 eliges andar, correr o bici; con Mayúsculas corres mientras la pulsas. Con la tecla N señalas algo que esté mal. Esc suelta el ratón.</p>
-<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Arriba eliges andar, correr o bici. Con «Señalar» apuntas algo que esté mal.</p>
+<p>El pueblo entero. Ya tienen puertas y ventanas el centro, el sur, el norte y la parte este hasta las plazas de Oriente y del Cristo y las calles Cerrada y Triana. Faltan Rafael Cavestany, el final de Mayor, la carretera de Wamba, Cervantes y las bodegas: ahí, de momento, solo hay muros y tejados.</p>
+<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2 y 3 eliges andar, correr o bici; con Mayúsculas corres mientras la pulsas. Con la tecla M quitas o pones el mapa y con N señalas algo que esté mal. Esc suelta el ratón.</p>
+<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Arriba eliges andar, correr o bici. Con «Mapa» quitas o pones el mapa y con «Señalar» apuntas algo que esté mal.</p>
 <button id="entrar" disabled>Preparando la calle…</button>
 <details style="margin-top:14px"><summary>Las peñas del pueblo</summary><p id="penas"></p></details>
 <p class="fino" style="margin:12px 0 0">Recreación con errores posibles. Edificios, parcelas y calles: Dirección General del Catastro. Relieve y foto aérea: PNOA, CC-BY 4.0 scne.es. Texturas propias.</p>
