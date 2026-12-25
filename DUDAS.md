@@ -106,10 +106,30 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Del este, primera parte: plaza de Oriente, Dos de Mayo, final de Cantarranas, plaza del Cristo, Cerrada y Triana (fase 4)
 - Vistas de Street View de septiembre de 2025, salvo la calle Cerrada (septiembre de 2012) y dos o tres puntos de Triana (julio de 2013). Pueden haber cambiado.
 - Pabellón municipal (217): la altura de la nave sale de unos 11,8 m con dos medidas que coinciden, pero falta el LiDAR. El Catastro no separa la parte baja de la nave: el corte entre las dos es aproximado. Faltan la fila de ventanas altas, la banda blanca, el porche de la entrada y el rótulo.
-- Ermita del Cristo (135): hecha sencilla. Faltan la espadaña, las columnas del porche y el escalonado del tejado. Quedan para la fase 6, igual que la cruz de piedra de la plaza.
+- Ermita del Cristo de las Eras (135): ya tiene porche con columnas y rejas, espadaña y pilares redondos. La altura de la nave y de la espadaña y el fondo del porche son aproximados. Faltan la cruz de piedra, los setos y el escalón de la entrada.
 - Calle Triana: las casas de arriba se vieron desde la calle de abajo, por encima de un muro. Las alturas de sus huecos pueden fallar 50 cm. En la 309, puerta y ventana de ese lado están colocadas a ojo.
 - Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123, y las ventanas del pabellón hacia la plaza.
 - Paredes que no se han visto y están lisas: 213 (norte), 115 (oeste), 207 (este), 209 (este), 214 (norte y sur), 299 (extremo este), 300, 303-306 (lado de la calle Sol), 312, 317, 218 (oeste), 219 (sur), 223, 226, 228, 229 y 394.
 - Solares y huertos con tapia supuesta: entre la 213 y la 214 (en la realidad, un patio abierto con muro de ladrillo), entre la 315 y la 314, y las ruinas con hiedra de la calle Triana.
 - El muro de contención de Triana con su remate de bloque, la barandilla y las escaleras: pendientes, con las tapias.
 - Falta el arbolado: plaza del Cristo, delante de la 122 y junto a la 219.
+
+## Del este, segunda parte: Rafael Cavestany, final de Mayor y curva de la carretera (fase 4)
+- De la mitad de Rafael Cavestany hacia el este solo hay vistas de septiembre de 2012 (casas 28 a 34, 140, 141, 145, 146, 149 a 151). Lo demás, de septiembre de 2025.
+- Casas 24, 25, 28 y 29: puertas, ventanas y balcones colocados por parejas, porque la calle es estrecha y no dan medida buena. También a ojo: la 132 (la grande de ladrillo; el porche es una pared plana), ventana de la 26, la 27, el lado de la 31 y la 139 a la calle la Corta.
+- Google llama «calle la Corta» a la que baja de Rafael Cavestany a Mayor. En el Catastro no sale con ese nombre: falta confirmarlo.
+- La 153 tiene en la realidad galería y porche con columnas de ladrillo; aquí es una fachada plana.
+- Escuela (144): se ve de lejos, detrás de la valla de colores. La valla y los árboles, pendientes; ahora hay una tapia de piedra supuesta.
+- Sin ver: 137 y 138 (sur), 147, 152 (este), 153 (lados), 154 a 156 (sur), 23 (oeste), 126 (sur).
+
+## De los alrededores: recuestos, piscina y carreteras
+- El trazado de los caminos sale de la foto aérea y las cuestas del relieve oficial, que tiene un punto cada 5 m. El borde de los caminos se ha allanado.
+- Bajada directa: el empedrado y los escalones se ven en una panorámica de diciembre de 2022, desde abajo. El número de escalones y su separación son supuestos. La parte alta puede ser de cemento.
+- Piscina: los dos vasos, el seto y los edificios están situados con la foto aérea. No se ha visto a pie de calle: alturas, puerta y fachadas son supuestas. Al sur hay una pista que no está hecha.
+- Torre redonda junto a la bajada: la altura (10 m) es aproximada. ¿Qué es? No se le ha puesto nombre. Tampoco está el lienzo de muro antiguo con la placa que hay cerca.
+- Bodegas: el Catastro solo tiene una «Bajada de las Bodegas» en la punta suroeste y no dibuja ninguna. En la foto aérea y en Street View no se distinguen las entradas. No se han inventado: falta que alguien diga dónde están.
+- Eras: solo la grande de la salida, con su muro. Falta saber si son esa o también otras.
+- Nave de cereales: el nombre no aparece en el modelo. Se ha tomado como tal la de los silos (385), en la carretera que sale hacia el nordeste, porque la empresa figura en esa carretera. La altura de los silos (9 m) es supuesta. Faltan la torre elevadora, la valla roja y el portón.
+- Las demás naves están como el resto de lo no visto: muro liso y altura media.
+- Arboledas y pinar: un árbol por cada mancha oscura de la foto aérea, con forma sencilla. No es árbol por árbol.
+- La valla quitamiedos, los postes y las señales, pendientes.

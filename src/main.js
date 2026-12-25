@@ -18,13 +18,13 @@ const S = new T.Scene(), cam = new T.PerspectiveCamera(68, 1, .1, 2600); cam.rot
 const sol = new T.DirectionalLight('#fff5e6', 3.5), dir = new T.Vector3(-.42, .8, .55).normalize(); sol.position.copy(dir).multiplyScalar(420).add(new T.Vector3(80, 0, 35)); sol.target.position.set(80, 0, 35)
 sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 2048 : 4096, tactil ? 2048 : 4096); Object.assign(sol.shadow.camera, { left: -245, right: 245, top: 215, bottom: -215, near: 60, far: 800 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .12
 S.add(sol, sol.target, new T.HemisphereLight('#e3e8ee', '#c0b096', 2.1))
-S.add(new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false,
+const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float b(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.79,.85,.89),vec3(.25,.46,.76),pow(y,.55));vec2 p=v.xz/(y+.16);float k=smoothstep(.46,.78,b(p*1.35+3.))*smoothstep(.02,.2,y);c=mix(c,vec3(.96,.965,.97)-.12*b(p*3.),k*.85);gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
-  }` })))
+  }` })); cielo.frustumCulled = false; S.add(cielo)
 // ---- andar: el choque se calcula con el borde de la calle ----
 const pos = new T.Vector2(-33.5, -1.2); let giro = -1.08, incl = .1, activo = false
 const teclas = new Set(), mando = { x: 0, y: 0 }, RAD = .34
@@ -54,7 +54,7 @@ const ponModo = n => { modo = n; manillar.visible = n === 2; for (const b of $('
 $('modos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ponModo(+b.dataset.m); b.blur() } })
 const casaEn = (x, y) => { let mejor = [null, 1.2]; for (const c of E.casas) for (const p of c.g) { const r = p[0]; let d = false, m = 1e9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [ax, ay] = r[j], [bx, by] = r[i]; if (ay > y !== by > y && x < ax + (bx - ax) * (y - ay) / (by - ay)) d = !d; const l = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)); m = Math.min(m, Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t)) } if (d) m = 0; if (m < mejor[1]) mejor = [c.n, m] } return mejor[0] }
 const vista = () => { cam.position.set(pos.x, alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
-const pinta = () => { vista(); R.render(S, cam) }
+let campo = null, MU = null; const pinta = () => { const f = pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && f !== campo) MU.userData.salir(campo = f); if (MU) MU.userData.cristo.visible = Math.hypot(pos.x - 240, pos.y - 12) < 105; vista(); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(-1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
@@ -96,15 +96,18 @@ function rotula(t) {                                         // espera un moment
 }
 // ---- mapa del pueblo a un lado, con el norte arriba ----
 const mapa = $('mapa'), flecha = mapa.lastElementChild; let mapaSi = true; try { mapaSi = localStorage.getItem('mapa') !== 'no' } catch { /* sin memoria: sale puesto */ }
-const MA = (() => {
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [a, b] of E.choque) for (const [x, y] of [a, b]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
-  x0 -= 8; x1 += 8; y0 -= 8; y1 += 8; const w = 708, k = w / (x1 - x0), h = Math.round((y1 - y0) * k), c = mapa.firstElementChild, g = c.getContext('2d'); c.width = w; c.height = h
+const MAPAS = [[-150, 372, -218, 150], [-160, 240, 60, 512], [-160, 880, -130, 820]].map(([x0, x1, y0, y1], n) => {      // el pueblo; al bajar los recuestos, la ladera hasta la piscina; y todo, al salir por las carreteras
+  const k = [1.36, 1.7, .68][n], w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h
   g.fillStyle = '#efe6d2'; g.globalAlpha = .62; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); g.globalAlpha = 1
-  const traza = r => r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * k, (y1 - y) * k))
+  const traza = r => r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * k, (y1 - y) * k)), llena = (r, col) => { g.beginPath(); traza(r); g.closePath(); g.fillStyle = col; g.fill() }
+  g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 16); g.clip()
+  if (n) { for (const z of E.bajada.z) for (const p of z) llena(p[0], '#b79a6a'); llena(E.bajada.piscina.recinto, '#8aa36b'); llena(E.bajada.piscina.vaso, '#3fa6c4') }
   for (const c of E.casas) { g.beginPath(); for (const p of c.g) for (const r of p) { traza(r); g.closePath() } g.fillStyle = c.n === 71 ? '#8a3f26' : '#5b5348'; g.fill('evenodd') }
-  return { x0, x1, y0, y1 }
-})()
-const ponFlecha = () => { const r = mapa.firstElementChild; flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * r.clientWidth}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * r.clientHeight}px) rotate(${-giro}rad)` }
+  g.restore(); return { x0, x1, y0, y1, c }
+})
+let MA = null
+const ponFlecha = () => { const lejos = pos.x > (MA === MAPAS[2] ? 345 : 365) || pos.y > (MA === MAPAS[2] ? 490 : 508), q = MAPAS[lejos ? 2 : pos.y > (MA === MAPAS[1] ? 118 : 138) ? 1 : 0]; if (q !== MA) { MA = q; const c = mapa.firstElementChild; c.width = q.c.width; c.height = q.c.height; c.getContext('2d').drawImage(q.c, 0, 0) }
+  const r = mapa.firstElementChild; flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * r.clientWidth}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * r.clientHeight}px) rotate(${-giro}rad)` }
 const ponMapa = v => { mapaSi = v; mapa.hidden = !v; $('vermapa').setAttribute('aria-pressed', String(v)); if (v) ponFlecha(); try { localStorage.setItem('mapa', v ? 'si' : 'no') } catch { /* sin memoria */ } }
 $('vermapa').onclick = e => { ponMapa(!mapaSi); e.currentTarget.blur() }
 $('penas').textContent = PENAS.nombres.join(' · ')
@@ -124,7 +127,7 @@ function bucle(t, mudo) {
   if (mudo !== true) pinta()
 }
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
-  S.add(mundo(E, m, H)); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cam.rotation.set(b, a, 0); R.render(S, cam) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
+  S.add(MU = mundo(E, m, H)); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); R.render(S, cam) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })

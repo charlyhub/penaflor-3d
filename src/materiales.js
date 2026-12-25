@@ -24,6 +24,10 @@ export function preparar(anis) {
   for (const [k, [t, c, , , f, r]] of Object.entries(D)) {
     m[k] = new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k === 'metal' ? .3 : 0, vertexColors: true, side: T.FrontSide, shadowSide: T.DoubleSide })
     if (k === 'piedra_blanca') m[k].color.setRGB(1.4, 1.46, 1.66)
+    if (k === 'campo') m[k].onBeforeCompile = s => {          // de cerca, la foto aerea se ve borrosa: se le suma grano de tierra y hierba seca
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nfloat hc(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nc(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hc(i),hc(i+vec2(1,0)),f.x),mix(hc(i+vec2(0,1)),hc(i+vec2(1,1)),f.x),f.y);}')
+        .replace('#include <map_fragment>', '#include <map_fragment>\nvec2 wc=vMapUv*vec2(1800.,1400.);float lc=length(vViewPosition),dc=(nc(wc*1.7)-.5)*.16+(nc(wc*6.3+3.)-.5)*.24*smoothstep(60.,12.,lc)+(nc(wc*vec2(23.,31.))-.5)*.3*smoothstep(22.,4.,lc);diffuseColor.rgb*=.93+dc;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.96,.93,.72),smoothstep(.45,.75,nc(wc*.9+9.))*.5*smoothstep(80.,20.,lc));')
+    }
     if (t) { m[k].map = tx(t, true); if (f) m[k].normalMap = tx(t + '_n'); if (f) m[k].normalScale.set(f, f) }
   }
   return Promise.all(esperas).then(() => m)

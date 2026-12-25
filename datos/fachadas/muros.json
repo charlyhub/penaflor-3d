@@ -1,897 +1,907 @@
 {
- "139": {
-  "mat": "revoco",
-  "color": "#c9bda6"
- },
- "126": {
-  "mat": "revoco",
-  "color": "#d6cba8"
- },
- "27": {
-  "mat": "revoco",
-  "color": "#cfc3a8"
- },
- "26": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "94": {
-  "mat": "revoco",
-  "color": "#ddd3bb",
-  "alto": 6.1
- },
- "191": {
-  "mat": "revoco",
-  "color": "#e6e2dc",
-  "zoc": [
-   1.2,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 7.6
- },
- "192": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 5.5
- },
- "184": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 6.8
- },
- "151": {
-  "mat": "revoco",
-  "color": "#cfc8b4",
-  "alto": 2.4
- },
- "150": {
-  "mat": "revoco",
-  "color": "#b9b4a4"
- },
- "149": {
-  "mat": "revoco",
-  "color": "#aab0a0",
-  "alto": 3.3
- },
- "33": {
-  "mat": "revoco",
-  "color": "#e9e8e4",
-  "alto": 5.5
- },
- "32": {
-  "mat": "revoco",
-  "color": "#ece9e2",
-  "alto": 5.6
- },
- "31": {
-  "mat": "revoco",
-  "color": "#e8e4da",
-  "alto": 3.1
- },
- "322": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "321": {
-  "mat": "adobe",
-  "color": "#ffffff",
-  "alto": 5.0
- },
- "320": {
-  "mat": "revoco",
-  "color": "#a89a80",
-  "alto": 5.8
- },
- "319": {
-  "mat": "revoco",
-  "color": "#b9a37f",
-  "alto": 5.4
- },
- "249": {
-  "mat": "revoco",
-  "color": "#d8c2b0",
-  "alto": 5.1
- },
- "324": {
-  "mat": "revoco",
-  "color": "#c3b490",
-  "alto": 3.9
- },
- "325": {
-  "mat": "revoco",
-  "color": "#ccc2ae",
-  "alto": 4.6
- },
- "326": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 4.2
- },
- "328": {
-  "mat": "revoco",
-  "color": "#b8ae9c",
-  "alto": 6.4
- },
- "327": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 4.1
- },
- "128": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   1.0,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 7.8
- },
- "131": {
-  "mat": "revoco",
-  "color": "#dccb98",
-  "zoc": [
-   0.8,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 10.5
- },
- "129": {
-  "mat": "revoco",
-  "color": "#cdb990",
-  "alto": 7.0
- },
- "130": {
-  "mat": "revoco",
-  "color": "#dcd8ce"
- },
- "104": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 7.2
- },
- "121": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 7.4
- },
- "264": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 4.9
- },
- "265": {
-  "mat": "revoco",
-  "color": "#c8bda4",
-  "alto": 5.0
- },
- "263": {
-  "mat": "revoco",
-  "color": "#ddd3b4",
-  "zoc": [
-   0.9,
-   "revoco",
-   "#7d4a3a"
-  ],
-  "alto": 6.4
- },
- "262": {
-  "mat": "revoco",
-  "color": "#cdae96",
-  "zoc": [
-   0.9,
-   "revoco",
-   "#8d5a48"
-  ],
-  "alto": 6.6
- },
- "186": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   1.6,
-   "revoco",
-   "#cdbb95"
-  ],
-  "alto": 7.2
- },
- "197": {
-  "mat": "revoco",
-  "color": "#a9adb4",
-  "zoc": [
-   0.7,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 5.8
- },
- "190": {
-  "mat": "revoco",
-  "color": "#d8ccb0",
-  "alto": 7.1
- },
- "314": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 4.7
- },
- "313": {
-  "mat": "revoco",
-  "color": "#cbbd9f",
-  "alto": 5.8
- },
- "304": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 7.8
- },
- "305": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 7.6
- },
- "290": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 4.7
- },
- "288": {
-  "mat": "revoco",
-  "color": "#d9cfb8"
- },
- "301": {
-  "mat": "revoco",
-  "color": "#b5aa94"
- },
- "300": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "283": {
-  "mat": "revoco",
-  "color": "#d9b08c",
-  "alto": 5.5
- },
- "112": {
-  "mat": "revoco",
-  "color": "#ddd2ba",
-  "zoc": [
-   3.0,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 7.8
- },
- "204": {
-  "mat": "sillar",
-  "color": "#ffffff"
- },
- "110": {
-  "mat": "revoco",
-  "color": "#d9b883",
-  "zoc": [
-   3.1,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 7.3
- },
- "105": {
-  "mat": "revoco",
-  "color": "#dcc089"
- },
- "106": {
-  "mat": "revoco",
-  "color": "#ddd6c8",
-  "zoc": [
-   3.0,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 7.0
- },
- "107": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "168": {
-  "mat": "ladrillo_nuevo",
-  "color": "#ffffff",
-  "alto": 7.6
- },
- "167": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "163": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 7.8
- },
- "162": {
-  "mat": "revoco",
-  "color": "#b8a494"
- },
- "164": {
-  "mat": "revoco",
-  "color": "#cf9f88",
-  "alto": 7.3
- },
- "165": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "82": {
-  "mat": "revoco",
-  "color": "#cbb396"
- },
- "81": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 5.3
- },
- "80": {
-  "mat": "revoco",
-  "color": "#e0dcd2"
- },
- "79": {
-  "mat": "revoco",
-  "color": "#d9d2c2"
- },
- "65": {
-  "mat": "ladrillo_nuevo",
-  "color": "#ffffff"
- },
- "274": {
-  "mat": "revoco",
-  "color": "#a99c88",
-  "alto": 3.4
- },
- "273": {
-  "mat": "revoco",
-  "color": "#cbc5bc",
-  "alto": 4.9
- },
- "280": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   2.7,
-   "revoco",
-   "#eceae6"
-  ],
-  "alto": 6.1
- },
- "279": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "282": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 6.2
- },
- "63": {
-  "mat": "revoco",
-  "color": "#dddcd8",
-  "alto": 3.0
- },
- "68": {
-  "mat": "revoco",
-  "color": "#ddd6c4"
- },
- "47": {
-  "mat": "revoco",
-  "color": "#a59a88"
- },
- "55": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "48": {
-  "mat": "revoco",
-  "color": "#b7a88e"
- },
- "109": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "108": {
-  "mat": "revoco",
-  "color": "#e3ddd2",
-  "alto": 7.8
- },
- "88": {
-  "mat": "revoco",
-  "color": "#d3b38c",
-  "zoc": [
-   2.9,
-   "revoco",
-   "#cdaa80"
-  ],
-  "alto": 7.4
- },
- "89": {
-  "mat": "revoco",
-  "color": "#cfd3d6",
-  "alto": 5.8
- },
- "91": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "215": {
-  "mat": "sillar",
-  "color": "#ffffff"
- },
- "214": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 5.3
- },
- "208": {
-  "mat": "revoco",
-  "color": "#cdc7bb",
-  "alto": 6.5
- },
- "212": {
-  "mat": "revoco",
-  "color": "#c6c0b4"
- },
- "209": {
-  "mat": "revoco",
-  "color": "#d6cba9"
- },
- "254": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "253": {
-  "mat": "revoco",
-  "color": "#b9a68a",
-  "alto": 5.8
- },
- "252": {
-  "mat": "revoco",
-  "color": "#dfd9cd",
-  "zoc": [
-   1.0,
-   "revoco",
-   "#a8604c"
-  ],
-  "alto": 8.2
- },
- "269": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "268": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 3.2
- },
- "174": {
-  "mat": "adobe",
-  "color": "#ffffff",
-  "alto": 6.2
- },
- "176": {
-  "mat": "revoco",
-  "color": "#cbb795",
-  "alto": 7.1
- },
- "157": {
-  "mat": "ladrillo_nuevo",
-  "color": "#ffffff",
-  "alto": 7.1
- },
- "158": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "159": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "160": {
-  "mat": "revoco",
-  "color": "#cfc6b2"
- },
- "248": {
-  "mat": "adobe",
-  "color": "#ffffff",
-  "alto": 5.3
- },
- "247": {
-  "mat": "revoco",
-  "color": "#c8613f"
- },
- "246": {
-  "mat": "revoco",
-  "color": "#ddd3bd",
-  "alto": 6.9
- },
- "245": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 6.3
- },
- "250": {
-  "mat": "revoco",
-  "color": "#aaa294",
-  "alto": 6.4
- },
- "60": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 6.1
- },
- "59": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "166": {
-  "mat": "sillar",
-  "color": "#ffffff"
- },
- "61": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "50": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   1.1,
-   "revoco",
-   "#d8b45c"
-  ]
- },
- "49": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "51": {
-  "mat": "revoco",
-  "color": "#c7b89a"
- },
- "67": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 6.6
- },
- "66": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 7.6
- },
- "194": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "200": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 6.2
- },
- "199": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 7.0
- },
- "211": {
-  "mat": "revoco",
-  "color": "#ddd4b6"
- },
- "210": {
-  "mat": "revoco",
-  "color": "#b09a86",
-  "zoc": [
-   1.0,
-   "sillar",
-   "#ffffff"
-  ]
- },
- "229": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "317": {
-  "mat": "revoco",
-  "color": "#a59f8c",
-  "alto": 3.2
- },
- "309": {
-  "mat": "revoco",
-  "color": "#b5b7a8"
- },
- "310": {
-  "mat": "revoco",
-  "color": "#d9b3a0",
-  "zoc": [
-   1.0,
-   "revoco",
-   "#8d7488"
-  ],
-  "alto": 4.9
- },
- "315": {
-  "mat": "revoco",
-  "color": "#ddd0b6",
-  "alto": 4.5
- },
- "17": {
-  "mat": "revoco",
-  "color": "#c3cbd6",
-  "zoc": [
-   2.6,
-   "adobe",
-   "#ffffff"
-  ]
- },
- "18": {
-  "mat": "revoco",
-  "color": "#bfb49e"
- },
- "8": {
-  "mat": "revoco",
-  "color": "#ab9f8c",
-  "alto": 7.4
- },
- "101": {
-  "mat": "revoco",
-  "color": "#cbb993"
- },
- "10": {
-  "mat": "revoco",
-  "color": "#a8a092"
- },
- "11": {
-  "mat": "revoco",
-  "color": "#b18452",
-  "zoc": [
-   0.9,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 4.4
- },
- "86": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   2.6,
-   "piedra",
-   "#ffffff"
-  ]
- },
- "75": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "85": {
-  "mat": "revoco",
-  "color": "#d8d0c0"
- },
- "83": {
-  "mat": "revoco",
-  "color": "#dcd5c8"
- },
- "54": {
-  "mat": "ladrillo_oscuro",
-  "color": "#ffffff"
- },
- "53": {
-  "mat": "revoco",
-  "color": "#a99a7d",
-  "alto": 4.7
- },
- "52": {
-  "mat": "revoco",
-  "color": "#b98b5e",
-  "zoc": [
-   2.6,
-   "sillar",
-   "#ffffff"
-  ]
- },
- "57": {
-  "mat": "revoco",
-  "color": "#c0b49c"
- },
- "36": {
-  "mat": "revoco",
-  "color": "#a9a59c",
-  "alto": 5.1
- },
- "35": {
-  "mat": "revoco",
-  "color": "#b4afa2"
- },
- "111": {
-  "mat": "revoco",
-  "color": "#cbb990"
- },
- "292": {
-  "mat": "ladrillo_oscuro",
-  "color": "#ffffff",
-  "zoc": [
-   0.9,
-   "piedra",
-   "#ffffff"
-  ],
-  "alto": 5.6
- },
- "256": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "255": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 5.1
- },
- "260": {
-  "mat": "revoco",
-  "color": "#dcd6ca",
-  "alto": 5.6
- },
- "259": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "alto": 6.0
- },
- "258": {
-  "mat": "sillar",
-  "color": "#ffffff"
- },
- "15": {
-  "mat": "revoco",
-  "color": "#dcb891",
-  "zoc": [
-   1.0,
-   "sillar",
-   "#ffffff"
-  ]
- },
- "14": {
-  "mat": "ladrillo",
-  "color": "#ffffff",
-  "zoc": [
-   0.7,
-   "sillar",
-   "#ffffff"
-  ],
-  "alto": 8.0
- },
- "74": {
-  "mat": "revoco",
-  "color": "#dcc8c4",
-  "alto": 3.7
- },
- "73": {
-  "mat": "adobe",
-  "color": "#ffffff",
-  "alto": 5.2
- },
- "72": {
-  "mat": "adobe",
-  "color": "#ffffff"
- },
- "306": {
-  "mat": "revoco",
-  "color": "#cbb29a",
-  "alto": 7.2
- },
- "307": {
-  "mat": "revoco",
-  "color": "#c79a80"
- },
- "303": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "302": {
-  "mat": "revoco",
-  "color": "#cfc2aa"
- },
- "308": {
-  "mat": "revoco",
-  "color": "#dcd6c8"
- },
- "219": {
-  "mat": "revoco",
-  "color": "#ddd0b4",
-  "alto": 3.9
- },
- "220": {
-  "mat": "revoco",
-  "color": "#c3b59c",
-  "alto": 5.8
- },
- "120": {
-  "mat": "piedra",
-  "color": "#ffffff"
- },
- "64": {
-  "mat": "revoco",
-  "color": "#dedbd4",
-  "alto": 4.8
- },
- "46": {
-  "mat": "revoco",
-  "color": "#a8a192"
- },
- "45": {
-  "mat": "revoco",
-  "color": "#cfcabd",
-  "alto": 7.4
- },
- "42": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 6.0
- },
- "267": {
-  "mat": "revoco",
-  "color": "#a79f91",
-  "alto": 4.7
- },
- "266": {
-  "mat": "revoco",
-  "color": "#d8cba4",
-  "alto": 4.9
- },
- "171": {
-  "mat": "revoco",
-  "color": "#e2ddd3",
-  "zoc": [
-   0.7,
-   "revoco",
-   "#a4513c"
-  ],
-  "alto": 6.2
- },
- "170": {
-  "mat": "ladrillo",
-  "color": "#ffffff"
- },
- "169": {
-  "mat": "revoco",
-  "color": "#dccd98",
-  "alto": 6.1
- },
- "217": {
-  "mat": "revoco",
-  "color": "#cd9874"
- },
- "221": {
-  "mat": "piedra",
-  "color": "#ffffff",
-  "alto": 5.5
- },
- "43": {
-  "mat": "revoco",
-  "color": "#ddd8cc"
- },
- "44": {
-  "mat": "revoco",
-  "color": "#d6cdb9"
- },
- "41": {
-  "mat": "revoco",
-  "color": "#cfc2a8"
- },
- "181": {
-  "mat": "sillar",
-  "color": "#ffffff",
-  "alto": 5.6
- },
- "188": {
-  "mat": "piedra",
-  "color": "#cfd4de",
-  "alto": 7.2
- }
+"139": {
+"mat": "revoco",
+"color": "#c9bda6"
+},
+"126": {
+"mat": "revoco",
+"color": "#d6cba8"
+},
+"27": {
+"mat": "revoco",
+"color": "#cfc3a8"
+},
+"26": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"94": {
+"mat": "revoco",
+"color": "#ddd3bb",
+"alto": 6.1
+},
+"191": {
+"mat": "revoco",
+"color": "#e6e2dc",
+"zoc": [
+1.2,
+"sillar",
+"#ffffff"
+],
+"alto": 7.6
+},
+"192": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 5.5
+},
+"184": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 6.8
+},
+"151": {
+"mat": "revoco",
+"color": "#cfc8b4",
+"alto": 2.4
+},
+"150": {
+"mat": "revoco",
+"color": "#b9b4a4"
+},
+"149": {
+"mat": "revoco",
+"color": "#aab0a0",
+"alto": 3.3
+},
+"33": {
+"mat": "revoco",
+"color": "#e9e8e4",
+"alto": 5.5
+},
+"32": {
+"mat": "revoco",
+"color": "#ece9e2",
+"alto": 5.6
+},
+"31": {
+"mat": "revoco",
+"color": "#e8e4da",
+"alto": 3.1
+},
+"322": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"321": {
+"mat": "adobe",
+"color": "#ffffff",
+"alto": 5.0
+},
+"320": {
+"mat": "revoco",
+"color": "#a89a80",
+"alto": 5.8
+},
+"319": {
+"mat": "revoco",
+"color": "#b9a37f",
+"alto": 5.4
+},
+"249": {
+"mat": "revoco",
+"color": "#d8c2b0",
+"alto": 5.1
+},
+"324": {
+"mat": "revoco",
+"color": "#c3b490",
+"alto": 3.9
+},
+"325": {
+"mat": "revoco",
+"color": "#ccc2ae",
+"alto": 4.6
+},
+"326": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 4.2
+},
+"328": {
+"mat": "revoco",
+"color": "#b8ae9c",
+"alto": 6.4
+},
+"327": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 4.1
+},
+"128": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+1.0,
+"sillar",
+"#ffffff"
+],
+"alto": 7.8
+},
+"131": {
+"mat": "revoco",
+"color": "#dccb98",
+"zoc": [
+0.8,
+"sillar",
+"#ffffff"
+],
+"alto": 10.5
+},
+"129": {
+"mat": "revoco",
+"color": "#cdb990",
+"alto": 7.0
+},
+"130": {
+"mat": "revoco",
+"color": "#dcd8ce"
+},
+"104": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 7.2
+},
+"121": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 7.4
+},
+"264": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 4.9
+},
+"265": {
+"mat": "revoco",
+"color": "#c8bda4",
+"alto": 5.0
+},
+"263": {
+"mat": "revoco",
+"color": "#ddd3b4",
+"zoc": [
+0.9,
+"revoco",
+"#7d4a3a"
+],
+"alto": 6.4
+},
+"262": {
+"mat": "revoco",
+"color": "#cdae96",
+"zoc": [
+0.9,
+"revoco",
+"#8d5a48"
+],
+"alto": 6.6
+},
+"186": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+1.6,
+"revoco",
+"#cdbb95"
+],
+"alto": 7.2
+},
+"197": {
+"mat": "revoco",
+"color": "#a9adb4",
+"zoc": [
+0.7,
+"sillar",
+"#ffffff"
+],
+"alto": 5.8
+},
+"190": {
+"mat": "revoco",
+"color": "#d8ccb0",
+"alto": 7.1
+},
+"314": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 4.7
+},
+"313": {
+"mat": "revoco",
+"color": "#cbbd9f",
+"alto": 5.8
+},
+"304": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 7.8
+},
+"305": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 7.6
+},
+"290": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 4.7
+},
+"288": {
+"mat": "revoco",
+"color": "#d9cfb8"
+},
+"301": {
+"mat": "revoco",
+"color": "#b5aa94"
+},
+"300": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"283": {
+"mat": "revoco",
+"color": "#d9b08c",
+"alto": 5.5
+},
+"112": {
+"mat": "revoco",
+"color": "#ddd2ba",
+"zoc": [
+3.0,
+"sillar",
+"#ffffff"
+],
+"alto": 7.8
+},
+"204": {
+"mat": "sillar",
+"color": "#ffffff"
+},
+"110": {
+"mat": "revoco",
+"color": "#d9b883",
+"zoc": [
+3.1,
+"sillar",
+"#ffffff"
+],
+"alto": 7.3
+},
+"105": {
+"mat": "revoco",
+"color": "#dcc089"
+},
+"106": {
+"mat": "revoco",
+"color": "#ddd6c8",
+"zoc": [
+3.0,
+"sillar",
+"#ffffff"
+],
+"alto": 7.0
+},
+"107": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"168": {
+"mat": "ladrillo_nuevo",
+"color": "#ffffff",
+"alto": 7.6
+},
+"167": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"163": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 7.8
+},
+"162": {
+"mat": "revoco",
+"color": "#b8a494"
+},
+"164": {
+"mat": "revoco",
+"color": "#cf9f88",
+"alto": 7.3
+},
+"165": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"82": {
+"mat": "revoco",
+"color": "#cbb396"
+},
+"81": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 5.3
+},
+"80": {
+"mat": "revoco",
+"color": "#e0dcd2"
+},
+"79": {
+"mat": "revoco",
+"color": "#d9d2c2"
+},
+"65": {
+"mat": "ladrillo_nuevo",
+"color": "#ffffff"
+},
+"274": {
+"mat": "revoco",
+"color": "#a99c88",
+"alto": 3.4
+},
+"273": {
+"mat": "revoco",
+"color": "#cbc5bc",
+"alto": 4.9
+},
+"280": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+2.7,
+"revoco",
+"#eceae6"
+],
+"alto": 6.1
+},
+"279": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"282": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 6.2
+},
+"63": {
+"mat": "revoco",
+"color": "#dddcd8",
+"alto": 3.0
+},
+"68": {
+"mat": "revoco",
+"color": "#ddd6c4"
+},
+"47": {
+"mat": "revoco",
+"color": "#a59a88"
+},
+"55": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"48": {
+"mat": "revoco",
+"color": "#b7a88e"
+},
+"109": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"108": {
+"mat": "revoco",
+"color": "#e3ddd2",
+"alto": 7.8
+},
+"88": {
+"mat": "revoco",
+"color": "#d3b38c",
+"zoc": [
+2.9,
+"revoco",
+"#cdaa80"
+],
+"alto": 7.4
+},
+"89": {
+"mat": "revoco",
+"color": "#cfd3d6",
+"alto": 5.8
+},
+"91": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"215": {
+"mat": "sillar",
+"color": "#ffffff"
+},
+"214": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 5.3
+},
+"208": {
+"mat": "revoco",
+"color": "#cdc7bb",
+"alto": 6.5
+},
+"212": {
+"mat": "revoco",
+"color": "#c6c0b4"
+},
+"209": {
+"mat": "revoco",
+"color": "#d6cba9"
+},
+"254": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"253": {
+"mat": "revoco",
+"color": "#b9a68a",
+"alto": 5.8
+},
+"252": {
+"mat": "revoco",
+"color": "#dfd9cd",
+"zoc": [
+1.0,
+"revoco",
+"#a8604c"
+],
+"alto": 8.2
+},
+"269": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"268": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 3.2
+},
+"174": {
+"mat": "adobe",
+"color": "#ffffff",
+"alto": 6.2
+},
+"176": {
+"mat": "revoco",
+"color": "#cbb795",
+"alto": 7.1
+},
+"157": {
+"mat": "ladrillo_nuevo",
+"color": "#ffffff",
+"alto": 7.1
+},
+"158": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"159": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"160": {
+"mat": "revoco",
+"color": "#cfc6b2"
+},
+"248": {
+"mat": "adobe",
+"color": "#ffffff",
+"alto": 5.3
+},
+"247": {
+"mat": "revoco",
+"color": "#c8613f"
+},
+"246": {
+"mat": "revoco",
+"color": "#ddd3bd",
+"alto": 6.9
+},
+"245": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 6.3
+},
+"250": {
+"mat": "revoco",
+"color": "#aaa294",
+"alto": 6.4
+},
+"60": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 6.1
+},
+"59": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"166": {
+"mat": "sillar",
+"color": "#ffffff"
+},
+"61": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"50": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+1.1,
+"revoco",
+"#d8b45c"
+]
+},
+"49": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"51": {
+"mat": "revoco",
+"color": "#c7b89a"
+},
+"67": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 6.6
+},
+"66": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 7.6
+},
+"194": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"200": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 6.2
+},
+"199": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 7.0
+},
+"211": {
+"mat": "revoco",
+"color": "#ddd4b6"
+},
+"210": {
+"mat": "revoco",
+"color": "#b09a86",
+"zoc": [
+1.0,
+"sillar",
+"#ffffff"
+]
+},
+"229": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"317": {
+"mat": "revoco",
+"color": "#a59f8c",
+"alto": 3.2
+},
+"309": {
+"mat": "revoco",
+"color": "#b5b7a8"
+},
+"310": {
+"mat": "revoco",
+"color": "#d9b3a0",
+"zoc": [
+1.0,
+"revoco",
+"#8d7488"
+],
+"alto": 4.9
+},
+"315": {
+"mat": "revoco",
+"color": "#ddd0b6",
+"alto": 4.5
+},
+"17": {
+"mat": "revoco",
+"color": "#c3cbd6",
+"zoc": [
+2.6,
+"adobe",
+"#ffffff"
+]
+},
+"18": {
+"mat": "revoco",
+"color": "#bfb49e"
+},
+"8": {
+"mat": "revoco",
+"color": "#ab9f8c",
+"alto": 7.4
+},
+"101": {
+"mat": "revoco",
+"color": "#cbb993"
+},
+"10": {
+"mat": "revoco",
+"color": "#a8a092"
+},
+"11": {
+"mat": "revoco",
+"color": "#b18452",
+"zoc": [
+0.9,
+"sillar",
+"#ffffff"
+],
+"alto": 4.4
+},
+"86": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+2.6,
+"piedra",
+"#ffffff"
+]
+},
+"75": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"85": {
+"mat": "revoco",
+"color": "#d8d0c0"
+},
+"83": {
+"mat": "revoco",
+"color": "#dcd5c8"
+},
+"54": {
+"mat": "ladrillo_oscuro",
+"color": "#ffffff"
+},
+"53": {
+"mat": "revoco",
+"color": "#a99a7d",
+"alto": 4.7
+},
+"52": {
+"mat": "revoco",
+"color": "#b98b5e",
+"zoc": [
+2.6,
+"sillar",
+"#ffffff"
+]
+},
+"57": {
+"mat": "revoco",
+"color": "#c0b49c"
+},
+"36": {
+"mat": "revoco",
+"color": "#a9a59c",
+"alto": 5.1
+},
+"35": {
+"mat": "revoco",
+"color": "#b4afa2"
+},
+"111": {
+"mat": "revoco",
+"color": "#cbb990"
+},
+"292": {
+"mat": "ladrillo_oscuro",
+"color": "#ffffff",
+"zoc": [
+0.9,
+"piedra",
+"#ffffff"
+],
+"alto": 5.6
+},
+"256": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"255": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 5.1
+},
+"260": {
+"mat": "revoco",
+"color": "#dcd6ca",
+"alto": 5.6
+},
+"259": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 6.0
+},
+"258": {
+"mat": "sillar",
+"color": "#ffffff"
+},
+"15": {
+"mat": "revoco",
+"color": "#dcb891",
+"zoc": [
+1.0,
+"sillar",
+"#ffffff"
+]
+},
+"14": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"zoc": [
+0.7,
+"sillar",
+"#ffffff"
+],
+"alto": 8.0
+},
+"74": {
+"mat": "revoco",
+"color": "#dcc8c4",
+"alto": 3.7
+},
+"73": {
+"mat": "adobe",
+"color": "#ffffff",
+"alto": 5.2
+},
+"72": {
+"mat": "adobe",
+"color": "#ffffff"
+},
+"306": {
+"mat": "revoco",
+"color": "#cbb29a",
+"alto": 7.2
+},
+"307": {
+"mat": "revoco",
+"color": "#c79a80"
+},
+"303": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"302": {
+"mat": "revoco",
+"color": "#cfc2aa"
+},
+"308": {
+"mat": "revoco",
+"color": "#dcd6c8"
+},
+"219": {
+"mat": "revoco",
+"color": "#ddd0b4",
+"alto": 3.9
+},
+"220": {
+"mat": "revoco",
+"color": "#c3b59c",
+"alto": 5.8
+},
+"120": {
+"mat": "piedra",
+"color": "#ffffff"
+},
+"64": {
+"mat": "revoco",
+"color": "#dedbd4",
+"alto": 4.8
+},
+"46": {
+"mat": "revoco",
+"color": "#a8a192"
+},
+"45": {
+"mat": "revoco",
+"color": "#cfcabd",
+"alto": 7.4
+},
+"42": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 6.0
+},
+"267": {
+"mat": "revoco",
+"color": "#a79f91",
+"alto": 4.7
+},
+"266": {
+"mat": "revoco",
+"color": "#d8cba4",
+"alto": 4.9
+},
+"171": {
+"mat": "revoco",
+"color": "#e2ddd3",
+"zoc": [
+0.7,
+"revoco",
+"#a4513c"
+],
+"alto": 6.2
+},
+"170": {
+"mat": "ladrillo",
+"color": "#ffffff"
+},
+"169": {
+"mat": "revoco",
+"color": "#dccd98",
+"alto": 6.1
+},
+"217": {
+"mat": "revoco",
+"color": "#cd9874"
+},
+"221": {
+"mat": "piedra",
+"color": "#ffffff",
+"alto": 5.5
+},
+"43": {
+"mat": "revoco",
+"color": "#ddd8cc"
+},
+"44": {
+"mat": "revoco",
+"color": "#d6cdb9"
+},
+"41": {
+"mat": "revoco",
+"color": "#cfc2a8"
+},
+"181": {
+"mat": "sillar",
+"color": "#ffffff",
+"alto": 5.6
+},
+"188": {
+"mat": "piedra",
+"color": "#cfd4de",
+"alto": 7.2
+},
+"385": {
+"mat": "revoco",
+"color": "#d9c9a8",
+"alto": 7.5
+},
+"383": {
+"mat": "ladrillo",
+"color": "#ffffff",
+"alto": 7.0
+}
 }

@@ -216,7 +216,7 @@ function farolaFundicion(x, y, z, h) {                      // columna de hierro
 }
 const giroM = (x, y, g, l) => { const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return marco([x - c * l / 2, y - s * l / 2], [x + c * l / 2, y + s * l / 2], [s, -c]) }
 function mobiliario(g, E, H) {
-  const M = E.mob; for (const a of M.arboles) arbol(g, H, a); for (const [x, y, h] of M.farolas) farolaFundicion(x, y, H(x, y), h)
+  const M = E.mob, cristo = new T.Group(); g.add(cristo); g.userData.cristo = cristo; for (const a of M.arboles) arbol(a[0] > 200 ? cristo : g, H, a); for (const [x, y, h] of M.farolas) farolaFundicion(x, y, H(x, y), h)
   M.bancos.forEach(([x, y, gi], i) => { const z = H(x, y), m = giroM(x, y, i ? gi + 180 : gi, 1.7), c = '#5b3d2c'     // miran a la fuente
     for (const d of [-.2, -.09, .02, .13]) caja(m, 'madera', 0, 1.7, z + .41, z + .445, d, d + .085, c); for (const k of [.54, .66, .78]) caja(m, 'madera', 0, 1.7, z + k, z + k + .085, -.27 - (k - .5) * .16, -.235 - (k - .5) * .16, c)
     for (const u of [.12, 1.55]) { barra('metal', m.P(u, z, .2), m.P(u, z + .41, .17), .02, HIERRO); barra('metal', m.P(u, z, -.26), m.P(u, z + .41, -.2), .02, HIERRO); barra('metal', m.P(u, z + .41, -.2), m.P(u, z + .86, -.34), .02, HIERRO); barra('metal', m.P(u, z + .4, -.22), m.P(u, z + .4, .22), .018, HIERRO) } })
@@ -227,6 +227,50 @@ function mobiliario(g, E, H) {
     barra('metal', m.P(.4, z + 1.0, .1), m.P(.4, z + .97, .26), .016, '#8f7a4a'); const o = m.P(.4, z + 2.33, -.15); for (let i = 0; i < 7; i++) { const a = -1.5708 + i * .4488, b = a + .4488; for (let k = 0; k < 14; k++) { const s = (t, u) => new T.Vector3(Math.cos(t) * Math.cos(u), Math.sin(t), Math.cos(t) * Math.sin(u)), v = [s(a, k * .4488), s(b, k * .4488), s(b, (k + 1) * .4488), s(a, (k + 1) * .4488)], n = v[0].clone().add(v[1]).add(v[2]).add(v[3]).normalize(); cuad('sillar', v.map(w => w.multiplyScalar(.19).add(o)), n, [[0, 0], [.1, 0], [.1, .1], [0, .1]], P) } } }
   const r = azar(77); for (const [x, y, gi] of M.jardineras) { const z = H(x, y), m = giroM(x, y, gi, 1.4); caja(m, 'cemento', 0, 1.4, z - .05, z + .36, -.2, .2, '#f4efe4'); caja(m, 'tierra', .06, 1.34, z + .3, z + .375, -.15, .15, '#7a6248')
     hojas(g, 170, (i, d, tinte) => { d.position.copy(m.P(.08 + r() * 1.24, z + .38 + r() * .24, (r() - .5) * .3)); const e = .03 + .035 * r(); d.scale.set(e * 1.3, e * .8, e); d.rotation.set(r() * 3, r() * 6, 0); const f = r(); tinte(f < .55 ? col.setHSL(.28, .4, .1 + r() * .1) : f < .8 ? col.set('#e0591f') : col.set('#b0285a')) }) }
+}
+// Bajada por los recuestos: escalones, torre, hito y piscina
+function recuestos(g, E, H) {
+  const B = E.bajada, P = B.piscina, arriba = new T.Vector3(0, 1, 0)
+  for (const [x, y, dx, dy] of B.esc) { const w = 1.8, m = marco([x + dy * w, y - dx * w], [x - dy * w, y + dx * w], [dx, dy]), z = H(x, y); caja(m, 'sillar', 0, m.L ?? w * 2, z - .12, z + .075, -.13, .13, '#dccfb4') }
+  const fuera = new T.Group(); g.add(fuera); for (const a of B.arboles) arbol(fuera, H, a)
+  { const [x, y, r] = B.torre, z = H(x, y), h = 10, n = 28, q = k => [Math.cos(k / n * 6.28319), Math.sin(k / n * 6.28319)]
+    for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), N = V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0).normalize(), p = (c, R, z) => V(x + c[0] * R, y + c[1] * R, z), u = [k * r * .2244, (k + 1) * r * .2244]
+      cuad('piedra_clara', [p(a, r, z - 1.5), p(b, r, z - 1.5), p(b, r, z + h), p(a, r, z + h)], N, [[u[0], 0], [u[1], 0], [u[1], h], [u[0], h]]); cuad('liso', [p(a, r + .14, z + h - .02), p(b, r + .14, z + h - .02), p(b, r + .14, z + h + .1), p(a, r + .14, z + h + .1)], N, [[0, 0], [1, 0], [1, 1], [0, 1]], '#a5664a')
+      tri('t_vieja', [p(a, r + .14, z + h + .1), p(b, r + .14, z + h + .1), V(x, y, z + h + .75)], N.clone().multiplyScalar(.4).add(arriba).normalize(), [[u[0], 0], [u[1], 0], [(u[0] + u[1]) / 2, 2]]) } }
+  { const [x, y, gi] = B.hito, z = H(x, y), m = giroM(x, y, gi, .5); caja(m, 'sillar', 0, .5, z - .1, z + 1.35, -.1, .1, '#c9ccd0') }
+  // silos, rayas de la carretera y arboledas
+  for (const [x, y, r, h] of B.silos) { const z = H(x, y), n = 22, q = k => [Math.cos(k / n * 6.28319), Math.sin(k / n * 6.28319)]
+    for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), N = V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0).normalize(), p = (c, z) => V(x + c[0] * r, y + c[1] * r, z), u = [k * r * .2856, (k + 1) * r * .2856]; cuad('chapa', [p(a, z - 1), p(b, z - 1), p(b, z + h), p(a, z + h)], N, [[0, u[0]], [0, u[1]], [h, u[1]], [h, u[0]]], '#dfe3e4'); tri('liso', [p(a, z + h), p(b, z + h), V(x, y, z + h + r * .5)], N.clone().multiplyScalar(.5).add(arriba).normalize(), [[0, 0], [1, 0], [0, 1]], '#c3c8ca') } }
+  for (const [w, e] of B.ejes) for (let i = 0; i + 1 < e.length; i++) { const a = e[i], b = e[i + 1]; if (B.ejes.some(([v, o]) => o !== e && o.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) < v / 2 + 4))) continue      // en los cruces no hay rayas
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; for (const d of [-w / 2 + .3, 0, w / 2 - .3]) { if (!d && i % 3) continue; const p = (c, k) => { const x = c[0] + n[0] * (d + k), y = c[1] + n[1] * (d + k); return V(x, y, H(x, y) + .055) }; cuad('liso', [p(a, .06), p(b, .06), p(b, -.06), p(a, -.06)], arriba, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e7e0') } }
+  { const O = new T.Object3D(), C = new T.Color(), grupos = {}, copas = [], r = azar(91); for (const q of B.bosque) (grupos[q[2] + '|' + Math.floor(q[0] / 150) + '|' + Math.floor(q[1] / 150)] ??= []).push(q)
+    const bola = new T.IcosahedronGeometry(1, 1), po = bola.attributes.position; for (let i = 0; i < po.count; i++) { const k = 1 + .22 * Math.sin(po.getX(i) * 9.1 + po.getY(i) * 7.3) * Math.cos(po.getZ(i) * 8.7); po.setXYZ(i, po.getX(i) * k, po.getY(i) * k, po.getZ(i) * k) } bola.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 1).attributes.position.array.slice(), 3))
+    const tronco = new T.CylinderGeometry(.1, .17, 1, 6), mc = new T.MeshStandardMaterial({ roughness: 1 }), mt = new T.MeshStandardMaterial({ color: '#6b5a49', roughness: 1 })
+    for (const [k, l] of Object.entries(grupos)) { const pino = k[0] === '1', copa = new T.InstancedMesh(bola, mc, l.length * 3), pie = new T.InstancedMesh(tronco, mt, l.length)
+      l.forEach(([x, y, , e], i) => { const z = H(x, y), h = (pino ? 9 : 11) * e; O.position.copy(V(x, y, z + h * .38 - .3)); O.scale.set(1, h * .8, 1); O.rotation.set(0, 0, 0); O.updateMatrix(); pie.setMatrixAt(i, O.matrix)
+        for (let j = 0; j < 3; j++) { const R = (pino ? [2.5, 2.2, 1.5] : [2.1, 2.2, 1.4])[j] * e, zz = (pino ? [.55, .74, .92] : [.38, .62, .86])[j] * h; O.position.copy(V(x + (r() - .5) * 1.3, y + (r() - .5) * 1.3, z + zz)); O.scale.set(R, R * (pino ? .68 : .95), R); O.rotation.set(r() * .4, r() * 6, r() * .4); O.updateMatrix(); copa.setMatrixAt(i * 3 + j, O.matrix); copa.setColorAt(i * 3 + j, C.setHSL(pino ? .235 + r() * .03 : .215 + r() * .03, .33, (pino ? .13 : .17) + r() * .06)) } })
+      copa.computeBoundingSphere(); pie.computeBoundingSphere(); copas.push(copa); g.add(copa, pie) }
+    const lisa = new T.IcosahedronGeometry(1.08, 0); lisa.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 0).attributes.position.array.slice(), 3))
+    g.userData.salir = si => { fuera.visible = si; for (const c of copas) c.geometry = si ? bola : lisa } }      // desde dentro del pueblo los arboles del valle van sencillos
+  // ermita: plinto, columnas, rejas, puerta, espadana y pilares redondos de las esquinas
+  { const z = B.zE, A = [242.1, 9.8], D = [244.4, .8], S = [249.07, 1.76], N = [246.8, 10.6], CS = '#e6d3ac'
+    const lado = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]) }
+    const col = (m, u, h = 4.02, R = .19) => { barra('sillar', m.P(u, z + .85, -.3), m.P(u, z + h - .25, -.3), R, CS, 12); caja(m, 'sillar', u - .28, u + .28, z + .85, z + 1.02, -.58, -.02, CS); caja(m, 'sillar', u - .3, u + .3, z + h - .28, z + h, -.6, 0, CS) }
+    const vano = (m, a, b, z0, z1) => { for (let u = a + .06; u < b; u += .125) barra('metal', m.P(u, z0, -.3), m.P(u, z1, -.3), .011, '#2b2a28', 4); for (const h of [z0 + .05, (z0 + z1) / 2, z1 - .05]) barra('metal', m.P(a, h, -.3), m.P(b, h, -.3), .016, '#2b2a28', 4) }
+    const f = lado(A, D), L = f.L, c = [.32, 3.2, L - 3.2, L - .32]
+    for (const [a, b] of [[0, c[1]], [c[2], L]]) caja(f, 'sillar', a, b, z - .6, z + .85, -.55, 0, CS); caja(f, 'sillar', c[1], c[2], z - .6, z + .12, -.9, .35, CS); c.forEach(u => col(f, u)); caja(f, 'madera', -.1, L + .1, z + 4.02, z + 4.27, -.45, -.12, '#8a6743')
+    vano(f, c[0] + .2, c[1] - .2, z + .85, z + 3.95); vano(f, c[2] + .2, c[3] - .2, z + .85, z + 3.95); vano(f, c[1] + .2, c[2] - .2, z + 1.9, z + 3.95); caja(f, 'metal', c[1] + .2, c[2] - .2, z + .12, z + 1.9, -.33, -.27, '#4d4c4a')
+    for (const [p, q, si] of [[D, S, 1], [N, A, 0]]) { const m = lado(p, q); caja(m, 'sillar', 0, m.L, z - .6, z + .85, -.55, 0, CS); col(m, m.L / 2); vano(m, .5, m.L / 2 - .2, z + .85, z + 3.95); vano(m, m.L / 2 + .2, m.L - .3, z + .85, z + 3.95); caja(m, 'madera', -.1, m.L, z + 4.02, z + 4.27, -.45, -.12, '#8a6743') }
+    { const t = lado(N, S); caja(t, 'liso', t.L / 2 - .95, t.L / 2 + .95, z + .1, z + 2.8, 0, .16, '#4a3626') }
+    relleno([[A, N, S, D]], t => tri('losa', t.map(p => V(p[0], p[1], z + .14)), arriba, t))
+    for (const [x, y] of [S, [262.5, 4.5], N]) barra('sillar', V(x, y, z - .8), V(x, y, z + 5.9), .42, CS, 14)
+    const m = lado(N, S), u = m.L / 2, y0 = z + 6.1; caja(m, 'sillar', u - 1.15, u + 1.15, y0 - 1.2, y0 + .9, -.6, .05, CS); for (const s of [-1, 1]) caja(m, 'sillar', u + s * .72 - .28, u + s * .72 + .28, y0 + .9, y0 + 2.35, -.55, 0, CS); caja(m, 'sillar', u - 1.1, u + 1.1, y0 + 2.35, y0 + 2.62, -.62, .07, CS); caja(m, 'sillar', u - .62, u + .62, y0 + 2.62, y0 + 3.0, -.5, -.05, CS)
+    for (const s of [-.85, 0, .85]) barra('sillar', m.P(u + s, y0 + (s ? 2.6 : 3), -.28), m.P(u + s, y0 + (s ? 2.98 : 3.4), -.28), .13, CS, 8); barra('metal', m.P(u, y0 + 1.35, -.28), m.P(u, y0 + 1.95, -.28), .27, '#5b5a45', 12); barra('metal', m.P(u - .45, y0 + 2.02, -.28), m.P(u + .45, y0 + 2.02, -.28), .04, '#3a3632', 6) }
+  // piscina: los dos vasos, el seto y la puerta
+  const Z = B.zp, agua = r => { relleno([r], t => tri('vidrio', t.map(p => V(p[0], p[1], Z - .1)), arriba, t, '#3fa6c4')); r.forEach((a, i) => { const b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (const s of [1, -1]) cuad('liso', [V(...a, Z - .3), V(...b, Z - .3), V(...b, Z + .06), V(...a, Z + .06)], V((b[1] - a[1]) / l * s, -(b[0] - a[0]) / l * s, 0), [[0, 0], [l, 0], [l, 1], [0, 1]], '#bfe0ea') }) }
+  agua(P.vaso); { const [x, y, r] = P.chica; agua([...Array(24)].map((_, k) => [x + r * Math.cos(k * .261799), y + r * Math.sin(k * .261799)])) }
+  P.recinto.forEach((a, i) => { let b = P.recinto[(i + 1) % P.recinto.length]; const corta = (p, q) => { const d = Math.hypot(p[0] - P.puerta[0], p[1] - P.puerta[1]); if (d > 3.6) return p; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) / l * 2, p[1] + (q[1] - p[1]) / l * 2] }
+    const A = corta(a, b), C = corta(b, a), l = Math.hypot(C[0] - A[0], C[1] - A[1]); if (l < .5) return; const m = marco(A, C, [(C[1] - A[1]) / l, -(C[0] - A[0]) / l]); caja(m, 'hierba', 0, l, Z - .4, Z + 1.75, -.5, .5, '#4f7446') })
 }
 // Iglesia del Salvador, en ruinas: no tiene edificio en el Catastro, solo parcela. Alturas medidas en las vistas de 2025
 function losa(m, mat, fuera, hueco, d0, d1, c) {              // pieza plana con canto; el hueco se ve de lado a lado
@@ -271,7 +315,7 @@ function salvador(g, H) {
 export function mundo(E, mats, H) {
   const g = new T.Group(), arriba = new T.Vector3(0, 1, 0)
   const gi = .355, giro = q => [q[0] * Math.cos(gi) + q[1] * Math.sin(gi), q[1] * Math.cos(gi) - q[0] * Math.sin(gi)]
-  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
+  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['asfalto', .02, 'cemento', '#a9adb5'], ['empedrado', .03, 'adoquin', '#efe3cb'], ['camino', .02, 'tierra', '#efe6d2'], ['prado', 0, 'hierba', '#b9d08e'], ['orilla', .06, 'cemento', '#f6efe2'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
     const q = [0, 3, 6].map(i => [t[i], t[i + 1], t[i + 2]]), uv = k === 'campo' ? q.map(p => [(p[0] + 680) / 1800, (p[1] + 500) / 1400]) : ['plaza', 'acera', 'enlosado'].includes(k) ? q.map(giro) : q
     const p = q.map(v => V(v[0], v[1], v[2] + z)), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); tri(mt, p, n, uv, c)
   }
@@ -279,7 +323,7 @@ export function mundo(E, mats, H) {
   // valle alrededor, con menos detalle
   { const P = 25, X = -1450, Y = 1720, m = {}
     for (const t of E.suelo.campo) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
-    for (const k of ['plaza', 'cemento', 'enlosado', 'cesped', 'terrizo']) for (const t of E.suelo[k]) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
+    for (const k of ['plaza', 'cemento', 'enlosado', 'cesped', 'terrizo', 'asfalto', 'empedrado', 'camino', 'prado', 'orilla']) for (const t of E.suelo[k]) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
     const lleno = (i, j) => m[i + ',' + j], junto = (i, j, n) => { for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (lleno(i + a, j + b)) return true; return false }
     const pieza = (c, d, t, baja, faldon) => {
       const q = [[c, d], [c + t, d], [c + t, d - t], [c, d - t]], z = q.map(v => H(...v) - baja), uv = q.map(v => [(v[0] + 1480) / 3200, (v[1] + 1450) / 3200]), p = q.map((v, k) => V(v[0], v[1], z[k])), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); cuad('lejos', p, n, uv)
@@ -320,7 +364,7 @@ export function mundo(E, mats, H) {
     for (const [a, b, z0, z1] of [[.18, .36, 1.15, 2.95], [1.72, 1.9, 1.15, 2.95], [.18, 1.9, 2.77, 2.95], [.18, 1.9, 1.05, 1.2]]) caja(v, 'revoco_blanco', a, b, z0, z1, 0, .4)
     caja(v, 'vidrio', .36, 1.72, 1.2, 2.77, 0, .365, '#262d31'); for (let z = 1.7; z < 2.75; z += .055) caja(v, 'liso', .37, 1.71, z, z + .05, .365, .385, '#4a342b'); caja(v, 'liso', 1.01, 1.07, 1.2, 1.7, .365, .385, '#5a3a28')
   }
-  mobiliario(g, E, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
+  mobiliario(g, E, H); recuestos(g, E, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
   lotes = {}
   return g
