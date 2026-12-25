@@ -294,7 +294,7 @@ function cierres(g, Q, H) {
     const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), m = marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), za = H(...w.a), zb = H(...w.b), zm = Math.max(za, zb), z0 = Math.min(za, zb) - .5, z1 = zm + w.alto, [mat, c0] = w.mat.split('|'), c = c0 || '#ffffff', Z = u => za + (zb - za) * u / l
     const lienzo = (u0, u1, h0, h1) => { if (u1 - u0 < .03 || h1 - h0 < .03) return; const zc = w.zocalo ? zm + w.zocalo[0] : -99; if (h0 < zc) bloque(m, w.zocalo[1], u0, u1, h0, Math.min(h1, zc), -.16, .17, '#ffffff'); if (h1 > zc) bloque(m, mat, u0, u1, Math.max(h0, zc), h1, -.15, .15, c) }
     let u = 0; for (const [a, b, h, co, mp] of [...w.huecos].sort((p, q) => p[0] - q[0])) {
-      lienzo(u, a, z0, z1); u = b; const zh = zm + h; lienzo(a, b, zh, z1); bloque(m, 'madera', a - .1, b + .1, zh, zh + .12, -.17, .19, '#8a735c')
+      lienzo(u, a, z0, z1); u = b; const zh = zm + h; lienzo(a, b, zh, z1); bloque(m, 'madera', a - .1, b + .1, zh - .035, zh + .1, -.17, .19, '#8a735c')
       bloque(m, mp, a, b, Math.min(Z(a), Z(b)) + .03, zh, -.03, .03, co); const n = Math.max(1, Math.round((b - a) / 1.6)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; bloque(m, 'metal', Math.max(a, x - .025), Math.min(b, x + .025), Math.min(Z(a), Z(b)) + .03, zh, -.045, .045, '#6f7274') } }
     lienzo(u, l, z0, z1)
     if (w.remate) { const t = w.remate === 'teja', k = t ? 't_vieja' : 'chapa', x = .38, p = (a, d, h) => m.P(a, z1 + h, d), co = t ? '#ffffff' : '#8d8f8d'
