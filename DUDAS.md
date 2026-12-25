@@ -37,7 +37,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Color y material de tejado: sacados de la foto aérea de 2023. El sentido de las aguas es una deducción: alero hacia la calle, salvo que la foto diga otra cosa.
 - El color de la pared visible se ha puesto en toda la casa, también en laterales y traseras que no se han visto.
 - Street View de la zona de la calle Rafael Cavestany (casas 31-33 y 149-151) es de 2012: puede haber cambiado.
-- Relieve: el dato oficial da un punto cada 5 m y sin decimales, y mezclaba las calles del borde con la ladera (salían inclinadas hacia fuera hasta un 26 %). Desde la versión 0.7 cada calle es llana a lo ancho y toma la cota de su lado firme. Las cotas se compararon con la altura que da Google en 17 puntos: diferencia de 0 a 2 m. Falta el LiDAR para afinarlas.
+- Relieve: el dato oficial da un punto cada 5 m y sin decimales, y mezclaba las calles del borde con la ladera (salían inclinadas hacia fuera hasta un 26 %). Desde la versión 0.7 cada calle es llana a lo ancho y toma la cota de su lado firme. Las cotas se compararon con la altura que da Google en 17 puntos: diferencia de 0 a 2,5 m. Falta el LiDAR para afinarlas.
 - Tapias y muretes: puestos en el borde de las parcelas, con altura supuesta (2,2 m y 0,9 m).
 - Pavimento: adoquín en la plaza de la iglesia y en la del Salvador; en el resto, cemento. Solo se ha visto en parte.
 - Las calles de las afueras se ven, pero todavía no se pueden pasear.
@@ -81,7 +81,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los nombres salen de programas de fiestas de 2018 a 2024: puede faltar alguna o haber desaparecido otra. No se sabe dónde está cada local.
 
 ## De las calles San Juan, Sol y Unión (fase 4)
-- 30 edificios vistos en Street View (septiembre de 2025). Son calles de 3 a 5 m: algún hueco puede estar corrido hasta 1 m.
+- 34 edificios vistos en Street View (septiembre de 2025). Son calles de 3 a 5 m: algún hueco puede estar corrido hasta 1 m.
 - En estas calles solo se ven unos 5-8 m de pared en cada parada. Lo que quedó entre medias está liso: sobre todo en la 255, la 257, la 260, la 282, la 328 y la 329.
 - En la calle Cervantes hay una casa nueva, blanca con piedra, que no tiene edificio en el Catastro. No se ha hecho. Tampoco se han mirado aún las casas 239, 240, 319, 320, 322 y 323.
 - Falta la casita con puerta azul entre la 282 y la 280, y la tapia de bloque y ladrillo de la calle Unión: en su sitio hay una tapia de piedra supuesta.
