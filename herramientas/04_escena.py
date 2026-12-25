@@ -75,12 +75,13 @@ def Hg(x,y,M=M):                                     # relieve oficial, un punto
 # Calles llanas a lo ancho. El relieve oficial mezcla la calle con la ladera de al lado: aqui se da a cada calle la cota de su lado firme
 PB=box(-690,-510,1130,910)
 BJ=json.loads((R/'datos/bajada.json').read_text(encoding='utf-8'))
+MIR=Polygon(BJ['mirador']).difference(unary_union([loc(g) for c in C for g in c['contorno']]).buffer(.02))
 def suaviza(p):                                      # eje con curvas suaves
     p=np.array(p,float)
     for _ in range(3): p=np.vstack([p[:1],np.stack([p[:-1]*.75+p[1:]*.25,p[:-1]*.25+p[1:]*.75],1).reshape(-1,2),p[-1:]])
     return LineString(p)
 EJES=[(n,k,w,suaviza(p)) for n,k,w,p in BJ['caminos']]; RECINTO=Polygon(BJ['piscina']['recinto'])
-CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02))
+CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02)).union(MIR).buffer(.01)
 fx0,fy0,fnx,fny=-170,820,1040,1070                     # cuadricula fina de 1 m
 FX,FY=np.meshgrid(fx0+np.arange(fnx),fy0-np.arange(fny))
 def tabla(M):
@@ -88,7 +89,7 @@ def tabla(M):
     return (M[j,i]*(1-u)+M[j,i+1]*u)*(1-v)+(M[j+1,i]*(1-u)+M[j+1,i+1]*u)*v
 import shapely
 nuc=unary_union([loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(15).buffer(-6)
-nuc=unary_union([Polygon(g.exterior) for g in pols(nuc) if g.area>2500])
+nuc=unary_union([Polygon(g.exterior) for g in pols(nuc) if g.area>2500]+[MIR.buffer(1)])
 ms=shapely.contains_xy(CALLE.intersection(nuc).buffer(.45),FX,FY)
 base=tabla(M); fino=tabla(cv2.GaussianBlur(M0,(0,0),.55)).astype(np.float32)
 disco=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
@@ -218,6 +219,7 @@ ER=[(242.1,9.8),(246.8,10.6),(255.4,12.7),(255,15.4),(259.1,16.4),(262.5,4.5),(2
 zE=float(np.median([H(240,4),H(241,8),H(246,-1)])); portE=Polygon([ER[0],ER[1],ER[6],ER[7]]); navE=Polygon([ER[1],ER[2],ER[3],ER[4],ER[5],ER[6]]); cE=navE.centroid.coords[0]; hE=list(Polygon([ER[1],(ER[4][0]-.3,ER[4][1]-.5),ER[5],ER[6]]).exterior.coords)
 esp.append(dict(casa=135,pol=portE,planos=[plano(ER[7],ER[0],zE+4.3,.24,portE.centroid.coords[0])],teja='vieja',muro='sillar',vuelo=.55,muros=portE.intersection(navE.buffer(.12))))
 esp.append(dict(casa=135,pol=navE,planos=[plano(hE[i],hE[i+1],zE+6.0,.34,cE) for i in range(4)],teja='vieja',muro='sillar',vuelo=.35))
+gen(900,Polygon([(-78.9,-106.8),(-66.3,-105.6),(-66.2,-114.1),(-66.6,-118),(-75.5,-124.2),(-84.6,-126)]),3.4)      # casa nueva de la calle Union: no esta en el Catastro
 # Iglesia (71): cabecera alta, nave con portico, cuerpo oeste
 S=(-26.3,4.5); T=(-12.5,10.8); s=.42
 cab=Polygon([(-13,12),(-1,17.4),(.4,22.7),(-.5,24.7),(-2.3,28.8),(-7.4,31.3),(-19.2,25.2)])
@@ -304,7 +306,7 @@ for f in FN:                                         # paredes nuevas: el perfil
     f['huecos']=[q if q[4]<tope(q)-.1 else [*q[:4],round(max(q[3]+.3,tope(q)-.15),2),q[5]] for q in f['huecos']]
 # Suelo
 parc=unary_union([g for r,g in PAR]); casco=unary_union([e['pol'].buffer(15) for e in esp]).buffer(-9)
-casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250])
+casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250]+[MIR.buffer(4)])
 calle=CALLE.difference(todos).intersection(casco.buffer(3))
 aceras=unary_union([LineString([a,b]).buffer(w,cap_style=2) for a,b,w in [((-.6,5.5),(6.5,-12.8),.85),((6.5,-12.8),(12.4,-28.2),.85),((3.5,5.2),(7.1,-3.6),.6),((11.1,-13.6),(14.7,-22.5),.7),((14.7,-22.5),(17.6,-23.6),.9),((17.6,-23.3),(22.6,-21.4),.9)]]).intersection(calle).buffer(-.02).buffer(.02)
 ancho=[g for g in pols(calle.buffer(-6.3).buffer(6.8)) if g.centroid.distance(Point(60,-60))<75 and g.area>250 and g.centroid.x>5]
@@ -317,7 +319,7 @@ MOB=json.loads((R/'datos/mobiliario.json').read_text(encoding='utf-8'))
 cesped=unary_union([Polygon(q) for q in MOB['cesped']]); enlosado=unary_union([Polygon(q) for q in MOB['enlosado']]).difference(cesped); terrizo=unary_union([Polygon(q) for q in MOB['tierra']]).intersection(calle); suelto=unary_union([cesped,enlosado,terrizo])
 def giro_(x,y,g,l,a):
     c_,s_=math.cos(math.radians(g)),math.sin(math.radians(g)); return Polygon([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in ((-l,-a),(l,-a),(l,a),(-l,a))])
-OBS=unary_union([Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
+OBS=unary_union([Point(q[0],q[1]).buffer(q[2]+.15,quad_segs=3) for q in MOB['mirador']]+[Point(-103.2,-197.5).buffer(1.15,quad_segs=4)]+[Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
 solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F['quitar']]]).difference(todos)
 patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
 cerca_=unary_union([casco,calle]).buffer(45)

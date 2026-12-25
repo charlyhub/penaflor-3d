@@ -220,6 +220,10 @@ function mobiliario(g, E, H) {
   M.bancos.forEach(([x, y, gi], i) => { const z = H(x, y), m = giroM(x, y, i ? gi + 180 : gi, 1.7), c = '#5b3d2c'     // miran a la fuente
     for (const d of [-.2, -.09, .02, .13]) caja(m, 'madera', 0, 1.7, z + .41, z + .445, d, d + .085, c); for (const k of [.54, .66, .78]) caja(m, 'madera', 0, 1.7, z + k, z + k + .085, -.27 - (k - .5) * .16, -.235 - (k - .5) * .16, c)
     for (const u of [.12, 1.55]) { barra('metal', m.P(u, z, .2), m.P(u, z + .41, .17), .02, HIERRO); barra('metal', m.P(u, z, -.26), m.P(u, z + .41, -.2), .02, HIERRO); barra('metal', m.P(u, z + .41, -.2), m.P(u, z + .86, -.34), .02, HIERRO); barra('metal', m.P(u, z + .4, -.22), m.P(u, z + .4, .22), .018, HIERRO) } })
+  for (const [x, y, r, h, k] of M.mirador) { const z = H(x, y)      // chimeneas del mirador
+    if (k === 'ladrillo') { barra('piedra', V(x, y, z - .4), V(x, y, z + .75), r + .06, '#e6dcc6', 12); barra('ladrillo_mixto', V(x, y, z + .75), V(x, y, z + h), r, '#ffffff', 14) }
+    else { barra('piedra', V(x, y, z - .4), V(x, y, z + h * .45), r + .12, '#e6dcc6', 9); barra('piedra', V(x, y, z + h * .45), V(x, y, z + h * .78), r * .78, '#e6dcc6', 9); barra('revoco_blanco', V(x, y, z + h * .78), V(x, y, z + h), r * .52, '#efe9dc', 10) } }
+  { const [x, y] = M.farolas[M.farolas.length - 1], z = H(x, y); barra('piedra', V(x, y, z - .4), V(x, y, z + .55), 1.05, '#e6dcc6', 18) }
   for (const [x, y] of M.papeleras) { const z = H(x, y); barra('metal', V(x, y, z + .28), V(x, y, z + .8), .17, '#5d6461', 12); for (const s of [-.2, .2]) barra('metal', V(x + s, y, z), V(x + s, y, z + .85), .018, '#3a3f3d') }
   for (const [x, y, gi] of M.fuentes) { const z = H(x, y), m = giroM(x, y, gi - 90, .8), P = '#e0d5c0', q = z - .1      // pilar de piedra con pila y bola
     caja(m, 'sillar', -.12, .92, q, z + .14, -.75, .72, '#cfc4b0'); caja(m, 'sillar', 0, .8, q, z + 1.95, -.4, .1, P); caja(m, 'sillar', -.06, .86, z + 1.95, z + 2.08, -.46, .16, '#eadfca'); caja(m, 'sillar', .14, .66, z + 2.08, z + 2.17, -.32, .02, P)

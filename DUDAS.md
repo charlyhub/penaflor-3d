@@ -133,3 +133,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Las demás naves están como el resto de lo no visto: muro liso y altura media.
 - Arboledas y pinar: un árbol por cada mancha oscura de la foto aérea, con forma sencilla. No es árbol por árbol.
 - La valla quitamiedos, los postes y las señales, pendientes.
+
+## De Cervantes, Unión, Sol y el mirador del suroeste (fase 4)
+- Vistas de Street View de septiembre de 2025. El mirador, además, en una panorámica pública fechada en septiembre de 2019, solo mirada.
+- Casa nueva en la calle Unión (número interno 900): se ve terminándose en 2025, no está en el Catastro y en la foto aérea solo hay cimientos. Planta y altura aproximadas; el lado del valle no se ha visto.
+- Mirador: la forma sale de la foto aérea. Las chimeneas, los bancos y la farola están situados a ojo. La farola real tiene cuatro brazos; aquí es de uno.
+- Las tres chimeneas del mirador (una de ladrillo y dos de piedra) podrían ser respiraderos de bodegas, porque la calle se llama «Bajada de las Bodegas». Falta confirmarlo. Las entradas siguen sin verse.
+- Colocados a ojo, contando los que se ven pero sin medida buena: puertas y ventanas de la 241, balcones de la 158, garaje y puerta de la 159, portón de la 160, ventanas de la 38, la 161, la 165 y la 166, y garaje de la 318.
+- La 38 tiene en la realidad porche y galería abiertos; aquí es una fachada plana. Sus ventanas de arco hacia Hospital están a ojo.
+- Sin ver: lado del valle de la 157, 158, 159, 160, 239 y 240; 239 y 240 al oeste; 2 y 39; 245 y 325 por detrás.
+- Quedan sin ninguna puerta ni ventana, por no verse desde la calle o ser corrales: 1, 2, 19, 39, 40, 62, 70, 106, 175, 182, 201, 205, 245, 269, 270, 272, 281, 293 a 296, 321, 323, 325, 327.
