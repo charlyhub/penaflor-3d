@@ -98,12 +98,15 @@ function pared(f) {
     else if (tipo === 'puerta') {
       caja(m, 'liso', u0, u1, z0, z1, I, I + .05, co); const md = new T.Color(co).multiplyScalar(.72).getStyle()
       if (o.rejilla) { caja(m, 'vidrio', u0 + .08, u1 - .08, z0 + 1, z1 - .08, I + .05, I + .055, '#25282a'); caja(m, 'liso', u0 + .08, u1 - .08, z0 + .08, z0 + .95, I + .05, I + .058, '#4d5a60'); for (let u = u0 + .08; u < u1; u += .11) barra('metal', P(u, z0 + 1, I + .08), P(u, z1 - .05, I + .08), .013, co, 4); caja(m, 'liso', (u0 + u1) / 2 - .03, (u0 + u1) / 2 + .03, z0, z1, I + .05, I + .08, co) }
+      else if (o.abierta) {                                  // puerta abierta: dentro oscuro, la hoja recogida a un lado
+        caja(m, 'vidrio', u0 + .06, u1 - .06, z0, z1 - .06, I + .05, I + .055, '#15120f'); caja(m, 'madera', u0, u0 + .07, z0, z1, I + .05, I + .1, co); caja(m, 'madera', u1 - .07, u1, z0, z1, I + .05, I + .1, co); caja(m, 'madera', u0, u1, z1 - .07, z1, I + .05, I + .1, co)
+      }
       else if (o.franjas) {                                  // dos hojas de tablero con una franja estrecha de cristal en cada una
         const c = (u0 + u1) / 2; for (const [p, q, g] of [[u0 + .1, c - .1, 1], [c + .1, u1 - .1, 0]]) { const v = g ? q - .2 : p + .02; caja(m, 'liso', p, q, z0 + .14, z0 + .5, I + .05, I + .066, md); caja(m, 'liso', g ? p : v + .3, g ? v - .1 : q, z0 + .6, z1 - .14, I + .05, I + .066, md); caja(m, 'vidrio', v, v + .18, z0 + .62, z1 - .16, I + .05, I + .056, '#25282a') }
         caja(m, 'metal', c - .012, c + .012, z0, z1, I + .05, I + .058, '#4a2f1d')
       }
       else for (const [a, b] of [[.12, .42], [.5, .92]]) for (const [x, y] of [[.1, .47], [.53, .9]]) caja(m, 'liso', u0 + w * x, u0 + w * y, z0 + (z1 - z0) * a, z0 + (z1 - z0) * b, I + .05, I + .062, md)
-      barra('metal', P(u1 - .13, z0 + .95, I + .09), P(u1 - .13, z0 + 1.12, I + .09), .014, '#b9a37a', 6)
+      if (!o.abierta) barra('metal', P(u1 - .13, z0 + .95, I + .09), P(u1 - .13, z0 + 1.12, I + .09), .014, '#b9a37a', 6)
     } else if (tipo === 'garaje') {
       const tope = o.celosia ? z1 - o.celosia : z1; caja(m, 'chapa', u0, u1, z0, tope, I, I + .04, co); for (const u of [u0, (u0 + u1) / 2 - .02, u1 - .05]) caja(m, 'metal', u, u + .05, z0, z1, I + .04, I + .07, co)
       if (o.celosia) { cuad('vidrio', [P(u0, tope, I), P(u1, tope, I), P(u1, z1, I), P(u0, z1, I)], m.N, [[0, 0], [1, 0], [1, 1], [0, 1]], '#3a4348'); reja(m, u0, u1, tope, z1, I + .04, .2) }
@@ -302,6 +305,21 @@ function farolaFundicion(x, y, z, h) {                      // columna de hierro
   b(h - .12, h, .03, 6); alumbra(o)
 }
 const giroM = (x, y, g, l) => { const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return marco([x - c * l / 2, y - s * l / 2], [x + c * l / 2, y + s * l / 2], [s, -c]) }
+function bar(g, B, H) {                                      // Bar Hornija: toldo, barriles y terraza
+  const l = Math.hypot(B.b[0] - B.a[0], B.b[1] - B.a[1]), t = [(B.b[0] - B.a[0]) / l, (B.b[1] - B.a[1]) / l], n = [t[1], -t[0]], m = marco(B.a, B.b, n), Z = (u, d) => H(B.a[0] + t[0] * u + n[0] * d, B.a[1] + t[1] * u + n[1] * d), up = new T.Vector3(0, 1, 0)
+  { const [u0, u1] = B.toldo, z = Z((u0 + u1) / 2, .8), D = .95, za = z + 2.98, zb = z + 2.68, R = '#b3202a', nn = m.N.clone().multiplyScalar(.3).add(up).normalize()
+    for (const [q, s] of [[0, 1], [-.015, -1]]) cuad('liso', [m.P(u0, za + q, .02), m.P(u1, za + q, .02), m.P(u1, zb + q, D), m.P(u0, zb + q, D)], nn.clone().multiplyScalar(s), [[0, 0], [6, 0], [6, 1], [0, 1]], R)
+    bloque(m, 'liso', u0, u1, za - .02, za + .09, 0, .12, '#e9e5dc'); bloque(m, 'metal', u0, u1, zb - .03, zb + .03, D - .03, D + .01, '#e9e5dc'); for (const u of [u0 + .15, u1 - .15]) barra('metal', m.P(u, z + 2.6, .03), m.P(u, zb - .03, D - .04), .014, '#d9d5cc', 5)
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 80; const x = c.getContext('2d'); x.fillStyle = R; x.fillRect(0, 0, 2048, 80); x.fillStyle = '#f4f0e8'; x.fillRect(0, 0, 2048, 7); x.font = 'italic 700 54px system-ui,sans-serif'; x.letterSpacing = '4px'; x.textBaseline = 'middle'; x.fillText('BAR HORNIJA', 60, 46)
+    const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const w = new T.Mesh(new T.PlaneGeometry(u1 - u0, .25), new T.MeshStandardMaterial({ map: tx, roughness: .9, side: T.DoubleSide })); w.position.copy(m.P((u0 + u1) / 2, zb - .14, D + .012)); w.rotation.y = Math.atan2(m.N.x, m.N.z); w.castShadow = w.receiveShadow = true; g.add(w) }
+  caja(m, 'liso', 5.32, 5.55, Z(5.4, .3) + 1.85, Z(5.4, .3) + 2.2, 0, .02, '#2456a4'); caja(m, 'liso', 5.39, 5.48, Z(5.4, .3) + 1.93, Z(5.4, .3) + 2.12, .02, .024, '#f1efe9')
+  { const z = Z(3.5, .3); caja(m, 'liso', 3.1, 3.88, z + .3, z + 1.18, -.03, .005, '#26282a') }
+  for (const [u, d] of B.barriles) { const z = Z(u, d), p = h => m.P(u, z + h, d); for (const [a, b, r] of [[0, .2, .265], [.2, .7, .3], [.7, .9, .265]]) barra('madera', p(a), p(b), r, '#9a9184', 14); for (const a of [.04, .2, .66, .82]) barra('metal', p(a), p(a + .045), a > .1 && a < .7 ? .307 : .273, '#6f6a62', 14); barra('madera', p(.86), p(.905), .255, '#a89f90', 14); relleno([[...Array(14)].map((_, i) => [Math.cos(i * .4488) * .265, Math.sin(i * .4488) * .265])], q => tri('madera', q.map(v => m.P(u + v[0], z + .905, d + v[1])), up, q, '#a89f90')) }
+  const silla = (u, d, gi, z) => { const o = m.P(u, 0, d), e = gi * Math.PI / 180, c = [n[0] * Math.cos(e) - t[0] * Math.sin(e), n[1] * Math.cos(e) - t[1] * Math.sin(e)], s = giroM(o.x, -o.z, Math.atan2(-c[0], -c[1]) * 180 / Math.PI, .46), T1 = '#4a3f38', M1 = '#1f1d1c'      // sillon de terraza de tubo y trenzado
+    bloque(s, 'liso', .02, .44, z + .42, z + .45, -.21, .21, T1); bloque(s, 'liso', .03, .43, z + .55, z + .84, .2, .22, T1); for (const a of [.02, .44]) { barra('metal', s.P(a, z, -.22), s.P(a, z + .64, -.17), .012, M1, 5); barra('metal', s.P(a, z, .27), s.P(a, z + .86, .21), .012, M1, 5); barra('metal', s.P(a, z + .64, -.18), s.P(a, z + .66, .22), .014, M1, 5); barra('metal', s.P(a, z + .42, -.2), s.P(a, z + .42, .22), .01, M1, 4) } barra('metal', s.P(.02, z + .86, .21), s.P(.44, z + .86, .21), .012, M1, 5) }
+  const mesa = (u, d, z) => { bloque({ ...m, L: m.L }, 'liso', u - .35, u + .35, z + .71, z + .735, d - .35, d + .35, '#d8d4cb'); for (const a of [-.29, .29]) for (const b of [-.29, .29]) barra('metal', m.P(u + a, z, d + b), m.P(u + a, z + .71, d + b), .014, '#1f1d1c', 5); for (const a of [-.29, .29]) barra('metal', m.P(u + a, z + .66, d - .29), m.P(u + a, z + .66, d + .29), .012, '#1f1d1c', 4) }
+  for (const [u, d] of B.mesas) mesa(u, d, Z(u, d)); for (const [u, d, gi] of B.sillas) silla(u, d, gi, Z(u, d)); for (const [u, d] of B.pilas) for (let i = 0; i < 6; i++) silla(u, d, 0, Z(u, d) + i * .115); { const [u, d] = B.mesas_apiladas; for (let i = 0; i < 3; i++) mesa(u, d, Z(u, d) + i * .09) }
+}
 function mobiliario(g, E, H) {
   const M = E.mob, cristo = new T.Group(); g.add(cristo); g.userData.cristo = cristo; for (const a of M.arboles) arbol(a[0] > 200 ? cristo : g, H, a); for (const [x, y, h] of M.farolas) farolaFundicion(x, y, H(x, y), h)
   M.bancos.forEach(([x, y, gi], i) => { const z = H(x, y), m = giroM(x, y, i ? gi + 180 : gi, 1.7), c = '#5b3d2c'     // miran a la fuente
@@ -564,8 +582,10 @@ export function mundo(E, mats, H) {
     for (const [a, b, z0, z1] of [[.18, .36, 1.15, 2.95], [1.72, 1.9, 1.15, 2.95], [.18, 1.9, 2.77, 2.95], [.18, 1.9, 1.05, 1.2]]) caja(v, 'revoco_blanco', a, b, z0, z1, 0, .4)
     caja(v, 'vidrio', .36, 1.72, 1.2, 2.77, 0, .365, '#262d31'); for (let z = 1.7; z < 2.75; z += .055) caja(v, 'liso', .37, 1.71, z, z + .05, .365, .385, '#4a342b'); caja(v, 'liso', 1.01, 1.07, 1.2, 1.7, .365, .385, '#5a3a28')
   }
-  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); triana(g, E.triana, H); for (const [x, y, h, a, b] of E.luces.brazos) farola(x, y, H(x + a * .5, y + b * .5) + h, [a, b])
-  for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : .13, c, mt === 'madera' ? 8 : 4); farola(x, y, z + h - 1.4, [a, b]) }
+  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); triana(g, E.triana, H); for (const [x, y, h, a, b, mas] of E.luces.brazos) { const z = H(x + a * .5, y + b * .5); farola(x + (mas ? a * .07 : 0), y + (mas ? b * .07 : 0), z + h, [a, b]); if (mas) { barra('metal', V(x + a * .07, y + b * .07, z + mas), V(x + a * .07, y + b * .07, z + h + .02), .03, '#8b8d8c'); for (const q of [mas + .15, mas + .8]) barra('metal', V(x - a * .02, y - b * .02, z + q), V(x + a * .08, y + b * .08, z + q), .02, '#6d6f6e', 4) } }
+  for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : mt === 'metal' ? '#8e9190' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : mt === 'metal' ? .055 : .13, c, mt === 'cemento' ? 4 : 8); farola(x, y, z + h - 1.4, [a, b]) }
+  for (const [x, y, h, a, b, poste] of E.luces.forja_suelta) { const z = H(x + a * .5, y + b * .5), k = poste ? .1 : 0; if (poste) barra('madera', V(x, y, z - .3), V(x, y, z + poste), .11, '#8a7055', 8); farol({ a: [x + a * k - b, y + b * k + a], b: [x + a * k + b, y + b * k - a], n: [a, b] }, 1, z + h) }
+  bar(g, E.mob.bar, H)
   salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
   lotes = {}; g.userData.luces = luces; luces = []

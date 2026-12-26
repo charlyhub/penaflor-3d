@@ -180,9 +180,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Faroles y aceras (fase 4)
 - Faroles de forja: ocho más en la calle Mayor y su entrada a la plaza del Cristo. Farolas modernas de pared: trece, repartidas por el pueblo; y tres postes con farola (dos en la plaza de Santa María, uno en Mayor). Puestos cruzando una vista con el plano: su sitio puede fallar 1 m; la altura (4,6 a 5 m) es la habitual, no medida en cada uno.
 - Los postes de la plaza de Santa María y el de Mayor tienen un error mayor, de unos 2 m.
-- No están todos: faltan los que no se veían bien desde la calle, y las calles Fuente (oeste), San Juan, Unión y Cerrada se han mirado solo en parte.
+- RESUELTO en la versión 20: las calles que faltaban por mirar (Fuente, San Juan, Unión, Cerrada y otras). Ver al final.
 - Aceras: en las calles de menos de 5,4 m se ha puesto solo un bordillo de unos 40 cm; en las demás, acera de 1 m. Se ha comprobado con unas 40 vistas, no casa por casa.
-- Sin poner: contenedores, señales de tráfico, cables, terraza del bar y arquetas. En las calles vistas no hay más bancos ni papeleras que los ya puestos.
+- Sin poner: contenedores, señales de tráfico, cables, y arquetas (la terraza del bar se puso en la versión 20). En las calles vistas no hay más bancos ni papeleras que los ya puestos.
 
 ## Comparación con las fotos (fase 5)
 - En Wikimedia Commons solo hay dos fotos del pueblo, las dos de 2008: el ayuntamiento y la iglesia. El resto son mapas y escudos. La carpeta `fotos` está vacía; el dueño del proyecto añadirá las suyas más adelante.
@@ -208,3 +208,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Ventanas: no se enciende ninguna, porque sería inventarlo.
 - Lluvia y nieve: no caen bajo techado dentro del pueblo; en las afueras no se comprueba. Los charcos y las calvas de la nieve están puestos al azar, no donde se forman de verdad.
 - La nieve no tiene grosor ni guarda huellas. Los árboles conservan la hoja.
+
+## Faroles que faltaban y Bar Hornija (versión 20)
+- 40 faroles nuevos: 36 farolas de brazo (17 con mástil, por estar en muros bajos), 2 en poste propio y 2 de forja junto a la escuela. Todos vistos desde la calle; casi todos en imágenes de septiembre de 2025.
+- De imágenes antiguas, pueden haber cambiado: el de la calle Cerrada (2012) y el del final de Triana (2013).
+- Su sitio se calcula con una sola vista y la pared donde cuelgan: puede fallar 1 o 2 m. La altura es aproximada. Menos seguros: el del Almendral junto a la casa 44, el de la 318 (calle Sol), el de la 221 (Triana), el de la 108 (San Antón) y el de la 132 (Rafael Cavestany).
+- Tramos donde no se ha visto ninguno en las vistas miradas: Cervantes, Cantarranas, Dos de Mayo, Travesía José Antonio, parte baja de Triana, final de Paco el de la Criolla y Mayor entre la 148 y la 153. Puede que haya alguno que no se viera.
+- Bar Hornija (casa 181): toldo, rótulo, ventanas con reja, puerta, dos barriles y terraza, medidos sobre una vista de septiembre de 2025 (error probable, 20 cm). La terraza está como ese día. El toldo no lleva la marca de cerveza ni la papelera de helados. Por dentro no hay nada: detrás de la puerta solo se ve oscuro.
