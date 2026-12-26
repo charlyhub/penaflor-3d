@@ -38,3 +38,4 @@
 - Faroles y aceras: unas 45 vistas de Street View de septiembre de 2025 (dos, de 2012), solo para mirar y medir.
 - Fase 5: las dos fotos de Wikimedia, usadas para calcular desde dónde se hicieron y medir sobre ellas; no aparecen en el paseo. Tres vistas de Street View del ayuntamiento y tres de la iglesia (septiembre de 2025), solo para mirar.
 - Fase 6: las dos fotos de Wikimedia, para medir el escudo, el remate y el pórtico, y unas 15 vistas de Street View de septiembre de 2025 (ayuntamiento, fuente, plaza e iglesia), solo para mirar y medir. El escudo es un dibujo propio.
+- Fase 7: la altura del sol se calcula con la latitud del pueblo y la hora oficial de verano. Cielo, lluvia, nieve y luces son propios; no se ha descargado nada.

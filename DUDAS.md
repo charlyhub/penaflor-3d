@@ -200,3 +200,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Rejas: barrotes, travesaños y fila de aros según la vista; el dibujo exacto de las volutas de la cancela es aproximado. Zapatas y canecillos, sin su talla.
 - Fuente de la plaza: un solo caño y pila de frente curvo, como en 2025. Lo hondo de la pila es aproximado.
 - Siguen sin poner: el arco tapiado de la cabecera, el cartel del pórtico y el contenedor junto a la iglesia.
+
+## Ambiente (fase 7)
+- Hora: el sol sigue su recorrido real en el pueblo a primeros de septiembre, el mes de las imágenes. Se abre a las 16:00, con la misma luz que tenía antes. La luna está siempre en el mismo sitio y no sigue el calendario.
+- Faroles: alumbran los que ya están colocados, así que las calles donde faltan faroles salen a oscuras. El color cálido, la fuerza y el alcance (17 m) son supuestos: no hay ninguna imagen del pueblo de noche. ¿La luz de verdad es amarilla o blanca?
+- La luz de los faroles no da sombra; se corta en la pared donde están colgados.
+- Ventanas: no se enciende ninguna, porque sería inventarlo.
+- Lluvia y nieve: no caen bajo techado dentro del pueblo; en las afueras no se comprueba. Los charcos y las calvas de la nieve están puestos al azar, no donde se forman de verdad.
+- La nieve no tiene grosor ni guarda huellas. Los árboles conservan la hoja.

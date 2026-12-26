@@ -2,6 +2,7 @@ import * as T from 'three'
 import paquete from '../datos/escena.txt?raw'
 import { preparar } from './materiales.js'
 import { mundo } from './mundo.js'
+import { ambiente } from './ambiente.js'
 import PENAS from '../datos/penas.json'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
 const E = await new Response(new Blob([bytes(paquete)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
@@ -24,16 +25,23 @@ const aviso = (t, ms = 3500) => { $('aviso').textContent = t; $('aviso').style.d
 let R; try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }) } catch { $('entrar').textContent = 'Este navegador no puede mostrar 3D'; throw new Error('Sin WebGL') }
 R.setPixelRatio(Math.min(devicePixelRatio, tactil ? 1.5 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .95; document.body.prepend(R.domElement)
 const S = new T.Scene(), cam = new T.PerspectiveCamera(68, 1, .1, 2600); cam.rotation.order = 'YXZ'; S.fog = new T.Fog('#c9d5dc', 180, 1500)
-const sol = new T.DirectionalLight('#fff5e6', 3.5), dir = new T.Vector3(-.42, .8, .55).normalize(); sol.position.copy(dir).multiplyScalar(420).add(new T.Vector3(80, 0, 35)); sol.target.position.set(80, 0, 35)
-sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 2048 : 4096, tactil ? 2048 : 4096); Object.assign(sol.shadow.camera, { left: -245, right: 245, top: 215, bottom: -215, near: 60, far: 800 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .12
-S.add(sol, sol.target, new T.HemisphereLight('#e3e8ee', '#c0b096', 2.1))
-const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false,
+const sol = new T.DirectionalLight('#fff5e6', 3.5), hemi = new T.HemisphereLight('#e3e8ee', '#c0b096', 2.1); sol.target.position.set(80, 0, 35)
+const fijaSol = d => { sol.position.copy(d).multiplyScalar(420).add(sol.target.position); R.shadowMap.needsUpdate = true }
+sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 2048 : 4096, tactil ? 2048 : 4096); Object.assign(sol.shadow.camera, { left: -262, right: 262, top: 225, bottom: -225, near: 60, far: 800 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .12
+S.add(sol, sol.target, hemi)
+const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { cen: { value: new T.Vector3() }, hor: { value: new T.Vector3() }, nube: { value: new T.Vector3() }, gris: { value: new T.Vector3() }, ast: { value: new T.Vector3(0, 1, 0) }, k: { value: new T.Vector4() } },
   vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  fragmentShader: `varying vec3 d;uniform vec3 cen,hor,nube,gris,ast;uniform vec4 k;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float b(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
-  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.79,.85,.89),vec3(.25,.46,.76),pow(y,.55));vec2 p=v.xz/(y+.16);float k=smoothstep(.46,.78,b(p*1.35+3.))*smoothstep(.02,.2,y);c=mix(c,vec3(.96,.965,.97)-.12*b(p*3.),k*.85);gl_FragColor=vec4(c,1.);
+  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,cen,pow(y,.55));float s=max(dot(v,ast),0.);
+  if(k.y>0.)c+=vec3(1.,.62,.3)*k.y*(pow(s,6.)*.35+pow(s,90.)*.6)*(1.-k.x);
+  if(k.z>0.){vec3 q=v*150.,e=floor(q);float g=h(e.xy+e.z*17.3);c+=vec3(.8,.87,1.)*smoothstep(.34,.0,length(fract(q)-.5))*step(.988,g)*(.25+.75*h(e.yz+3.1))*k.z*smoothstep(.02,.3,y)*(1.-k.x);}
+  if(k.w>0.)c+=vec3(.85,.88,.92)*(smoothstep(.99977,.99985,s)*(.8+.2*n(v.xy*260.))+pow(s,700.)*.1)*k.w*(1.-k.x);
+  vec2 p=v.xz/(y+.16);float w=b(p*1.35+3.),m=smoothstep(.46,.78,w)*smoothstep(.02,.2,y);c=mix(c,nube*(1.-.125*b(p*3.)),m*.85);
+  if(k.x>0.)c=mix(c,gris*(1.+(b(p*1.1+9.)-.5)*.5*smoothstep(0.,.25,y)),k.x);gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
   }` })); cielo.frustumCulled = false; S.add(cielo)
+const amb = ambiente({ R, S, sol, hemi, cielo, fijaSol })
 // ---- andar: el choque se calcula con el borde de la calle ----
 const pos = new T.Vector2(-33.5, -1.2); let giro = -1.08, incl = .1, activo = false
 const teclas = new Set(), mando = { x: 0, y: 0 }, RAD = .34
@@ -63,14 +71,14 @@ const ponModo = n => { modo = n; manillar.visible = n === 2; for (const b of $('
 $('modos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ponModo(+b.dataset.m); b.blur() } })
 const casaEn = (x, y) => { let mejor = [null, 1.2]; for (const c of E.casas) for (const p of c.g) { const r = p[0]; let d = false, m = 1e9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [ax, ay] = r[j], [bx, by] = r[i]; if (ay > y !== by > y && x < ax + (bx - ax) * (y - ay) / (by - ay)) d = !d; const l = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)); m = Math.min(m, Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t)) } if (d) m = 0; if (m < mejor[1]) mejor = [c.n, m] } return mejor[0] }
 const vista = () => { cam.position.set(pos.x, alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
-let campo = null, MU = null; const pinta = () => { const f = pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && f !== campo) MU.userData.salir(campo = f); if (MU) { MU.userData.cristo.visible = Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); cielo.position.copy(cam.position); R.render(S, cam) }
+let campo = null, MU = null; const pinta = () => { const f = pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && f !== campo) MU.userData.salir(campo = f); if (MU) { MU.userData.cristo.visible = Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(-1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
 const captura = () => { try { const p = lienzo.requestPointerLock?.(); p?.catch?.(() => {}) } catch { /* sin captura: se mira arrastrando */ } }
-addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (e.code.startsWith('Arrow')) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[123]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
+addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow')) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[123]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
-lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
+lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (!$('panel').hidden) abreTiempo(false); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
 addEventListener('pointermove', e => { if (document.pointerLockElement === lienzo) return mira(e.movementX, e.movementY, .0021); if (arrastre?.id === e.pointerId) { mira(e.clientX - arrastre.x, e.clientY - arrastre.y, .005); arrastre.x = e.clientX; arrastre.y = e.clientY } })
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (arrastre?.id === e.pointerId) arrastre = null })
 const pal = $('palanca'), bola = pal.firstElementChild; let pid = null
@@ -92,8 +100,15 @@ $('nota').firstElementChild.onsubmit = async e => {
   if (import.meta.env.DEV) try { const r = await fetch('/guardar-nota', { method: 'POST', headers: { 'x-penaflor': '1' }, body: JSON.stringify(n) }); if (r.ok) return aviso('Guardado en la carpeta notas') } catch { /* se descarga */ }
   const f = 'nota-' + n.fecha.replace(/[:.]/g, '-'), { captura: im, ...r } = n; baja(f + '.json', URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }))); setTimeout(() => baja(f + '.jpg', im), 400); aviso('Nota descargada. Guarda los dos archivos en la carpeta notas')
 }
-$('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('arriba').hidden = $('modos').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
+$('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('arriba').hidden = $('modos').hidden = $('tiempo').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
 let antes = 0
+// ---- hora y tiempo ----
+const reloj = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0'); let hora = 16, clima = 'despejado'
+const ponTiempo = (h, c, ya) => { hora = h; clima = c; amb.fija(h, c, ya); const x = $('hora'), n = { despejado: 'Despejado', lluvia: 'Lluvia', nieve: 'Nieve' }[c]; x.value = h; x.setAttribute('aria-valuetext', reloj(h)); $('vertiempo').textContent = reloj(h) + ' · ' + n; $('laHora').textContent = reloj(h); for (const b of $('climas').children) b.setAttribute('aria-pressed', String(b.dataset.c === c)) }
+const abreTiempo = v => { $('panel').hidden = !v; $('vertiempo').setAttribute('aria-expanded', String(v)); if (v) { document.exitPointerLock?.(); teclas.clear() } else document.activeElement?.blur?.() }
+$('vertiempo').onclick = e => { abreTiempo($('panel').hidden); e.currentTarget.blur() }
+{ let espera = 0; $('hora').oninput = () => { if (!espera) espera = requestAnimationFrame(() => { espera = 0; ponTiempo(+$('hora').value, clima) }) } }
+$('climas').onclick = e => { const b = e.target.closest('button'); if (b) { ponTiempo(hora, b.dataset.c); b.blur() } }
 // ---- nombre de la calle, en pequeno, abajo a la derecha ----
 const NO = E.nombres, rotulo = Uint8Array.from(atob(NO.d), c => c.charCodeAt(0)); let visto = '', candidato = '', desde = 0
 const calleEn = (x, y) => { const i = Math.floor((x - NO.x) / NO.p), j = Math.floor((NO.y - y) / NO.p); return i < 0 || j < 0 || i >= NO.nx || j >= NO.ny ? '' : NO.n[rotulo[j * NO.nx + i] - 1] || '' }
@@ -133,10 +148,11 @@ function bucle(t, mudo) {
     const va = vel.length(), meta = modo === 2 ? 1.55 : 1.62; alto += (meta - alto) * Math.min(1, dt * 6)
     if (modo === 2) { const lado = (vel.x * c + vel.y * s) / 8.3; inclina += (-lado * .12 - inclina) * Math.min(1, dt * 5); manillar.position.y = .15 + Math.sin(t * .021) * .0015 * va / 8 } else inclina += -inclina * Math.min(1, dt * 8)
   }
+  amb.paso(dt)
   if (mudo !== true) pinta()
 }
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
-  S.add(MU = mundo(E, m, H)); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); R.render(S, cam) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
+  S.add(MU = mundo(E, m, H)); amb.monta(MU, m); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })

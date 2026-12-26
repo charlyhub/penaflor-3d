@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { escala } from './materiales.js'
 // Todo se junta por material: pocas piezas, movimiento fluido.
-let lotes = {}; const col = new T.Color()
+let lotes = {}, luces = []; const col = new T.Color()
 const V = (x, y, z) => new T.Vector3(x, z, -y)            // x este, y norte, z arriba
 function tri(mat, p, n, uv, c = '#ffffff') {
   if (mat.includes('|')) { const [m, k] = mat.split('|'); mat = m; if (c === '#ffffff') c = k }
@@ -38,6 +38,7 @@ function barra(mat, p, q, r, c, lados = 6) {
   for (let i = 0; i < lados; i++) { const A = o(i), B = o(i + 1), n = A.clone().add(B).normalize(); cuad(mat, [p.clone().addScaledVector(A, r), p.clone().addScaledVector(B, r), q.clone().addScaledVector(B, r), q.clone().addScaledVector(A, r)], n, [[i * .1, 0], [i * .1 + .1, 0], [i * .1 + .1, L], [i * .1, L]], c) }
 }
 const HIERRO = '#23211f'
+const alumbra = (p, n) => luces.push([p.x, p.y, p.z, n ? Math.atan2(n.z, n.x) : 99])      // donde alumbra un farol y hacia donde
 function reja(m, u0, u1, z0, z1, d, paso = .12) { const n = Math.max(2, Math.round((u1 - u0) / paso)); for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n; barra('metal', m.P(u, z0, d), m.P(u, z1, d), .008, HIERRO, 4) } for (const z of [z0 + .03, (z0 + z1) / 2, z1 - .03]) barra('metal', m.P(u0, z, d), m.P(u1, z, d), .011, HIERRO, 4) }
 function contorno(h) {                                      // contorno del hueco, con arco si lo tiene
   const [tipo, u0, u1, z0, z1, o = {}] = h, w = u1 - u0
@@ -124,8 +125,8 @@ function farol(f, u, z) {                                     // farol de forja 
   const m = marco(f.a, f.b, f.n), P = (a, b, d) => m.P(a, b + (f.h || 0), d), n = HIERRO, D = .62
   barra('metal', P(u, z - .75, .02), P(u, z + .1, .02), .018, n); barra('metal', P(u, z + .05, .02), P(u, z - .1, D), .014, n); barra('metal', P(u, z - .7, .03), P(u, z - .12, D - .12), .012, n)
   const e = [[-.09, .09, -.05], [-.15, .15, .3]], c = (k, i, j) => P(u + (i ? e[k][1] : e[k][0]), z + e[k][2], D + (j ? e[k][1] : e[k][0]))
-  for (const [i, j, x, y] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) { const q = [c(0, i, j), c(0, x, y), c(1, x, y), c(1, i, j)], h = q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize(), o = P(u, z + .1, D); if (h.dot(q[0].clone().sub(o)) < 0) h.negate(); cuad('vidrio', q, h, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e6d8'); barra('metal', q[0], q[3], .01, n, 4); barra('metal', q[3], q[2], .012, n, 4); barra('metal', q[0], q[1], .012, n, 4); const t = P(u, z + .47, D), w = q[2].clone().sub(q[3]).cross(t.clone().sub(q[3])).normalize(); if (w.y < 0) w.negate(); tri('metal', [q[3], q[2], t], w, [[0, 0], [1, 0], [.5, 1]], n) }
-  barra('metal', P(u, z + .45, D), P(u, z + .56, D), .014, n)
+  for (const [i, j, x, y] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) { const q = [c(0, i, j), c(0, x, y), c(1, x, y), c(1, i, j)], h = q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize(), o = P(u, z + .1, D); if (h.dot(q[0].clone().sub(o)) < 0) h.negate(); cuad('luz', q, h, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e6d8'); barra('metal', q[0], q[3], .01, n, 4); barra('metal', q[3], q[2], .012, n, 4); barra('metal', q[0], q[1], .012, n, 4); const t = P(u, z + .47, D), w = q[2].clone().sub(q[3]).cross(t.clone().sub(q[3])).normalize(); if (w.y < 0) w.negate(); tri('metal', [q[3], q[2], t], w, [[0, 0], [1, 0], [.5, 1]], n) }
+  alumbra(P(u, z + .12, D), m.N); barra('metal', P(u, z + .45, D), P(u, z + .56, D), .014, n)
 }
 function tejado(c) {
   const mat = 't_' + c.teja, G = .1
@@ -269,7 +270,7 @@ function cipres(x, y) {
   for (let i = 0; i < n; i++) { const h = Math.pow(r(), .85), R = 1.12 * Math.pow(Math.sin(Math.PI * Math.min(1, h * .82 + .16)), .75) * (.82 + .22 * r()), a = r() * 6.283; d.position.copy(V(x + Math.cos(a) * R, y + Math.sin(a) * R, 1.75 + h * 9)); const e = .075 + .07 * r(); d.scale.set(e, e * 1.9, e); d.rotation.set(r(), r() * 6, r()); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, col.setHSL(.26 + r() * .035, .26, .075 + r() * .085)) }
   im.castShadow = im.receiveShadow = true; return im
 }
-function farola(x, y, z, n) { const a = V(x, y, z), b = V(x + n[0] * .75, y + n[1] * .75, z + .3); barra('metal', a, b, .028, '#8b8d8c'); const m = marco([x + n[0] * .7 + n[1] * .12, y + n[1] * .7 - n[0] * .12], [x + n[0] * .7 - n[1] * .12, y + n[1] * .7 + n[0] * .12], n); caja(m, 'metal', 0, .24, z + .26, z + .38, 0, .55, '#9a9c9b'); caja(m, 'liso', .03, .21, z + .235, z + .26, .05, .5, '#ece7d6') }
+function farola(x, y, z, n) { const a = V(x, y, z), b = V(x + n[0] * .75, y + n[1] * .75, z + .3); barra('metal', a, b, .028, '#8b8d8c'); const m = marco([x + n[0] * .7 + n[1] * .12, y + n[1] * .7 - n[0] * .12], [x + n[0] * .7 - n[1] * .12, y + n[1] * .7 + n[0] * .12], n); caja(m, 'metal', 0, .24, z + .26, z + .38, 0, .55, '#9a9c9b'); caja(m, 'luz', .03, .21, z + .235, z + .26, .05, .5, '#ece7d6'); alumbra(V(x + n[0] * 1.0, y + n[1] * 1.0, z + .2), V(n[0], n[1], 0)) }
 const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647
 function hojas(g, n, f) {                                    // copa hecha de matas de hojas
   const im = new T.InstancedMesh(new T.OctahedronGeometry(1, 0), new T.MeshStandardMaterial({ roughness: 1 }), n), d = new T.Object3D()
@@ -297,8 +298,8 @@ function farolaFundicion(x, y, z, h) {                      // columna de hierro
   const c = '#24302c', b = (z0, z1, r, n = 10) => barra('metal', V(x, y, z + z0), V(x, y, z + z1), r, c, n)
   b(-.1, .22, .2, 8); b(.22, .3, .165); b(.3, .95, .115); b(.95, 1.05, .15); b(1.05, h - 1.05, .062); b(1.75, 1.85, .095); b(h - 1.75, h - 1.67, .1); b(h - 1.05, h - .93, .12)
   const e = [[.1, h - .93], [.21, h - .32]], N = 6, p = (k, i) => V(x + Math.cos(i * 6.2832 / N) * e[k][0], y + Math.sin(i * 6.2832 / N) * e[k][0], z + e[k][1]), o = V(x, y, z + h - .6), t = V(x, y, z + h - .1)
-  for (let i = 0; i < N; i++) { const q = [p(0, i), p(0, i + 1), p(1, i + 1), p(1, i)], n = q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize(); if (n.dot(q[0].clone().sub(o)) < 0) n.negate(); cuad('vidrio', q, n, [[0, 0], [1, 0], [1, 1], [0, 1]], '#dfe0d6'); barra('metal', q[0], q[3], .012, c, 4); barra('metal', q[3], q[2], .016, c, 4); const w = q[2].clone().sub(q[3]).cross(t.clone().sub(q[3])).normalize(); if (w.y < 0) w.negate(); tri('metal', [q[3], q[2], t], w, [[0, 0], [1, 0], [.5, 1]], c) }
-  b(h - .12, h, .03, 6)
+  for (let i = 0; i < N; i++) { const q = [p(0, i), p(0, i + 1), p(1, i + 1), p(1, i)], n = q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize(); if (n.dot(q[0].clone().sub(o)) < 0) n.negate(); cuad('luz', q, n, [[0, 0], [1, 0], [1, 1], [0, 1]], '#dfe0d6'); barra('metal', q[0], q[3], .012, c, 4); barra('metal', q[3], q[2], .016, c, 4); const w = q[2].clone().sub(q[3]).cross(t.clone().sub(q[3])).normalize(); if (w.y < 0) w.negate(); tri('metal', [q[3], q[2], t], w, [[0, 0], [1, 0], [.5, 1]], c) }
+  b(h - .12, h, .03, 6); alumbra(o)
 }
 const giroM = (x, y, g, l) => { const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return marco([x - c * l / 2, y - s * l / 2], [x + c * l / 2, y + s * l / 2], [s, -c]) }
 function mobiliario(g, E, H) {
@@ -347,13 +348,13 @@ function parque(g, Q, H) {
   { const [x, y, gi] = Q.marquesina, m = giroM(x, y, gi, 4.0), z = H(x, y) + .1; for (const u of [.15, 3.85]) for (const d of [-1.1, 1.1]) barra('metal', m.P(u, z, d), m.P(u, z + 2.35, d), .05, '#2e3338'); bloque(m, 'vidrio', .2, 3.8, z + .55, z + 1.9, -1.12, -1.08, '#5a666b'); bloque(m, 'ladrillo_mixto', .2, 3.8, z, z + .45, -1.2, -.8, '#ffffff'); bloque(m, 'sillar', .2, 3.8, z + .45, z + .53, -1.2, -.72, P0)
     const p = (u, d, h) => m.P(u, z + h, d), c = '#c06a5c'; for (const s of [-1, 1]) cuad('chapa', [p(-.3, 1.45 * s, 2.35), p(4.3, 1.45 * s, 2.35), p(4.3, 0, 2.85), p(-.3, 0, 2.85)], m.N.clone().multiplyScalar(s * .33).add(new T.Vector3(0, .94, 0)), [[0, 0], [4.6, 0], [4.6, 1.5], [0, 1.5]], c), cuad('liso', [p(-.3, 1.45 * s, 2.34), p(4.3, 1.45 * s, 2.34), p(4.3, 0, 2.84), p(-.3, 0, 2.84)], new T.Vector3(0, -1, 0), [[0, 0], [1, 0], [1, 1], [0, 1]], '#7d5a50') }
   // farolas de acero de dos brazos
-  for (const [x, y, gi] of Q.farolas) { const m = giroM(x, y, gi, 2.4), z = H(x, y) + .1; barra('metal', m.P(1.2, z), m.P(1.2, z + 6), .055, '#a9aeb1', 8); for (const s of [-1, 1]) { barra('metal', m.P(1.2, z + 5.95), m.P(1.2 + s * .75, z + 6.12), .025, '#a9aeb1', 6); bloque(m, 'liso', 1.2 + s * 1.0 - .3, 1.2 + s * 1.0 + .3, z + 6.1, z + 6.18, -.12, .12, '#8f9598') } }
+  for (const [x, y, gi] of Q.farolas) { const m = giroM(x, y, gi, 2.4), z = H(x, y) + .1; barra('metal', m.P(1.2, z), m.P(1.2, z + 6), .055, '#a9aeb1', 8); for (const s of [-1, 1]) { barra('metal', m.P(1.2, z + 5.95), m.P(1.2 + s * .75, z + 6.12), .025, '#a9aeb1', 6); bloque(m, 'liso', 1.2 + s * 1.0 - .3, 1.2 + s * 1.0 + .3, z + 6.1, z + 6.18, -.12, .12, '#8f9598'); bloque(m, 'luz', 1.2 + s * 1.0 - .26, 1.2 + s * 1.0 + .26, z + 6.08, z + 6.1, -.1, .1, '#ece7d6'); alumbra(m.P(1.2 + s, z + 6.0)) } }
   { const [x, y, gi] = Q.canasta, m = giroM(x, y, gi, 2), z = H(x, y) + .1; barra('metal', m.P(1, z, 0), m.P(1, z + 3.0, 0), .08, HI, 8); barra('metal', m.P(1, z + 2.95, 0), m.P(1, z + 3.3, 1.3), .06, HI, 6); bloque(m, 'liso', .1, 1.9, z + 2.9, z + 3.95, 1.3, 1.36, '#ece8d6'); for (const [a, b, c, d] of [[.1, 1.9, 2.9, 2.96], [.1, 1.9, 3.89, 3.95], [.1, .16, 2.9, 3.95], [1.84, 1.9, 2.9, 3.95], [.72, 1.28, 3.15, 3.2], [.72, 1.28, 3.55, 3.6], [.72, .77, 3.15, 3.6], [1.23, 1.28, 3.15, 3.6]]) bloque(m, 'liso', a, b, z + c, z + d, 1.36, 1.37, HI)
     for (let k = 0; k < 14; k++) { const a = k * .4488, b = a + .4488; barra('metal', m.P(1 + .225 * Math.cos(a), z + 3.05, 1.62 + .225 * Math.sin(a)), m.P(1 + .225 * Math.cos(b), z + 3.05, 1.62 + .225 * Math.sin(b)), .012, '#c4502c', 4) } }
   { const [x, y, gi] = Q.panel, m = giroM(x, y, gi, 1.4), z = H(x, y) + .1; barra('metal', m.P(.7, z), m.P(.7, z + 2.4), .09, '#8d9396', 8); bloque(m, 'liso', 0, 1.4, z + 2.3, z + 4.5, -.1, .1, '#54595c'); for (const d of [-.11, .1]) bloque(m, 'liso', .1, 1.3, z + 2.55, z + 4.4, d, d + .01, '#b9c6c9') }
   // farola grande de fundicion sobre peldanos redondos
   { const [x, y] = Q.farola_grande, z = H(x, y) + .1; for (const [r, h0, h1] of [[1.7, -.1, .18], [1.25, .18, .36], [.8, .36, .56]]) barra('sillar', V(x, y, z + h0), V(x, y, z + h1), r, '#dfe4ee', 24), relleno([[...Array(24)].map((_, k) => [x + r * Math.cos(k * .2618), y + r * Math.sin(k * .2618)])], t => tri('sillar', t.map(p => V(p[0], p[1], z + h1)), new T.Vector3(0, 1, 0), t, '#dfe4ee'))
-    farolaFundicion(x, y, z + .56, 5); for (let k = 0; k < 4; k++) { const a = k * 1.5708 + .4, c = Math.cos(a), s = Math.sin(a), h = z + .56 + 3.35, p = (r, q) => V(x + c * r, y + s * r, h + q); barra('metal', p(0, -.2), p(.45, -.05), .025, '#24302c', 6); barra('metal', p(.45, -.05), p(.62, .2), .02, '#24302c', 6); barra('vidrio', p(.62, .2), p(.62, .55), .11, '#e6e8e2', 6); barra('metal', p(.62, .55), p(.62, .68), .06, '#24302c', 6) } }
+    farolaFundicion(x, y, z + .56, 5); for (let k = 0; k < 4; k++) { const a = k * 1.5708 + .4, c = Math.cos(a), s = Math.sin(a), h = z + .56 + 3.35, p = (r, q) => V(x + c * r, y + s * r, h + q); barra('metal', p(0, -.2), p(.45, -.05), .025, '#24302c', 6); barra('metal', p(.45, -.05), p(.62, .2), .02, '#24302c', 6); barra('luz', p(.62, .2), p(.62, .55), .11, '#e6e8e2', 6); barra('metal', p(.62, .55), p(.62, .68), .06, '#24302c', 6) } }
   // vallita de colores de los juegos, con una entrada
   { const C = ['#4f9a52', '#c23a35', '#e0a62f', '#3c6fae'], R = Q.valla; let n = 0; R.forEach((a, i) => { const b = R[(i + 1) % R.length], m = lado(a, b), z = Math.max(H(...a), H(...b)) + .1; const abre = i === 1 ? [m.L * .68, m.L * .86] : [9e9, 0]; for (let u = .08; u < m.L; u += .17, n++) { if (u > abre[0] && u < abre[1]) continue; bloque(m, 'liso', u - .055, u + .055, z + .08, z + .86, -.012, .012, C[Math.floor(n / 1) % 4]) } for (const h of [.25, .65]) for (const [p, q] of abre[1] ? [[0, abre[0]], [abre[1], m.L]] : [[0, m.L]]) bloque(m, 'liso', p, q, z + h, z + h + .06, -.045, -.012, '#4f9a52') }) }
   // columpios y torres, sencillos
@@ -567,6 +568,6 @@ export function mundo(E, mats, H) {
   for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : .13, c, mt === 'madera' ? 8 : 4); farola(x, y, z + h - 1.4, [a, b]) }
   salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
-  lotes = {}
+  lotes = {}; g.userData.luces = luces; luces = []
   return g
 }
