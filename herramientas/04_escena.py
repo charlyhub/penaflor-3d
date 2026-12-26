@@ -46,7 +46,10 @@ from shapely import transform as _tr
 PAR=[(r,_tr(g,lambda P:np.array([mueve(*p) for p in P])).buffer(0)) for r,g in PAR]
 for f in F['paredes']+FN:
     for e in 'ab': f[e]=list(mueve(*f[e]))
-TPS=json.loads((R/'datos/tapias.json').read_text(encoding='utf-8')); _ab=unary_union([Polygon(q) for q in TPS['abrir']]); PAR=[(r_,g.difference(_ab) if g.intersects(_ab) else g) for r_,g in PAR]   # entradas abiertas que el plano da por cerradas
+TPS=json.loads((R/'datos/tapias.json').read_text(encoding='utf-8')); CAB=[(-14.1,14.35),(-4.5,18.6),(-1.2,22.9),(-2.8,27.8),(-7.4,31.3),(-19.2,25.2)]      # cabecera de la iglesia: el Catastro da la linea de los contrafuertes; el muro va detras (foto de Wikimedia)
+CONTR=[(-13.23,14.74,.41,-.912,1.65,1.3,8.5,10.9),(-4.5,18.6,.95,-.3,2.9,1.3,8.9,12.0),(-1.3,22.9,1,-.05,1.6,1.2,7.6,11.2),(-2.8,27.8,.72,.69,1.1,1.1,7.6,11.2)]   # x,y,direccion,vuelo,ancho,escalon,cima
+def contr(x,y,a,b,v,w,*_): return Polygon([(x+b*w/2-a*.6,y-a*w/2-b*.6),(x+b*w/2+a*v,y-a*w/2+b*v),(x-b*w/2+a*v,y+a*w/2+b*v),(x-b*w/2-a*.6,y+a*w/2-b*.6)])
+IGL=Polygon([(-13,12),(-.7,17.2),(.8,22.6),(-.3,25),(-2,29.1),(-7.4,31.6),(-7.4,31.3),(-14.1,14.35)]).difference(unary_union([Polygon(CAB)]+[contr(*q) for q in CONTR]).buffer(.05,join_style=2)); _ab=unary_union([IGL]+[Polygon(q) for q in TPS['abrir']]); PAR=[(r_,g.difference(_ab) if g.intersects(_ab) else g) for r_,g in PAR]   # entradas abiertas que el plano da por cerradas
 def plano(a,b,alto,s,dentro):
     a,b=np.array(a,float),np.array(b,float); t=(b-a)/np.linalg.norm(b-a); n=np.array([-t[1],t[0]])
     if (np.array(dentro)-a)@n<0: n=-n
@@ -100,7 +103,7 @@ def suaviza(p):                                      # eje con curvas suaves
     for _ in range(3): p=np.vstack([p[:1],np.stack([p[:-1]*.75+p[1:]*.25,p[:-1]*.25+p[1:]*.75],1).reshape(-1,2),p[-1:]])
     return LineString(p)
 EJES=[(n,k,w,suaviza(p)) for n,k,w,p in BJ['caminos']]; RECINTO=Polygon(BJ['piscina']['recinto'])
-CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02)).union(MIR).buffer(.01)
+CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02)).union(MIR).union(IGL).buffer(.01)
 fx0,fy0,fnx,fny=-170,820,1040,1070                     # cuadricula fina de 1 m
 FX,FY=np.meshgrid(fx0+np.arange(fnx),fy0-np.arange(fny))
 def tabla(M):
@@ -266,14 +269,14 @@ esp.append(dict(casa=135,pol=navE,planos=[plano(hE[i],hE[i+1],zE+6.0,.34,cE) for
 gen(900,Polygon([(-78.9,-106.8),(-66.3,-105.6),(-66.2,-114.1),(-66.6,-118),(-75.5,-124.2),(-84.6,-126)]),3.4)      # casa nueva de la calle Union: no esta en el Catastro
 # Iglesia (71): cabecera alta, nave con portico, cuerpo oeste
 S=(-26.3,4.5); T=(-12.5,10.8); s=.42
-cab=Polygon([(-13,12),(-1,17.4),(.4,22.7),(-.5,24.7),(-2.3,28.8),(-7.4,31.3),(-19.2,25.2)])
+cab=Polygon(CAB)
 co=list(cab.exterior.coords); cc=cab.centroid.coords[0]
-esp.append(dict(casa=71,pol=cab,planos=[plano(co[i],co[i+1],15,.42,cc) for i in range(len(co)-1)],teja='vieja',muro='sillar',vuelo=.35))
+esp.append(dict(casa=71,pol=cab,planos=[plano(co[i],co[i+1],15.35,.42,cc) for i in range(len(co)-1)],teja='vieja',muro='sillar',vuelo=.35))
 nave=Polygon([S,T,(-13,12),(-19.2,25.2),(-20.6,28.4),(-35,21.8),(-33.1,17.9),(-29,9.8)]); p=plano(S,T,4.25,s,nave.centroid.coords[0])
 Pn=[p,(4.25*2+s*19.5-p[0],-p[1],-p[2])]; k,gx,gy=p
 port=nave.intersection(semiplano(k-4.25-s*3.6,gx,gy))
-esp.append(dict(casa=71,pol=nave,planos=Pn,teja='roja',muro='piedra',vuelo=.75,muros=nave.difference(port)))
-esp.append(dict(casa=71,pol=Polygon([S,(-29,9.8),(-28.4,10.1),(-25.75,4.75)]),planos=[(q[0]-.08,q[1],q[2]) for q in Pn],teja=None,muro='piedra',vuelo=0))
+esp.append(dict(casa=71,pol=nave,planos=Pn,teja='roja',muro='piedra',color='#d3d6dc',vuelo=.75,muros=nave.difference(port)))
+esp.append(dict(casa=71,pol=Polygon([S,(-29,9.8),(-28.4,10.1),(-25.75,4.75)]),planos=[(q[0]-.08,q[1],q[2]) for q in Pn],teja=None,muro='piedra',color='#d3d6dc',vuelo=0))
 esp.append(dict(casa=71,pol=Polygon([(-36,16.6),(-32.5,8.2),(-29,9.8),(-32.9,18)]),planos=[(9.2,0,0)],teja='losa',muro='sillar',vuelo=0))
 esp.append(dict(casa=71,pol=Polygon([(-35.2,16.2),(-32.0,9.0),(-30.6,9.6),(-33.9,16.7)]),planos=[(10.3,0,0)],teja='losa',muro='sillar',vuelo=0,base=9.1))
 def cerca(a,b):
@@ -298,6 +301,7 @@ for n,e in enumerate(esp):
                 if math.dist(a,b)<.03 or cerca(a,b) and e['casa']!=71 or e['casa']==99 and max(a[1],b[1])<-22.3 and max(a[0],b[0])<17.7: continue
                 zb=min(H(*a),H(*b),H((a[0]+b[0])/2,(a[1]+b[1])/2)); ca=CALLE.distance(Point((a[0]+b[0])/2,(a[1]+b[1])/2))<.7; mu.append({'s':round((H(*a)+H(*b))/2,2) if ca else None,'z':round(zb-.6,2),'a':[round(v,3) for v in a],'b':[round(v,3) for v in b],'t':perfil(a,b,P)})
     tj=e['teja']; tc='#ffffff'
+    if e['casa']==71 and tj=='roja': tj,tc='color',[1.02,.6,.54]
     if tj in ('vieja','roja','gris'): tj='auto'
     if tj=='auto':
         q=muestra(e['pol'],e.get('alto') or (15 if e['pol'] is cab else 6)); tj='vieja'
@@ -484,7 +488,7 @@ for j in range(1,ny-1):
         if rot[j,i]:
             v=[a for a in rot[j-1:j+2,i-1:i+2].ravel() if a]; m_=max(set(v),key=v.count); fil[j,i]=m_ if v.count(m_)>=5 else rot[j,i]
 nombres={'x':gx,'y':gy,'p':gp,'nx':nx,'ny':ny,'n':NOM,'d':base64.b64encode(fil.tobytes()).decode()}
-(R/'datos/escena.json').write_text(json.dumps({'parque':PQ,'luces':{k:FAR[k] for k in('brazos','postes')},'triana':{k:v for k,v in TRI.items() if k[0]!='_' and k!='fuente'},'escuela':ESC,'cierres':{'muros':TPS['muros'],'arboles':TPS['arboles']},'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel,'bajada':{**BJ,'silos':SILOS,'bosque':BOSQUE,'zE':round(zE,2),'ejes':[[w,[[round(v,2) for v in e.interpolate(u).coords[0]] for u in np.linspace(0,e.length,max(2,int(e.length/2.5)))]] for n,k,w,e in EJES if k=='asfalto' and n!='carretera'],'zp':round(ZP,2),'z':[J(e.buffer(w/2,cap_style=2)) for n,k,w,e in EJES],'esc':[[*[round(v,2) for v in e_.interpolate(u).coords[0]],*[round(v,3) for v in np.array(e_.interpolate(u+.5).coords[0])-np.array(e_.interpolate(u-.5).coords[0])]] for n,k,w,e_ in EJES[:1] for u in np.arange(e_.project(Point(9,BJ['escalones'][0])),e_.project(Point(0,BJ['escalones'][1])),BJ['escalones'][2])]}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+(R/'datos/escena.json').write_text(json.dumps({'parque':PQ,'contrafuertes':CONTR,'luces':{k:FAR[k] for k in('brazos','postes')},'triana':{k:v for k,v in TRI.items() if k[0]!='_' and k!='fuente'},'escuela':ESC,'cierres':{'muros':TPS['muros'],'arboles':TPS['arboles']},'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel,'bajada':{**BJ,'silos':SILOS,'bosque':BOSQUE,'zE':round(zE,2),'ejes':[[w,[[round(v,2) for v in e.interpolate(u).coords[0]] for u in np.linspace(0,e.length,max(2,int(e.length/2.5)))]] for n,k,w,e in EJES if k=='asfalto' and n!='carretera'],'zp':round(ZP,2),'z':[J(e.buffer(w/2,cap_style=2)) for n,k,w,e in EJES],'esc':[[*[round(v,2) for v in e_.interpolate(u).coords[0]],*[round(v,3) for v in np.array(e_.interpolate(u+.5).coords[0])-np.array(e_.interpolate(u-.5).coords[0])]] for n,k,w,e_ in EJES[:1] for u in np.arange(e_.project(Point(9,BJ['escalones'][0])),e_.project(Point(0,BJ['escalones'][1])),BJ['escalones'][2])]}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
 from collections import Counter
 print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))

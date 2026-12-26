@@ -155,7 +155,7 @@ function aleros(E, grupo) {                                 // tejas y canecillo
   }
   for (const [x, y, z, up, , , can] of pos) if (can) { const m = marco([x, y], [x + up[1], y - up[0]], [-up[0], -up[1]]); caja(m, 'madera', -.06, .06, z - .28, z - .11, -1, -.06, '#7b5f45') }
 }
-function iglesia() {
+function iglesia(E) {
   const S = [-26.3, 4.5], Q = [-12.5, 10.8], L = Math.hypot(Q[0] - S[0], Q[1] - S[1]), t = [(Q[0] - S[0]) / L, (Q[1] - S[1]) / L], m = marco(S, Q, [t[1], -t[0]]), P = m.P
   // portico: seis columnas, murete, viga, reja y puerta central
   const col6 = [.35, 3.25, 6.15, 8.85, 11.75, L - .35]
@@ -168,17 +168,29 @@ function iglesia() {
   caja(m, 'piedra', 0, L, -.1, 5.4, -3.75, -3.6); caja(m, 'sillar', 5.1, 5.6, 0, 3, -3.6, -3.5); caja(m, 'sillar', 8.1, 8.6, 0, 3, -3.6, -3.5); caja(m, 'sillar', 5.1, 8.6, 2.75, 3.15, -3.6, -3.5); caja(m, 'madera', 5.6, 8.1, 0, 2.75, -3.6, -3.55, '#4d3527')
   caja(m, 'baldosa', 0, L, -.05, .04, -3.6, -.02, '#c9b6a4'); caja(m, 'sillar', L - .15, L + .2, -.1, 4.1, -3.6, -.5)
   // cabecera: impostas, zocalo, contrafuertes y ventanas en arco
-  const c = [[-13, 12], [-1, 17.4], [.4, 22.7], [-.5, 24.7], [-2.3, 28.8], [-7.4, 31.3], [-19.2, 25.2]]
+  const c = [[-14.1, 14.35], [-4.5, 18.6], [-1.2, 22.9], [-2.8, 27.8], [-7.4, 31.3], [-19.2, 25.2]]
   c.forEach((a, i) => {
-    const b = c[(i + 1) % 7], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l])
-    if (i < 5) caja(w, 'sillar', 0, l, -.3, 1.6, 0, .14, '#d9cdb8'); for (const [z, h, d] of [[12.4, .16, .14], [8.3, .16, .12], [14.72, .28, .2]]) if (i < 5 || z > 8.5) caja(w, 'sillar', -.05, l + .05, z, z + h, 0, d, '#efe4cc')
-    const vent = i === 0 ? [6.6, 1.05, 9.1, 11.9] : i === 1 ? [2.8, .75, 9.3, 11.3] : null
+    const b = c[(i + 1) % 6], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l])
+    if (i < 4) caja(w, 'sillar', 0, l, -.4, 1.6, 0, .14, '#dcdad6'); for (const [z, h, d] of [[13.3, .17, .16], [i > 3 ? 8.4 : 8.75, .16, .13], [15.02, .3, .22]]) caja(w, 'sillar', -.05, l + .05, z, z + h, 0, d, '#f1efea')
+    const vent = i === 0 ? [6.0, 1.0, 9.7, 12.35] : i === 1 ? [2.7, .75, 9.7, 12.0] : null
+    if (i === 5) { caja(w, 'liso', l - 1.55, l - .95, 13.65, 14.3, 0, .02, '#1b1a18'); const r = azar(19); for (let z = 8.7; z < 13.1; z += .34) caja(w, 'sillar', l - 1.0 - r() * .5, l - .35 - r() * .2, z, z + .3, 0, .12 + r() * .28, '#ffffff') }   // hueco alto y adarajas de un muro que falta
     if (vent) { const [u, g, z0, z1] = vent, arc = (r, z) => { const p = [[u - r, z], [u + r, z]]; for (let k = 0; k <= 12; k++) p.push([u + Math.cos(Math.PI * k / 12) * r, z1 - g / 2 + Math.sin(Math.PI * k / 12) * r * 1.25]); return p }; relleno([arc(g / 2 + .22, z0 - .2)], q => tri('sillar', q.map(p => w.P(p[0], p[1], .03)), w.N, q, '#d6c8ab')); relleno([arc(g / 2, z0)], q => tri('vidrio', q.map(p => w.P(p[0], p[1], .045)), w.N, q, '#2b3338')); for (const k of [-.25, 0, .25]) barra('metal', w.P(u + k * g, z0, .06), w.P(u + k * g, z1 - .1, .06), .015, HIERRO, 4) }
   })
-  for (const [x, y, dx, dy, h] of [[-1, 17.4, .75, -.66, 11.2], [.4, 22.7, .98, .18, 11.2], [-2.3, 28.8, .72, .69, 11.2]]) { const l = Math.hypot(dx, dy), n = [dx / l, dy / l], w = marco([x + n[1] * .55, y - n[0] * .55], [x - n[1] * .55, y + n[0] * .55], n); caja(w, 'sillar', 0, 1.1, -.3, 7.6, -.6, 1.25); caja(w, 'sillar', 0, 1.1, 7.6, h, -.6, .8); caja(w, 'sillar', -.06, 1.16, 7.55, 7.72, -.6, 1.34, '#efe4cc'); caja(w, 'sillar', -.02, 1.12, h, h + .16, -.6, .9, '#efe4cc') }
+  for (const [x, y, a, b, v, g, z1, z2] of E.contrafuertes) { const w = marco([x + b * g / 2, y - a * g / 2], [x - b * g / 2, y + a * g / 2], [a, b]), k = v * .72; bloque(w, 'sillar', 0, g, -.4, 1.6, -.6, v + .1, '#dcdad6'); bloque(w, 'sillar', 0, g, 1.6, z1, -.6, v); bloque(w, 'sillar', 0, g, z1, z2, -.6, k); bloque(w, 'sillar', -.07, g + .07, z1 - .04, z1 + .13, -.6, v + .1, '#f1efea'); bloque(w, 'sillar', -.03, g + .03, z2, z2 + .15, -.6, k + .08, '#f1efea') }
   // cuerpo oeste: canecillos y ventana estrecha
   const o = [[-36, 16.6], [-32.5, 8.2], [-29, 9.8]]
-  for (let i = 0; i < 2; i++) { const a = o[i], b = o[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]); caja(w, 'sillar', -.2, l + .2, 9.02, 9.22, 0, .26, '#efe4cc'); for (let u = .1; u < l; u += .62) caja(w, 'sillar', u, u + .2, 8.72, 9.02, 0, .2, '#e2d6bd'); if (!i) { caja(w, 'sillar', 3.0, 3.85, 4.1, 6.7, 0, .02, '#d9cba9'); caja(w, 'vidrio', 3.2, 3.65, 4.4, 6.4, .02, .03, '#1d1c1b'); reja(w, 3.2, 3.65, 4.4, 6.4, .05, .11) } }
+  for (let i = 0; i < 2; i++) { const a = o[i], b = o[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]); caja(w, 'sillar', -.2, l + .2, 9.02, 9.22, 0, .26, '#f1efea'); for (let u = .1; u < l; u += .62) caja(w, 'sillar', u, u + .2, 8.72, 9.02, 0, .2, '#e2d6bd'); if (!i) { caja(w, 'sillar', 3.0, 3.85, 4.1, 6.7, 0, .02, '#d9cba9'); caja(w, 'vidrio', 3.2, 3.65, 4.4, 6.4, .02, .03, '#1d1c1b'); reja(w, 3.2, 3.65, 4.4, 6.4, .05, .11) } }
+}
+// Ayuntamiento (188): cornisa, remate con la placa, bolas, repisas del balcon (medidas sobre la foto de Wikimedia)
+function ayuntamiento(H) {
+  const a = [-5, -49.7], b = [5.6, -70.8], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], m = marco(a, b, n), z = H((a[0] + b[0]) / 2 + n[0], (a[1] + b[1]) / 2 + n[1]), C = '#efe9dc'
+  for (const [u0, u1] of [[0, 11.45], [13.95, L]]) { caja(m, 'sillar', u0, u1, z + 7.2, z + 7.4, 0, .14, C); caja(m, 'sillar', u0, u1, z + 7.4, z + 7.58, 0, .24, C) }
+  for (const u of [11.3, 14.1]) caja(m, 'sillar', u - .15, u + .15, z + 6.85, z + 7.2, 0, .15, C)
+  bloque(m, 'piedra_clara', 11.55, 13.55, z + 7.0, z + 8.75, -.35, .34, '#e9edf4'); bloque(m, 'sillar', 11.45, 13.65, z + 8.75, z + 8.88, -.42, .42, C); bloque(m, 'sillar', 11.95, 13.15, z + 8.88, z + 9.06, -.4, .4, C)
+  caja(m, 'liso', 11.95, 13.2, z + 7.4, z + 8.7, .34, .38, '#d6d0c2'); caja(m, 'liso', 11.7, 13.65, z + 6.72, z + 7.14, 0, .2, '#d6d0c2'); caja(m, 'liso', 11.95, 13.2, z + 7.14, z + 7.4, .1, .37, '#d6d0c2')
+  for (const [u0, u1] of [[0, 11.5], [13.6, L]]) barra('metal', m.P(u0, z + 7.9, .36), m.P(u1, z + 7.9, .36), .07, '#8f8b84', 7)
+  for (const u of [11.05, 14.4]) { bloque(m, 'sillar', u - .2, u + .2, z + 7.95, z + 8.2, -.32, .08, C); barra('sillar', m.P(u, z + 8.2, -.12), m.P(u, z + 8.5, -.12), .1, C, 6); for (const [p, q, e] of [[8.5, 8.56, .1], [8.56, 8.68, .145], [8.68, 8.74, .1]]) barra('sillar', m.P(u, z + p, -.12), m.P(u, z + q, -.12), e, C, 10) }
+  for (const u of [8.0, 11.3, 14.6, 17.4]) for (const [p, q, r, s] of [[3.45, .04, 3.6, .1], [3.6, .1, 3.8, .3], [3.8, .3, 3.98, .62]]) barra('metal', m.P(u, z + p, q), m.P(u, z + r, s), .02, HIERRO, 5)
 }
 function cipres(x, y) {
   barra('madera', V(x, y, 0), V(x, y, 2.6), .14, '#a08a72', 9)
@@ -452,7 +464,7 @@ export function mundo(E, mats, H) {
     for (const w of c.muros) { const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = V((w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l, 0), p = t => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], z0 = c.base || w.z; for (let i = 0; i + 1 < w.t.length; i++) { const [t0, h0] = w.t[i], [t1, h1] = w.t[i + 1]; cuad(c.muro, [V(...p(t0), z0), V(...p(t1), z0), V(...p(t1), h1), V(...p(t0), h0)], n, [[t0 * l, z0], [t1 * l, z0], [t1 * l, h1], [t0 * l, h0]], c.color) } if (c.zoc && w.s !== null && l > .3) caja(marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), c.zoc[1], 0, l, w.z, w.s + c.zoc[0], 0, .04, c.zoc[2]) }
     if (c.teja) tejado(c)
   }
-  E.paredes.forEach(f => { pared(f); for (const [u, z] of f.faroles || []) farol(f, u, z) }); iglesia(); aleros(E, g)
+  E.paredes.forEach(f => { pared(f); for (const [u, z] of f.faroles || []) farol(f, u, z) }); iglesia(E); ayuntamiento(H); aleros(E, g)
   for (const [ax, ay, bx, by, za, zb, h] of E.tapias) {
     const l = Math.hypot(bx - ax, by - ay), m = marco([ax, ay], [bx, by], [(by - ay) / l, -(bx - ax) / l]), up = new T.Vector3(0, 1, 0), P = m.P, d = .15, uz = [[0, za], [l, zb]]
     for (const s of [-1, 1]) cuad('piedra', [P(0, za - .8, d * s), P(l, zb - .8, d * s), P(l, zb + h, d * s), P(0, za + h, d * s)], m.N.clone().multiplyScalar(s), [[0, za - .8], [l, zb - .8], [l, zb + h], [0, za + h]])

@@ -44,7 +44,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 ## De la calle Mayor (fase 4)
 - 36 edificios con puertas, ventanas y balcones medidos en Street View (septiembre de 2025). Error probable: 20-30 cm cerca y hasta 50 cm en lo alto.
-- El ayuntamiento (188) sale naranja en la foto de Wikimedia de 2008 y con la piedra vista en 2025. Se ha hecho como en 2025. La fachada a la plaza se midió desde lejos; el escudo, el reloj y las banderas se dejan para la fase 6.
+- El ayuntamiento (188) sale naranja en la foto de Wikimedia de 2008 y con la piedra vista en 2025. Se ha hecho como en 2025. La cornisa, el remate, las bolas y las repisas del balcón están medidos sobre la foto; el escudo y las banderas se dejan para la fase 6 (la placa está lisa).
 - La numeración del Catastro no siempre coincide con las fachadas: la 130 son tres fachadas distintas (adobe, ocre y blanca con verde) y el garaje de la 118 cae en la 117.
 - Sin ver o a medias: las casas 106 y 175, la parte izquierda de la 181 y de la 165, y casi toda la 91. Tienen menos huecos de los reales.
 - Laterales de las esquinas: solo se ha hecho el de la 107. Los demás siguen lisos.
@@ -184,3 +184,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Aceras: en las calles de menos de 5,4 m se ha puesto solo un bordillo de unos 40 cm; en las demás, acera de 1 m. Se ha comprobado con unas 40 vistas, no casa por casa.
 - Sin poner: contenedores, señales de tráfico, cables, terraza del bar y arquetas. En las calles vistas no hay más bancos ni papeleras que los ya puestos.
 
+## Comparación con las fotos (fase 5)
+- En Wikimedia Commons solo hay dos fotos del pueblo, las dos de 2008: el ayuntamiento y la iglesia. El resto son mapas y escudos. La carpeta `fotos` está vacía; el dueño del proyecto añadirá las suyas más adelante.
+- Ayuntamiento: puertas, ventanas y balcón coinciden con la foto con unos 10-20 cm de diferencia. Altura del alero corregida de 7,5 a 8 m.
+- Iglesia: el pórtico coincide con unos 15 cm. La cabecera estaba mal: el Catastro dibuja la línea de los contrafuertes y el muro sur va unos 2 m más atrás. Corregidos los muros sur y este, los contrafuertes, las cornisas (13,3 y 15 m) y la ventana. El lado este y el contrafuerte del nordeste se han ajustado con la foto aérea, no con una foto de cerca.
+- El arco tapiado que se ve en el muro oeste de la cabecera y el cartel de información del pórtico no están puestos.
+- Error propio corregido: en la escuela, los faroles y algunos portones se había usado un ángulo de cámara equivocado. La escuela cambia hasta 0,8 m y los faroles hasta 6 m; cinco portones se han recolocado.
