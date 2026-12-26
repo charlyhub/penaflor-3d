@@ -44,3 +44,4 @@
 - Versión 22, calle Fuente, Almendral y carretera del monte: foto aérea PNOA del IGN y unas 30 vistas de Street View de septiembre de 2025, solo para mirar y medir. Letras del pueblo: foto hecha por el vecino; solo se ha medido sobre ella, no aparece en el paseo.
 - Versión 23, Ronda de Sanchuelo, paseo de las bodegas, casas 82, 72 y 38 y torre: nueve fotos hechas por el vecino en diciembre de 2026, usadas solo para medir y mirar (no aparecen en el paseo), y foto aérea PNOA del IGN. Textura de empedrado propia, dibujada por ordenador.
 - Versión 25, tejados y acabados: color y tipo de cubierta calculados con la foto aérea PNOA del IGN de 2023, que ya estaba en la carpeta. Texturas de teja, cumbrera, uralita, cemento y hojas propias, dibujadas por ordenador. No se ha descargado nada nuevo.
+- Versión 26, detalle de cerca: texturas de piedra, sillar, ladrillo, adobe y persiana propias, dibujadas por ordenador. No se ha consultado ni descargado nada nuevo.

@@ -25,10 +25,20 @@ const DESGASTE = `{vec3 nq=(vec4(nonPerturbedNormal,0.)*viewMatrix).xyz;float ld
   float gr=na(wp*.21+11.)*.62+na(wp*.83+3.)*.38,ch=smoothstep(.34,.62,na(vec2(wp.x*1.9,wp.y*.17))*(.45+na(vec2(wp.x*6.3,wp.y*.4)))),ba=smoothstep(1.,.05,hs+(na(wp*1.6)-.5)*1.1)*step(-3.,hs);
   diffuseColor.rgb*=(.87+.26*gr)*(1.-.13*ch);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.76,.7,.62),ba*.62);diffuseColor.rgb*=mix(.74,1.,smoothstep(-.05,.3,hs)+step(hs,-3.));}
  else{wp=aw.xz;if(nq.y>.7&&hs<.8&&hs>-3.){float o=smoothstep(.06,.5,su.y);diffuseColor.rgb*=(1.-.36*o)*(.88+.24*(na(wp*.16+5.)*.6+na(wp*.71)*.4));}}
- if(ld<11.)diffuseColor.rgb*=1.+((na(wp*41.)-.5)*.2+(na(wp*97.)-.5)*.17)*smoothstep(11.,2.5,ld);}`
+ if(ld<11.){float g1=na(wp*41.),g2=na(wp*97.),ce=smoothstep(11.,2.5,ld);diffuseColor.rgb*=1.+((g1-.5)*.2+(g2-.5)*.17)*ce;vec3 tu=abs(nq.y)<.4?normalize(vec3(-nq.z,0.,nq.x)):vec3(1.,0.,0.),tv=abs(nq.y)<.4?vec3(0.,1.,0.):vec3(0.,0.,1.);float e1=na(wp*41.+vec2(.6,0.))-g1,e2=na(wp*41.+vec2(0.,.6))-g1;normal=normalize(normal-(viewMatrix*vec4(tu*e1+tv*e2,0.)).xyz*.26*ce);}}`
 // cristales: reflejan el cielo segun se miran
 const CRISTAL = `{vec3 vd=normalize(vViewPosition),rf=(vec4(reflect(-vd,nonPerturbedNormal),0.)*viewMatrix).xyz;float fr=.07+.75*pow(1.-max(dot(nonPerturbedNormal,vd),0.),4.);float al=smoothstep(-.06,.12,rf.y+(na(aw.xz*.8+aw.y)-.5)*.1);totalEmissiveRadiance+=mix(aCielo*.16,aCielo*mix(1.,.72,rf.y),al)*fr;}`
-const parche = (previo, holgura, extra = '') => function (s, r) {
+// sombra: la fina si el punto cae dentro de su recuadro, la del pueblo si no
+const LUZ = T.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \] \)/, 'sombraDos()').replace(/(directionalLight = directionalLights\[ i \];)/, '#if UNROLLED_LOOP_INDEX == 0\n$1').replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? sombraDos[\s\S]*?RE_Direct\([^;]*;)/, '$1\n#endif')
+// paredes, suelos, tejas y hojas no brillan: basta la luz difusa y se ahorra calculo
+const MATE = LUZ.replace(/RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);(?=\s*#endif)/, 'reflectedLight.directDiffuse+=max(dot(geometryNormal,directLight.direction),0.)*directLight.color*BRDF_Lambert(material.diffuseColor);')
+const SOMBRA = `
+#if NUM_DIR_LIGHT_SHADOWS > 1
+float sombraDos(){vec3 q=vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w;vec2 b=abs(q.xy-.5);float k=smoothstep(.49,.44,max(b.x,b.y))*step(q.z,1.),a=1.;DirectionalLightShadow s;
+ if(k<1.){s=directionalLightShadows[0];a=getShadow(directionalShadowMap[0],s.shadowMapSize,s.shadowIntensity,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[0]);}
+ if(k>0.){s=directionalLightShadows[1];a=mix(a,getShadow(directionalShadowMap[1],s.shadowMapSize,s.shadowIntensity,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[1]),k);}return a;}
+#endif`
+const parche = (previo, holgura, extra = '', mate) => function (s, r) {
   previo?.call(this, s, r); Object.assign(s.uniforms, U)
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 aAmb,aCielo;uniform highp sampler2D aSuelo;uniform vec4 aZonS;uniform highp sampler2D aLuces;uniform vec4 aReja;${RUIDO}${TECHO}
@@ -42,6 +52,7 @@ if(aAmb.y+aAmb.z>.001){vec3 nw=(vec4(nonPerturbedNormal,0.)*viewMatrix).xyz;floa
  float fr=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),5.);totalEmissiveRadiance+=aCielo*fr*max(aMoja*.2*smoothstep(.5,.9,nw.y)*step(roughness,.97),ch*.62);
  float ni=aAmb.z>.001&&roughness>.2?smoothstep(.3,.62,aAmb.z*smoothstep(.25,.62,nw.y)*aire+(na(aw.xz*1.3)*.6+na(aw.xz*5.1)*.4-.5)*.42):0.;
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.885,.93)*(.94+.1*na(aw.xz*3.)),ni);roughnessFactor=mix(roughnessFactor,.92,ni);normal=normalize(mix(normal,nonPerturbedNormal,ni*.75));aMoja*=1.-ni;}`)
+    .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>' + SOMBRA).replace('#include <lights_fragment_begin>', mate ? MATE : LUZ)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 if(aAmb.x>.001){reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11)))*vec3(.88,.97,1.2),aAmb.x*.6);reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,vec3(dot(reflectedLight.directDiffuse,vec3(.3,.59,.11)))*vec3(.9,.98,1.15),aAmb.x*.6);ivec2 ce=ivec2(floor((aw.xz-aReja.xy)/${CELDA}.));if(ce.x>=0&&ce.y>=0&&ce.x<int(aReja.z)&&ce.y<int(aReja.w)){vec3 su=vec3(0.),sp=vec3(0.),vv=normalize(vViewPosition);
  for(int i=0;i<${POR};i++){vec4 l=texelFetch(aLuces,ivec2(ce.x*${POR}+i,ce.y),0);if(l.w<-50.)break;vec3 L=l.xyz-aw;float d=length(L);if(d>${ALCANCE}.)continue;
@@ -91,9 +102,9 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
     const t = new T.DataTexture(d, N, N, T.RGFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; U.aSuelo.value = t; U.aZonS.value.set(X, Z, A, A)
   }
   const monta = (g, mats, E, H) => {
-    mideSuelo(E, H); const gasta = new Set(Object.entries(mats).filter(([k]) => /^(piedra|sillar|ladrillo|revoco|arido|adobe|g_|bloque|canto|cemento|adoquin|baldosa|tierra|losa|losetas|verde)/.test(k)).map(q => q[1]))
+    mideSuelo(E, H); const gasta = new Set(Object.entries(mats).filter(([k]) => /^(piedra|sillar|ladrillo|revoco|arido|adobe|g_|bloque|canto|cemento|adoquin|baldosa|tierra|losa|losetas|verde|lama)/.test(k)).map(q => q[1]))
     MU = g; luz = mats.luz; luz.emissive.set('#ffc98a'); const vistos = new Set()
-    g.traverse(o => { for (const m of o.material ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !vistos.has(m)) { vistos.add(m); const ho = o.isInstancedMesh ? '2.6' : '.45'; const previo = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null; const ex = m === mats.vidrio ? CRISTAL : gasta.has(m) ? DESGASTE : '', cl = (previo ? 'amb-' + previo.length + String(previo).length : 'amb') + ho + ex.length; m.onBeforeCompile = parche(previo, ho, ex); m.customProgramCacheKey = () => cl; m.needsUpdate = true } })
+    g.traverse(o => { for (const m of o.material ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !vistos.has(m)) { vistos.add(m); const ho = o.isInstancedMesh ? '2.6' : '.45'; const previo = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null; const mate = ![mats.vidrio, mats.metal, mats.liso, mats.luz].includes(m), ex = m === mats.vidrio ? CRISTAL : gasta.has(m) ? DESGASTE : '', cl = (previo ? 'amb-' + previo.length + String(previo).length : 'amb') + ho + ex.length + mate; m.onBeforeCompile = parche(previo, ho, ex, mate); m.customProgramCacheKey = () => cl; m.needsUpdate = true } })
     const L = g.userData.luces, x0 = Math.min(...L.map(l => l[0])) - ALCANCE, z0 = Math.min(...L.map(l => l[2])) - ALCANCE, nx = Math.ceil((Math.max(...L.map(l => l[0])) + ALCANCE - x0) / CELDA), nz = Math.ceil((Math.max(...L.map(l => l[2])) + ALCANCE - z0) / CELDA), d = new Float32Array(nx * POR * nz * 4)
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = x0 + i * CELDA, b = z0 + j * CELDA, ce = L.map(l => [Math.hypot(Math.max(a - l[0], 0, l[0] - a - CELDA), Math.max(b - l[2], 0, l[2] - b - CELDA)), l]).filter(q => q[0] < ALCANCE).sort((p, q) => p[0] - q[0]).slice(0, POR); for (let k = 0; k < POR; k++) d.set(ce[k] ? ce[k][1] : [0, 0, 0, -99], ((j * nx * POR) + i * POR + k) * 4) }
     const tx = new T.DataTexture(d, nx * POR, nz, T.RGBAFormat, T.FloatType); tx.needsUpdate = true; U.aLuces.value = tx; U.aReja.value.set(x0, z0, nx, nz)

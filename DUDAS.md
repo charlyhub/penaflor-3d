@@ -258,3 +258,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Chimeneas, antenas y claraboyas: siguen sin ponerse, porque no se han medido.
 - Las fisuras del cemento, los chorretones y la humedad al pie de las paredes son dibujo general, no desperfectos reales de ninguna casa.
 - Bordillos: tienen 11 cm de alto en todo el pueblo; no se han medido uno a uno.
+
+## Detalle de cerca (versión 26)
+- Puertas: el tamaño, el sitio y el color son los medidos en cada casa. Las molduras, la manilla, las bisagras y la veta de la madera son un modelo general para las puertas de tableros, no la puerta exacta de cada vecino. Se han puesto con aspecto de madera las de color marrón; alguna puede ser de metal o aluminio.
+- Ventanas: la hoja interior y su marco también son un modelo general.
+- Balcones: el pasamanos, el reborde y los remates de las esquinas son sencillos e iguales en todo el pueblo.
+- Piedra, ladrillo y adobe: dibujo propio con más detalle; las piedras no son una a una las de verdad.

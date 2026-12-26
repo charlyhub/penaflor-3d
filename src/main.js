@@ -36,9 +36,17 @@ let R; try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-p
 R.setPixelRatio(Math.min(devicePixelRatio, tactil ? 1.5 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .95; document.body.prepend(R.domElement)
 const S = new T.Scene(), cam = new T.PerspectiveCamera(68, 1, .1, 2600); cam.rotation.order = 'YXZ'; S.fog = new T.Fog('#c9d5dc', 180, 1500)
 const sol = new T.DirectionalLight('#fff5e6', 3.5), hemi = new T.HemisphereLight('#e3e8ee', '#c0b096', 2.1); sol.target.position.set(80, 0, 35)
-const fijaSol = d => { sol.position.copy(d).multiplyScalar(420).add(sol.target.position); R.shadowMap.needsUpdate = true }
+// dos mapas de sombras: uno de todo el pueblo y otro fino de lo que rodea a quien anda
+const sol2 = new T.DirectionalLight('#000000', 1), CERCA = tactil ? 26 : 32, cenS = new T.Vector2(1e9, 1e9), dirS = new T.Vector3(0, 1, 0), ejeA = new T.Vector3(), ejeB = new T.Vector3()
+const fijaSol = d => { dirS.copy(d).normalize(); sol.position.copy(d).multiplyScalar(420).add(sol.target.position); sol.shadow.needsUpdate = R.shadowMap.needsUpdate = true; cenS.set(1e9, 1e9) }
+const sombraCerca = (x, y, z, alto) => {
+  if (Math.hypot(x - cenS.x, y - cenS.y) < 9 || alto && cenS.x < 1e8) return; cenS.set(x, y); const t = 2 * CERCA / sol2.shadow.mapSize.x, c = sol2.target.position.set(x, z, -y)
+  ejeA.set(0, 1, 0).cross(dirS).normalize(); ejeB.crossVectors(dirS, ejeA); for (const e of [ejeA, ejeB]) { const k = c.dot(e); c.addScaledVector(e, Math.round(k / t) * t - k) }     // siempre sobre la misma cuadricula: el borde de la sombra no baila
+  sol2.position.copy(c).addScaledVector(dirS, 220); sol2.shadow.needsUpdate = R.shadowMap.needsUpdate = true
+}
 sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 2048 : 4096, tactil ? 2048 : 4096); Object.assign(sol.shadow.camera, { left: -262, right: 262, top: 225, bottom: -225, near: 60, far: 800 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .12
-S.add(sol, sol.target, hemi)
+sol2.castShadow = true; sol2.shadow.mapSize.setScalar(tactil ? 2048 : 4096); Object.assign(sol2.shadow.camera, { left: -CERCA, right: CERCA, top: CERCA, bottom: -CERCA, near: 20, far: 420 }); sol2.shadow.radius = .7; sol2.shadow.bias = -.00025; sol2.shadow.normalBias = .025; sol.shadow.autoUpdate = sol2.shadow.autoUpdate = false; sol.shadow.needsUpdate = sol2.shadow.needsUpdate = true
+S.add(sol, sol.target, sol2, sol2.target, hemi)
 const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { cen: { value: new T.Vector3() }, hor: { value: new T.Vector3() }, nube: { value: new T.Vector3() }, gris: { value: new T.Vector3() }, ast: { value: new T.Vector3(0, 1, 0) }, k: { value: new T.Vector4() } },
   vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec3 d;uniform vec3 cen,hor,nube,gris,ast;uniform vec4 k;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -50,7 +58,7 @@ const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMateria
   vec2 p=v.xz/(y+.16);float w=b(p*1.35+3.),m=smoothstep(.46,.78,w)*smoothstep(.02,.2,y);c=mix(c,nube*(1.-.125*b(p*3.)),m*.85);
   if(k.x>0.)c=mix(c,gris*(1.+(b(p*1.1+9.)-.5)*.5*smoothstep(0.,.25,y)),k.x);gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
-  }` })); cielo.frustumCulled = false; S.add(cielo)
+  }` })); cielo.frustumCulled = false; cielo.renderOrder = 9; S.add(cielo)
 const amb = ambiente({ R, S, sol, hemi, cielo, fijaSol })
 // ---- andar: el choque se calcula con el borde de la calle ----
 const pos = new T.Vector2(-33.5, -1.2); let giro = -1.08, incl = .1, activo = false
@@ -89,7 +97,10 @@ const casaEn = (x, y) => { let mejor = [null, 1.2]; for (const c of E.casas) for
 const vista = () => { cam.position.set(pos.x, modo === 3 ? dron.z : alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
 // al volar se ve todo a la vez: los arboles lejanos llevan menos hojas
 let hojas = null; const aligera = v => { hojas ??= (() => { const l = []; MU.traverse(o => { if (o.isInstancedMesh && o.userData.hojas && o.count > 400) { o.computeBoundingSphere(); l.push([o, o.count, o.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]) } }); return l })(); for (const [o, n, c] of hojas) { const d = c.distanceTo(cam.position); o.count = Math.round(n * (v ? d > 150 ? .28 : d > 70 ? .62 : 1 : d > 220 ? .25 : d > 110 ? .5 : 1)) } }
-let campo = null, volando = false, MU = null; const pinta = () => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); if (MU) aligera(v); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
+// se dibuja primero lo cercano: lo que queda tapado ya no cuesta
+let orden = null; const finos = []; const ultO = new T.Vector3(1e9, 0, 0), ordena = () => { if (ultO.distanceTo(cam.position) < 3) return; ultO.copy(cam.position); orden ??= (() => { const l = []; MU.traverse(o => { if (!o.isMesh) return; const e = o.isInstancedMesh ? (o.computeBoundingSphere(), o.boundingSphere) : (o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); l.push([o, e.center.clone().applyMatrix4(o.matrixWorld), e.radius]) }); finos.push(...l.filter(q => q[0].userData.mat === 'metal')); return l })(); for (const [o, c, r] of orden) o.userData.lejos = Math.max(0, c.distanceTo(cam.position) - r) + r * .15; for (const [o, c, r] of finos) o.visible = c.distanceTo(cam.position) - r < 150 }
+R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || (a.object.userData.lejos ?? 1e6) - (b.object.userData.lejos ?? 1e6) || a.id - b.id)
+let campo = null, volando = false, MU = null; const pinta = () => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); if (MU) aligera(v); sombraCerca(cam.position.x, -cam.position.z, cam.position.y, v && cam.position.y > 70); if (MU) ordena(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(modo === 3 ? -1.55 : -1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null

@@ -16,12 +16,12 @@ const D = {
   ladrillo_mixto: ['ladrillo', '#e6b69a', 1.56, 1.56, .8, .9], ladrillo_claro: ['ladrillo_claro', '#ffffff', 1.56, 1.56, .8, .9],
   revoco: ['revoco', '#ffffff', 3, 3, .6, 1], t_color: ['teja', '#ffffff', 3.36, 3.6, 1, .95],
   campo: ['campo', '#ffffff', 1, 1, 0, 1], lejos: ['campo_lejos', '#ffffff', 1, 1, 0, 1],
-  madera: ['madera', '#ffffff', 1.1, 2.4, 1, .85], chapa: ['chapa', '#ffffff', 1.3, 1.3, 1, .55], liso: [null, '#ffffff', 1, 1, 0, .8], metal: [null, '#ffffff', 1, 1, 0, .5], vidrio: [null, '#ffffff', 1, 1, 0, .12], luz: [null, '#ffffff', 1, 1, 0, .3]
+  lama: ['lama', '#ffffff', .44, .44, .7, .7], madera: ['madera', '#ffffff', 1.1, 2.4, 1, .85], chapa: ['chapa', '#ffffff', 1.3, 1.3, 1, .55], liso: [null, '#ffffff', 1, 1, 0, .8], metal: [null, '#ffffff', 1, 1, 0, .5], vidrio: [null, '#ffffff', 1, 1, 0, .12], luz: [null, '#ffffff', 1, 1, 0, .3]
 }
 const cache = {}
 export function preparar(anis) {
   const L = new T.TextureLoader(), esperas = []
-  const tx = (n, color) => cache[n] ??= (() => { let t; esperas.push(new Promise((r, f) => { t = L.load(arch[`./texturas/${n}.webp`], r, undefined, f) })); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = anis; if (color) t.colorSpace = T.SRGBColorSpace; return t })()
+  const tx = (n, color) => cache[n] ??= (() => { let t; esperas.push(new Promise((r, f) => { t = L.load(arch[`./texturas/${n}.webp`], r, undefined, f) })); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = color ? anis : Math.min(2, anis); if (color) t.colorSpace = T.SRGBColorSpace; return t })()
   const m = {}
   for (const [k, [t, c, , , f, r]] of Object.entries(D)) {
     m[k] = new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k === 'metal' ? .3 : 0, vertexColors: true, side: T.FrontSide, shadowSide: T.DoubleSide })
