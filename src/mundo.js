@@ -551,7 +551,7 @@ function recuestos(g, E, H) {
         for (let j = 0; j < 3; j++) { const R = (pino ? [2.5, 2.2, 1.5] : [2.1, 2.2, 1.4])[j] * e, zz = (pino ? [.55, .74, .92] : [.38, .62, .86])[j] * h; O.position.copy(V(x + (r() - .5) * 1.3, y + (r() - .5) * 1.3, z + zz)); O.scale.set(R, R * (pino ? .68 : .95), R); O.rotation.set(r() * .4, r() * 6, r() * .4); O.updateMatrix(); copa.setMatrixAt(i * 3 + j, O.matrix); copa.setColorAt(i * 3 + j, C.setHSL(pino ? .235 + r() * .03 : .215 + r() * .03, .33, (pino ? .13 : .17) + r() * .06)) } })
       copa.computeBoundingSphere(); pie.computeBoundingSphere(); copas.push(copa); g.add(copa, pie) }
     const lisa = new T.IcosahedronGeometry(1.08, 0); lisa.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 0).attributes.position.array.slice(), 3))
-    g.userData.salir = si => { fuera.visible = si; for (const c of copas) c.geometry = si ? bola : lisa } }      // desde dentro del pueblo los arboles del valle van sencillos
+    g.userData.salir = (si, simple) => { fuera.visible = si; for (const c of copas) c.geometry = si && !simple ? bola : lisa } }      // desde dentro del pueblo los arboles del valle van sencillos
   // ermita: plinto, columnas, rejas, puerta, espadana y pilares redondos de las esquinas
   { const z = B.zE, A = [242.1, 9.8], D = [244.4, .8], S = [249.07, 1.76], N = [246.8, 10.6], CS = '#e6d3ac'
     const lado = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]) }
@@ -669,7 +669,7 @@ export function mundo(E, mats, H) {
   for (const [x, y, h, a, b, poste] of E.luces.forja_suelta) { const z = H(x + a * .5, y + b * .5), k = poste ? .1 : 0; if (poste) barra('madera', V(x, y, z - .3), V(x, y, z + poste), .11, '#8a7055', 8); farol({ a: [x + a * k - b, y + b * k + a], b: [x + a * k + b, y + b * k - a], n: [a, b] }, 1, z + h) }
   bar(g, E.mob.bar, H)
   salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
-  for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
+  for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; me.userData.mat = k; b.computeBoundingSphere(); g.add(me) }
   lotes = {}; g.userData.luces = luces; luces = []
   return g
 }

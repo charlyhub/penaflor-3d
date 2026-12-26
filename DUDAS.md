@@ -245,3 +245,8 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El dibujo del suelo empedrado es propio e imita el de las fotos; las piedras no son una a una las de verdad.
 - Los árboles tienen hoja (el paseo está ambientado en septiembre) y su sitio sale de la foto aérea de 2023.
 - La placa «Ronda de Sanchuelo» no está puesta en la fachada. El nombre sí aparece al pasar.
+
+## Dron (versión 24)
+- Desde arriba se ven los patios y las traseras, que no se han podido medir: el suelo es la foto aérea de 2023 y muchas paredes interiores van lisas. Las formas de los tejados salen del plano y son aproximadas donde no hay foto.
+- El dron no pasa por debajo de aleros, soportales ni árboles: solo vuela donde tiene el cielo libre encima.
+- En las afueras lejanas la foto aérea pierde detalle si se baja mucho.

@@ -3,6 +3,7 @@ import paquete from '../datos/escena.txt?raw'
 import { preparar } from './materiales.js'
 import { mundo } from './mundo.js'
 import { ambiente } from './ambiente.js'
+import { levanta, minimo, vuela, LIMITE } from './dron.js'
 import PENAS from '../datos/penas.json'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
 const E = await new Response(new Blob([bytes(paquete)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
@@ -53,7 +54,7 @@ const cielo = new T.Mesh(new T.SphereGeometry(2300, 32, 16), new T.ShaderMateria
 const amb = ambiente({ R, S, sol, hemi, cielo, fijaSol })
 // ---- andar: el choque se calcula con el borde de la calle ----
 const pos = new T.Vector2(-33.5, -1.2); let giro = -1.08, incl = .1, activo = false
-const teclas = new Set(), mando = { x: 0, y: 0 }, RAD = .34
+const teclas = new Set(), mando = { x: 0, y: 0, z: 0 }, RAD = .34
 const seg = E.choque.map(([a, b]) => [a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2])
 const REJ = new Map(); for (const s of seg) { const x0 = Math.min(s[0], s[0] + s[2]) - .6, x1 = Math.max(s[0], s[0] + s[2]) + .6, y0 = Math.min(s[1], s[1] + s[3]) - .6, y1 = Math.max(s[1], s[1] + s[3]) + .6; for (let i = Math.floor(x0 / 6); i <= Math.floor(x1 / 6); i++) for (let j = Math.floor(y0 / 6); j <= Math.floor(y1 / 6); j++) { const k = i + ',' + j; REJ.has(k) ? REJ.get(k).push(s) : REJ.set(k, [s]) } }
 const cercaDe = (x, y) => REJ.get(Math.floor(x / 6) + ',' + Math.floor(y / 6)) || []
@@ -68,7 +69,7 @@ function mover(dx, dy) {
   }
 }
 // ---- andar, correr o bici ----
-const MODOS = [{ v: 2.3, acel: 14, freno: 16 }, { v: 5, acel: 9, freno: 11 }, { v: 8.3, acel: 3.2, freno: 3.4 }]
+const MODOS = [{ v: 2.3, acel: 14, freno: 16 }, { v: 5, acel: 9, freno: 11 }, { v: 8.3, acel: 3.2, freno: 3.4 }, { v: 5, acel: 9, freno: 7 }]
 let modo = 0, vel = new T.Vector2(), alto = 1.62, inclina = 0
 const manillar = new T.Group(); cam.add(manillar); manillar.position.set(0, .15, -.12); S.add(cam); manillar.visible = false
 { const cromo = new T.MeshStandardMaterial({ color: '#b9bcc0', roughness: .35, metalness: .5 }), goma = new T.MeshStandardMaterial({ color: '#23201e', roughness: .9 }), rojo = new T.MeshStandardMaterial({ color: '#8a2f22', roughness: .5 })
@@ -76,16 +77,24 @@ const manillar = new T.Group(); cam.add(manillar); manillar.position.set(0, .15,
   tubo([[-.3, -.5, -.42], [-.27, -.47, -.56], [-.1, -.5, -.64], [0, -.52, -.65], [.1, -.5, -.64], [.27, -.47, -.56], [.3, -.5, -.42]], .012, cromo)
   for (const s of [-1, 1]) { tubo([[s * .3, -.5, -.42], [s * .305, -.503, -.36], [s * .31, -.506, -.31]], .018, goma); tubo([[s * .28, -.52, -.47], [s * .285, -.54, -.4], [s * .3, -.545, -.33]], .006, cromo) }
   tubo([[0, -.52, -.65], [0, -.62, -.67], [0, -.8, -.72]], .018, rojo) }
-const ponModo = n => { modo = n; manillar.visible = n === 2; for (const b of $('modos').children) b.setAttribute('aria-pressed', String(+b.dataset.m === n)) }
+// dron: vuela por encima de todo; al volver a otro modo aterriza en el sitio mas cercano donde se pueda andar
+const dron = { x: 0, y: 0, z: 0, vz: 0, meta: null }
+const despega = () => { levanta(MU); dron.x = pos.x; dron.y = pos.y; dron.z = alto + H(pos.x, pos.y); dron.vz = 0
+  if (minimo(pos.x, pos.y, H) > dron.z + 1.6) busca: for (let r = 1; r < 30; r += 1) for (let i = 0; i < r * 6; i++) { const a = pos.x + r * Math.cos(i / r * 1.0472), b = pos.y + r * Math.sin(i / r * 1.0472); if (minimo(a, b, H) < dron.z + .8) { dron.x = a; dron.y = b; break busca } }      // bajo un tejado sale antes al descubierto
+  dron.z = Math.max(dron.z, minimo(dron.x, dron.y, H)); dron.meta = Math.max(dron.z, H(dron.x, dron.y) + 24); pos.set(dron.x, dron.y); vel.set(0, 0); incl = -.32; return true }
+const aterriza = () => { if (!llevame(dron.x, dron.y) && !llevame(dron.x, dron.y, 420, 3)) { aviso('Aquí no se puede aterrizar. Acércate al pueblo'); return false } alto = dron.z - H(pos.x, pos.y); mando.z = 0; return true }
+const ponModo = n => { if (n === 3 && modo !== 3) { if (!MU) return; despega() } else if (n !== 3 && modo === 3 && !aterriza()) return; modo = n; cam.near = n === 3 ? .5 : .1; cam.updateProjectionMatrix(); $('altura').hidden = n !== 3 || !tactil; manillar.visible = n === 2; for (const b of $('modos').children) b.setAttribute('aria-pressed', String(+b.dataset.m === n)) }
 $('modos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ponModo(+b.dataset.m); b.blur() } })
 const casaEn = (x, y) => { let mejor = [null, 1.2]; for (const c of E.casas) for (const p of c.g) { const r = p[0]; let d = false, m = 1e9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [ax, ay] = r[j], [bx, by] = r[i]; if (ay > y !== by > y && x < ax + (bx - ax) * (y - ay) / (by - ay)) d = !d; const l = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)); m = Math.min(m, Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t)) } if (d) m = 0; if (m < mejor[1]) mejor = [c.n, m] } return mejor[0] }
-const vista = () => { cam.position.set(pos.x, alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
-let campo = null, MU = null; const pinta = () => { const f = pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && f !== campo) MU.userData.salir(campo = f); if (MU) { MU.userData.cristo.visible = Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
+const vista = () => { cam.position.set(pos.x, modo === 3 ? dron.z : alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
+// al volar se ve todo a la vez: los arboles lejanos llevan menos hojas
+let hojas = null; const aligera = v => { hojas ??= (() => { const l = []; MU.traverse(o => { if (o.isInstancedMesh && o.geometry.type === 'OctahedronGeometry' && o.count > 400) { o.computeBoundingSphere(); l.push([o, o.count, o.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]) } }); return l })(); for (const [o, n, c] of hojas) { const d = v ? c.distanceTo(cam.position) : 0; o.count = Math.round(n * (d > 150 ? .2 : d > 70 ? .42 : 1)) } }
+let campo = null, volando = false, MU = null; const pinta = () => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); if (MU && (v || hojas)) { aligera(v); if (!v) hojas = null } amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
-const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(-1.3, Math.min(1.3, incl - dy * k)) }
+const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(modo === 3 ? -1.55 : -1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
 const captura = () => { try { const p = lienzo.requestPointerLock?.(); p?.catch?.(() => {}) } catch { /* sin captura: se mira arrastrando */ } }
-addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (grande) { if (e.key === 'Escape' || e.code === 'KeyM') ponGrande(false); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow')) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[123]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
+addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (grande) { if (e.key === 'Escape' || e.code === 'KeyM') ponGrande(false); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow') || (e.code === 'Space' && activo)) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[1234]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
 lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (!$('panel').hidden) abreTiempo(false); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
 addEventListener('pointermove', e => { if (document.pointerLockElement === lienzo) return mira(e.movementX, e.movementY, .0021); if (arrastre?.id === e.pointerId) { mira(e.clientX - arrastre.x, e.clientY - arrastre.y, .005); arrastre.x = e.clientX; arrastre.y = e.clientY } })
@@ -94,11 +103,12 @@ const pal = $('palanca'), bola = pal.firstElementChild; let pid = null
 const mueve = e => { const r = pal.getBoundingClientRect(); let x = (e.clientX - r.left - 60) / 48, y = (e.clientY - r.top - 60) / 48; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d } mando.x = x; mando.y = -y; bola.style.transform = `translate(${x * 38}px,${y * 38}px)` }
 pal.addEventListener('pointerdown', e => { pid = e.pointerId; pal.setPointerCapture(pid); mueve(e) }); pal.addEventListener('pointermove', e => { if (e.pointerId === pid) mueve(e) })
 for (const t of ['pointerup', 'pointercancel']) pal.addEventListener(t, () => { pid = null; mando.x = mando.y = 0; bola.style.transform = '' })
+for (const b of $('altura').children) { const q = +b.dataset.z; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); mando.z = q }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { if (mando.z === q) mando.z = 0 }); b.addEventListener('contextmenu', e => e.preventDefault()) }
 // ---- señalar ----
 let apunte = null; const rayo = new T.Raycaster()
 function senalar() {
   document.exitPointerLock?.(); teclas.clear(); pinta(); const img = lienzo.toDataURL('image/jpeg', .82); rayo.setFromCamera(new T.Vector2(), cam); const q = rayo.intersectObjects(S.children, true).find(o => o.distance < 400), p = q ? [q.point.x, -q.point.z, q.point.y].map(v => +v.toFixed(2)) : null, casa = p ? casaEn(p[0], p[1]) : null
-  apunte = { casa, punto: p, desde: { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), giro: +giro.toFixed(3), incl: +incl.toFixed(3) }, captura: img }
+  apunte = { casa, punto: p, desde: { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), giro: +giro.toFixed(3), incl: +incl.toFixed(3), ...(modo === 3 && { alturaDron: +dron.z.toFixed(2) }) }, captura: img }
   $('donde').textContent = casa ? (casa === 71 ? 'Iglesia (71)' : 'Casa ' + casa) : 'Este sitio'; $('nota').hidden = false; vel.set(0, 0); $('texto').value = ''; $('texto').focus()
 }
 const cerrar = () => { $('nota').hidden = true; lienzo.focus?.() }
@@ -163,11 +173,11 @@ const ajustaMapa = () => {
 }
 const ponGrande = v => { grande = v; mapa.classList.toggle('grande', v); $('velo').hidden = $('barramapa').hidden = !v; mapa.setAttribute('aria-expanded', String(v)); teclas.clear(); vel.set(0, 0); if (v) { document.exitPointerLock?.(); if (!$('panel').hidden) abreTiempo(false); zona = pos.x > 365 || pos.y > 508 ? 2 : pos.y > 138 ? 1 : 0; ponZona(zona) } else { MA = null; hoja.firstElementChild.style.aspectRatio = ''; ajustaMapa(); ponFlecha() } }
 const ponZona = z => { zona = z; $('otrazona').textContent = z ? 'Ver solo el pueblo' : 'Ver los alrededores'; ajustaMapa() }
-function llevame(x, y) {                                     // al sitio mas cercano por donde se pueda andar
+function llevame(x, y, lejos = 45, salto = .6) {                                     // al sitio mas cercano por donde se pueda andar
   const libre = (a, b) => { if (!dentro(a, b)) return false; for (const [ax, ay, ux, uy, l] of cercaDe(a, b)) { const t = Math.max(0, Math.min(1, ((a - ax) * ux + (b - ay) * uy) / l)); if (Math.hypot(a - ax - ux * t, b - ay - uy * t) < RAD + .25) return false } return Math.hypot(a - CX, b - CY) > .9 }
-  for (let r = 0; r < 45; r += .6) { const n = Math.max(1, Math.round(r * 6.2832 / .9)); for (let i = 0; i < n; i++) { const a = x + r * Math.cos(i / n * 6.2832), b = y + r * Math.sin(i / n * 6.2832); if (libre(a, b)) { pos.set(a, b); vel.set(0, 0); inclina = 0; incl = .05; return true } } } return false
+  for (let r = 0; r < lejos; r += salto) { const n = Math.max(1, Math.round(r * 6.2832 / (salto * 1.5))); for (let i = 0; i < n; i++) { const a = x + r * Math.cos(i / n * 6.2832), b = y + r * Math.sin(i / n * 6.2832); if (libre(a, b)) { pos.set(a, b); vel.set(0, 0); inclina = 0; incl = .05; return true } } } return false
 }
-mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramapa')) return; if (!grande) return ponGrande(true); const r = hoja.firstElementChild.getBoundingClientRect(), z = ZONAS[zona], x = z[0] + (e.clientX - r.left) / r.width * (z[1] - z[0]), y = z[3] - (e.clientY - r.top) / r.height * (z[3] - z[2]); if (llevame(x, y)) ponGrande(false); else aviso('Ahí no se puede llegar andando. Prueba más cerca de una calle') })
+mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramapa')) return; if (!grande) return ponGrande(true); const r = hoja.firstElementChild.getBoundingClientRect(), z = ZONAS[zona], x = z[0] + (e.clientX - r.left) / r.width * (z[1] - z[0]), y = z[3] - (e.clientY - r.top) / r.height * (z[3] - z[2]); if (modo === 3) { dron.x = Math.max(LIMITE.x0, Math.min(LIMITE.x1, x)); dron.y = Math.max(LIMITE.y0, Math.min(LIMITE.y1, y)); dron.z = Math.max(dron.z, minimo(dron.x, dron.y, H)); pos.set(dron.x, dron.y); ponGrande(false) } else if (llevame(x, y)) ponGrande(false); else aviso('Ahí no se puede llegar andando. Prueba más cerca de una calle') })
 mapa.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !grande && activo) { e.preventDefault(); ponGrande(true) } })
 $('velo').onclick = $('cierramapa').onclick = () => ponGrande(false); $('otrazona').onclick = () => ponZona(zona ? 0 : 2); addEventListener('resize', ajustaMapa)
 $('vermapa').onclick = e => { ponMapa(!mapaSi); e.currentTarget.blur() }
@@ -178,18 +188,24 @@ function bucle(t, mudo) {
     rotula(t); if (mapaSi) ponFlecha()
     const k = (a, b) => (teclas.has(a) || teclas.has(b) ? 1 : 0); let f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y, l = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + mando.x; const d = Math.hypot(f, l)
     if (d > 1) { f /= d; l /= d }
+    if (modo === 3) {
+      const s = Math.sin(giro), c = Math.cos(giro), v = Math.min(18, 5 + Math.max(0, dron.z - H(pos.x, pos.y)) * .2) * (k('ShiftLeft', 'ShiftRight') ? 1.7 : 1), M = MODOS[3], qx = (-s * f + c * l) * v - vel.x, qy = (c * f + s * l) * v - vel.y, q = Math.hypot(qx, qy), paso = (d > .05 ? M.acel : M.freno) * dt, r = q > paso ? paso / q : 1; vel.x += qx * r; vel.y += qy * r
+      let w = Math.max(-1, Math.min(1, k('Space', 'KeyE') - k('KeyQ', 'KeyC') + mando.z)); if (w) dron.meta = null; else if (dron.meta !== null) { const e = dron.meta - dron.z; if (e < .15) dron.meta = null; else w = Math.min(1, e / 5 + .06) }
+      dron.vz += (w * (w < 0 ? 6 : 8) - dron.vz) * Math.min(1, dt * (w ? 4 : 9)); if (Math.abs(dron.vz) < .01) dron.vz = 0; const x = dron.x, y = dron.y; vuela(dron, vel.x * dt, vel.y * dt, dron.vz * dt, H); vel.set((dron.x - x) / dt, (dron.y - y) / dt); pos.set(dron.x, dron.y); inclina += (-(vel.x * c + vel.y * s) / 18 * .07 - inclina) * Math.min(1, dt * 4)
+    } else {
     const M = MODOS[modo === 0 && k('ShiftLeft', 'ShiftRight') ? 1 : modo], s = Math.sin(giro), c = Math.cos(giro); if (modo === 2) { l *= .35; if (f < 0) f *= .25 }
     const qx = (-s * f + c * l) * M.v - vel.x, qy = (c * f + s * l) * M.v - vel.y, q = Math.hypot(qx, qy), paso = (d > .05 ? M.acel : M.freno) * dt, r = q > paso ? paso / q : 1
     vel.x += qx * r; vel.y += qy * r
     if (Math.hypot(vel.x, vel.y) > .02) { const x = pos.x, y = pos.y; mover(vel.x * dt, vel.y * dt); vel.set((pos.x - x) / dt, (pos.y - y) / dt) }   // al chocar se pierde velocidad
-    const va = vel.length(), meta = modo === 2 ? 1.55 : 1.62; alto += (meta - alto) * Math.min(1, dt * 6)
+    const va = vel.length(), meta = modo === 2 ? 1.55 : 1.62; alto += (meta - alto) * Math.min(1, dt * (alto > 2.5 ? 3 : 6))
     if (modo === 2) { const lado = (vel.x * c + vel.y * s) / 8.3; inclina += (-lado * .12 - inclina) * Math.min(1, dt * 5); manillar.position.y = .15 + Math.sin(t * .021) * .0015 * va / 8 } else inclina += -inclina * Math.min(1, dt * 8)
+    }
   }
   amb.paso(dt)
   if (mudo !== true) pinta()
 }
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
   S.add(MU = mundo(E, m, H)); amb.monta(MU, m); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, dentro, pos, calleEn }
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, true); if (n) n() } } }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })
