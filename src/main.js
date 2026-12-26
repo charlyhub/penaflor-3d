@@ -76,7 +76,7 @@ const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidt
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(-1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
 const captura = () => { try { const p = lienzo.requestPointerLock?.(); p?.catch?.(() => {}) } catch { /* sin captura: se mira arrastrando */ } }
-addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow')) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[123]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
+addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (grande) { if (e.key === 'Escape' || e.code === 'KeyM') ponGrande(false); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow')) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[123]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
 lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (!$('panel').hidden) abreTiempo(false); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
 addEventListener('pointermove', e => { if (document.pointerLockElement === lienzo) return mira(e.movementX, e.movementY, .0021); if (arrastre?.id === e.pointerId) { mira(e.clientX - arrastre.x, e.clientY - arrastre.y, .005); arrastre.x = e.clientX; arrastre.y = e.clientY } })
@@ -119,25 +119,53 @@ function rotula(t) {                                         // espera un moment
   e.textContent = c; if (q) { const s = document.createElement('small'); s.textContent = q; e.append(s) }
 }
 // ---- mapa del pueblo a un lado, con el norte arriba ----
-const mapa = $('mapa'), flecha = mapa.lastElementChild; let mapaSi = true; try { mapaSi = localStorage.getItem('mapa') !== 'no' } catch { /* sin memoria: sale puesto */ }
-const MAPAS = [[-150, 372, -218, 150], [-160, 240, 60, 512], [-160, 880, -130, 820]].map(([x0, x1, y0, y1], n) => {      // el pueblo; al bajar los recuestos, la ladera hasta la piscina; y todo, al salir por las carreteras
-  const k = [1.36, 1.7, .68][n], w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h
-  g.fillStyle = '#efe6d2'; g.globalAlpha = .62; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); g.globalAlpha = 1
+const mapa = $('mapa'), hoja = $('hoja'), flecha = mapa.querySelector('svg'); let mapaSi = true, grande = false, zona = 0; try { mapaSi = localStorage.getItem('mapa') !== 'no' } catch { /* sin memoria: sale puesto */ }
+const ZONAS = [[-150, 372, -218, 150], [-160, 240, 60, 512], [-160, 880, -130, 820]], hazMapa = (n, aum = 1) => { const letra = aum[1] || 0; if (letra) aum = aum[0]; const [x0, x1, y0, y1] = ZONAS[n]      // el pueblo; al bajar los recuestos, la ladera hasta la piscina; y todo, al salir por las carreteras
+  const k = [1.36, 1.7, .68][n] * aum, w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h
+  g.fillStyle = '#efe6d2'; g.globalAlpha = letra ? 1 : .62; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); g.globalAlpha = 1
   const traza = r => r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * k, (y1 - y) * k)), llena = (r, col) => { g.beginPath(); traza(r); g.closePath(); g.fillStyle = col; g.fill() }
   g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 16); g.clip()
   if (n) { for (const z of E.bajada.z) for (const p of z) llena(p[0], '#b79a6a'); llena(E.bajada.piscina.recinto, '#8aa36b'); llena(E.bajada.piscina.vaso, '#3fa6c4') }
   for (const c of E.casas) { g.beginPath(); for (const p of c.g) for (const r of p) { traza(r); g.closePath() } g.fillStyle = c.n === 71 ? '#8a3f26' : '#5b5348'; g.fill('evenodd') }
+  if (letra) rotulos(g, x0, y1, k, letra)
   g.restore(); return { x0, x1, y0, y1, c }
-})
-let MA = null
-const ponFlecha = () => { const lejos = pos.x > (MA === MAPAS[2] ? 345 : 365) || pos.y > (MA === MAPAS[2] ? 490 : 508), q = MAPAS[lejos ? 2 : pos.y > (MA === MAPAS[1] ? 118 : 138) ? 1 : 0]; if (q !== MA) { MA = q; const c = mapa.firstElementChild; c.width = q.c.width; c.height = q.c.height; c.getContext('2d').drawImage(q.c, 0, 0) }
-  const r = mapa.firstElementChild; flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * r.clientWidth}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * r.clientHeight}px) rotate(${-giro}rad)` }
-const ponMapa = v => { mapaSi = v; mapa.hidden = !v; $('vermapa').setAttribute('aria-pressed', String(v)); if (v) ponFlecha(); try { localStorage.setItem('mapa', v ? 'si' : 'no') } catch { /* sin memoria */ } }
+}, MAPAS = [0, 1, 2].map(n => hazMapa(n)), GRANDES = {}
+function rotulos(g, x0, y1, k, tam) {                             // nombres de las calles, tumbados segun va cada una
+  const G = {}; for (let j = 0, i = 0, q = 0; q < rotulo.length; q++) { if (rotulo[q]) (G[rotulo[q]] ??= []).push([NO.x + (i + .5) * NO.p, NO.y - (j + .5) * NO.p]); if (++i === NO.nx) { i = 0; j++ } }
+  const puestos = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'
+  for (const [id, P] of Object.entries(G).sort((a, b) => b[1].length - a[1].length)) {
+    const t = NO.n[id - 1].replace(/^Calle |^Travesía |^Avenida /, m => m[0] === 'C' ? '' : m.slice(0, 3) + '. '); let mx = 0, my = 0; for (const p of P) { mx += p[0] / P.length; my += p[1] / P.length }
+    let a = 0, b = 0, c = 0; for (const p of P) { const u = p[0] - mx, v = p[1] - my; a += u * u; b += v * v; c += u * v } let an = Math.atan2(2 * c, a - b) / 2; if (/^Plaza|^Bajada/.test(t)) an = 0
+    const m = P.reduce((q, p) => Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(q[0] - mx, q[1] - my) ? p : q), X = (m[0] - x0) * k, Y = (y1 - m[1]) * k; g.font = `600 ${tam}px system-ui,sans-serif`; const w = g.measureText(t).width
+    const pt = []; for (let u = -w / 2; u <= w / 2; u += tam * .8) { const e = Math.abs(an) > 1.5708 ? an : -an; pt.push([X + Math.cos(e) * u, Y + Math.sin(e) * u]) } if (puestos.some(q => pt.some(p => Math.hypot(q[0] - p[0], q[1] - p[1]) < tam * 1.05))) continue; puestos.push(...pt); g.save(); g.translate(X, Y); g.rotate(Math.abs(an) > 1.5708 ? an : -an); g.lineWidth = tam * .3; g.strokeStyle = '#fdf9f0'; g.strokeText(t, 0, 0); g.fillStyle = '#7a2f1b'; g.fillText(t, 0, 0); g.restore()
+  }
+}
+let MA = null, PM = null
+const pintaMapa = q => { if (q === PM) return; PM = q; const c = hoja.firstElementChild; c.width = q.c.width; c.height = q.c.height; c.getContext('2d').drawImage(q.c, 0, 0) }
+const ponFlecha = () => { if (grande) { const an = hoja.firstElementChild.clientWidth, dp = Math.min(devicePixelRatio, 2.5), ca = zona + '|' + an; if (an) MA = GRANDES[ca] ??= hazMapa(zona, [an * dp / (ZONAS[zona][1] - ZONAS[zona][0]) / [1.36, 1.7, .68][zona], 11.5 * dp]) } const lejos = pos.x > (MA === MAPAS[2] ? 345 : 365) || pos.y > (MA === MAPAS[2] ? 490 : 508), q = MAPAS[lejos ? 2 : pos.y > (MA === MAPAS[1] ? 118 : 138) ? 1 : 0]; pintaMapa(grande ? MA : MA = q)
+  const r = hoja.firstElementChild; flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * r.clientWidth}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * r.clientHeight}px) rotate(${-giro}rad)` }
+const ponMapa = v => { if (grande) ponGrande(false); mapaSi = v; mapa.hidden = !v; $('vermapa').setAttribute('aria-pressed', String(v)); if (v) ponFlecha(); try { localStorage.setItem('mapa', v ? 'si' : 'no') } catch { /* sin memoria */ } }
+// ---- mapa grande: se toca, se elige un sitio y vuelve a su tamano ----
+const ajustaMapa = () => {
+  const c = hoja.firstElementChild; if (!grande) { mapa.style.width = c.style.width = hoja.style.maxHeight = ''; return }
+  const z = ZONAS[zona], p = (z[1] - z[0]) / (z[3] - z[2]), W = innerWidth - 24, A = innerHeight - 130, cabe = Math.min(W, A * p, 1150), an = Math.round(tactil ? Math.max(cabe, 880) : cabe)      // en el movil se ve ampliado y se desliza con el dedo
+  mapa.style.width = Math.min(W, an) + 'px'; c.style.width = an + 'px'; c.style.aspectRatio = p; hoja.style.maxHeight = A + 'px'; ponFlecha()
+  hoja.scrollLeft = (pos.x - z[0]) / (z[1] - z[0]) * an - hoja.clientWidth / 2; hoja.scrollTop = (z[3] - pos.y) / (z[3] - z[2]) * an / p - hoja.clientHeight / 2
+}
+const ponGrande = v => { grande = v; mapa.classList.toggle('grande', v); $('velo').hidden = $('barramapa').hidden = !v; mapa.setAttribute('aria-expanded', String(v)); teclas.clear(); vel.set(0, 0); if (v) { document.exitPointerLock?.(); if (!$('panel').hidden) abreTiempo(false); zona = pos.x > 365 || pos.y > 508 ? 2 : pos.y > 138 ? 1 : 0; ponZona(zona) } else { MA = null; hoja.firstElementChild.style.aspectRatio = ''; ajustaMapa(); ponFlecha() } }
+const ponZona = z => { zona = z; $('otrazona').textContent = z ? 'Ver solo el pueblo' : 'Ver los alrededores'; ajustaMapa() }
+function llevame(x, y) {                                     // al sitio mas cercano por donde se pueda andar
+  const libre = (a, b) => { if (!dentro(a, b)) return false; for (const [ax, ay, ux, uy, l] of cercaDe(a, b)) { const t = Math.max(0, Math.min(1, ((a - ax) * ux + (b - ay) * uy) / l)); if (Math.hypot(a - ax - ux * t, b - ay - uy * t) < RAD + .25) return false } return Math.hypot(a - CX, b - CY) > .9 }
+  for (let r = 0; r < 45; r += .6) { const n = Math.max(1, Math.round(r * 6.2832 / .9)); for (let i = 0; i < n; i++) { const a = x + r * Math.cos(i / n * 6.2832), b = y + r * Math.sin(i / n * 6.2832); if (libre(a, b)) { pos.set(a, b); vel.set(0, 0); inclina = 0; incl = .05; return true } } } return false
+}
+mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramapa')) return; if (!grande) return ponGrande(true); const r = hoja.firstElementChild.getBoundingClientRect(), z = ZONAS[zona], x = z[0] + (e.clientX - r.left) / r.width * (z[1] - z[0]), y = z[3] - (e.clientY - r.top) / r.height * (z[3] - z[2]); if (llevame(x, y)) ponGrande(false); else aviso('Ahí no se puede llegar andando. Prueba más cerca de una calle') })
+mapa.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !grande && activo) { e.preventDefault(); ponGrande(true) } })
+$('velo').onclick = $('cierramapa').onclick = () => ponGrande(false); $('otrazona').onclick = () => ponZona(zona ? 0 : 2); addEventListener('resize', ajustaMapa)
 $('vermapa').onclick = e => { ponMapa(!mapaSi); e.currentTarget.blur() }
 $('penas').textContent = PENAS.nombres.join(' · ')
 function bucle(t, mudo) {
   const dt = Math.max(.001, Math.min(.05, (t - antes) / 1000)); antes = t
-  if (activo && $('nota').hidden) {
+  if (activo && $('nota').hidden && !grande) {
     rotula(t); if (mapaSi) ponFlecha()
     const k = (a, b) => (teclas.has(a) || teclas.has(b) ? 1 : 0); let f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y, l = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + mando.x; const d = Math.hypot(f, l)
     if (d > 1) { f /= d; l /= d }
@@ -153,6 +181,6 @@ function bucle(t, mudo) {
 }
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
   S.add(MU = mundo(E, m, H)); amb.monta(MU, m); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), dentro, pos, calleEn }
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, dentro, pos, calleEn }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })

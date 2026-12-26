@@ -40,3 +40,4 @@
 - Fase 6: las dos fotos de Wikimedia, para medir el escudo, el remate y el pórtico, y unas 15 vistas de Street View de septiembre de 2025 (ayuntamiento, fuente, plaza e iglesia), solo para mirar y medir. El escudo es un dibujo propio.
 - Fase 7: la altura del sol se calcula con la latitud del pueblo y la hora oficial de verano. Cielo, lluvia, nieve y luces son propios; no se ha descargado nada.
 - Versión 20, faroles y Bar Hornija: unas 60 vistas de Street View (casi todas de septiembre de 2025; Cerrada y parte de Rafael Cavestany, de 2012; final de Triana, de 2013), solo para mirar y medir.
+- Versión 21, anchos de calle y aceritas: unas 30 vistas de Street View (casi todas de septiembre de 2025; La Salud, de 2013; General Franco, de 2012 en una de ellas), solo para mirar y medir.
