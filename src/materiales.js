@@ -16,7 +16,7 @@ const D = {
   ladrillo_mixto: ['ladrillo', '#e6b69a', 1.56, 1.56, .8, .9], ladrillo_claro: ['ladrillo_claro', '#ffffff', 1.56, 1.56, .8, .9],
   revoco: ['revoco', '#ffffff', 3, 3, .6, 1], t_color: ['teja', '#ffffff', 3.36, 3.6, 1, .95],
   campo: ['campo', '#ffffff', 1, 1, 0, 1], lejos: ['campo_lejos', '#ffffff', 1, 1, 0, 1],
-  lama: ['lama', '#ffffff', .44, .44, .7, .7], madera: ['madera', '#ffffff', 1.1, 2.4, 1, .85], chapa: ['chapa', '#ffffff', 1.3, 1.3, 1, .55], liso: [null, '#ffffff', 1, 1, 0, .8], metal: [null, '#ffffff', 1, 1, 0, .5], vidrio: [null, '#ffffff', 1, 1, 0, .12], luz: [null, '#ffffff', 1, 1, 0, .3]
+  lama: ['lama', '#ffffff', .44, .44, .7, .7], madera: ['madera', '#ffffff', 1.1, 2.4, 1, .85], panel: ['chapa', '#ffffff', 2.8, 2.8, .7, .7], piedra_cem: ['piedra', '#fffaf0', 1.7, 1.7, .6, .95], chapa: ['chapa', '#ffffff', 1.3, 1.3, 1, .55], liso: [null, '#ffffff', 1, 1, 0, .8], metal: [null, '#ffffff', 1, 1, 0, .5], vidrio: [null, '#ffffff', 1, 1, 0, .12], luz: [null, '#ffffff', 1, 1, 0, .3]
 }
 const cache = {}
 export function preparar(anis) {
@@ -25,6 +25,7 @@ export function preparar(anis) {
   const m = {}
   for (const [k, [t, c, , , f, r]] of Object.entries(D)) {
     m[k] = new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k === 'metal' ? .3 : 0, vertexColors: true, side: T.FrontSide, shadowSide: T.DoubleSide })
+    if (k === 'piedra_cem') m[k].color.setRGB(1.36, 1.38, 1.46)
     if (k === 'piedra_blanca') m[k].color.setRGB(1.4, 1.46, 1.66)
     if (k === 'campo') m[k].onBeforeCompile = s => {          // de cerca, la foto aerea se ve borrosa: se le suma grano de tierra y hierba seca
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nfloat hc(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nc(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hc(i),hc(i+vec2(1,0)),f.x),mix(hc(i+vec2(0,1)),hc(i+vec2(1,1)),f.x),f.y);}')

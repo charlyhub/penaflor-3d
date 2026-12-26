@@ -273,3 +273,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Banco, papelera y acera de delante (versión 28): situados con unos 30-50 cm de error. El modelo del banco y el de la papelera son los mismos que en la plaza del ayuntamiento.
 - La baldosa roja sigue por Cantarranas pegada a la nave hasta donde se veía (unos 10 m); más allá no se vio y no se ha puesto.
 - Sin poner: el cartel del wifi y los contenedores, que se mueven.
+
+## Versión 29: carreteras de Wamba y del monte y cementerio
+- Alturas de las naves: medidas a ojo desde la carretera, con error de medio metro o más en las que quedan lejos. La cumbre de Cereales Peñaflor (12,4 m) es la más dudosa: la medida gruesa daba 14.
+- Nave 901, al norte de la 412: se ve en la foto aérea, pero no está en el Catastro. Planta tomada de la foto; altura, color y puertas, supuestos.
+- Naves 418, 419, 414, 415, 411, 412, 416, 420, 356 y 357: vistas de lejos o entre árboles. Color bien; puertas y ventanas, solo las que se distinguían.
+- Naves 345, 346, 347, 351, 352 y 429 a 432, lejos de la carretera: solo tienen su planta y su tejado. Sin mirar.
+- Puerta grande de la 402, puerta azul de la nave con chapa azulada (359) y puerta de la 336: vistas, pero su sitio exacto en la pared es aproximado.
+- Edificio 392: pequeño y alto; la altura (4,8 m) no es segura.
+- Cementerio: solo por fuera. Por respeto, dentro hay suelo liso, sin lápidas ni nombres. Las puertas están cerradas. Lados este, sur y oeste: sin ver desde el suelo, hechos con la misma tapia que el frente.
+- Tapias y vallas: su sitio sale de la foto aérea; se han separado del asfalto lo justo para que no lo pisen.
+- Farolas, postes de la luz y cables de las dos carreteras: vistos, pero sin poner.
+- La carretera de Wamba acaba un poco después del cementerio y la del monte frente a la nave 418: ahí termina la foto aérea que tenemos.

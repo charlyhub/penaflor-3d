@@ -1,7 +1,7 @@
 // Vuelo del dron: mapa de alturas de todo lo construido y movimiento sin atravesar nada.
 import * as T from 'three'
 const X0 = -400, Y0 = -450, P = .75, NX = 1814, NY = 1774, AIRE = .9
-export const LIMITE = { x0: -380, x1: 940, y0: -430, y1: 860, techo: 130 }
+export const LIMITE = { x0: -380, x1: 1112, y0: -430, y1: 860, techo: 130 }
 let G = null
 export function levanta(MU) {                                 // para cada cuadro de 75 cm, lo mas alto que hay encima (se hace una vez, al despegar)
   if (G) return; G = new Float32Array(NX * NY).fill(-999); MU.updateMatrixWorld(true); const v = new T.Vector3(), m = new T.Matrix4(), w = new T.Matrix4(), e = new T.Vector3()
