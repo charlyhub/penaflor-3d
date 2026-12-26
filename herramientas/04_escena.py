@@ -126,12 +126,13 @@ def Hg(x,y,M=M):                                     # relieve oficial, un punto
 PB=box(-690,-510,1130,910)
 BJ=json.loads((R/'datos/bajada.json').read_text(encoding='utf-8'))
 MIR=Polygon(BJ['mirador']).difference(unary_union([loc(g) for c in C for g in c['contorno']]).buffer(.02))
+AMP=unary_union([Polygon(j['borde']+j['dentro']).buffer(0) for j in AJT['anadir']]).difference(unary_union([loc(g) for c in C for g in c['contorno']]).buffer(.02)); SINP=unary_union([LineString(j['borde']).buffer(.6) for j in AJT['anadir'] if not j['pretil']])      # suelo de calle que el plano da a las fincas
 def suaviza(p):                                      # eje con curvas suaves
     p=np.array(p,float)
     for _ in range(3): p=np.vstack([p[:1],np.stack([p[:-1]*.75+p[1:]*.25,p[:-1]*.25+p[1:]*.75],1).reshape(-1,2),p[-1:]])
     return LineString(p)
 EJES=[(n,k,w,suaviza(p)) for n,k,w,p in BJ['caminos']]; RECINTO=Polygon(BJ['piscina']['recinto'])
-CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02)).union(MIR).union(IGL).buffer(.01)
+CALLE=PB.difference(unary_union([g for r,g in PAR]+[loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(.02).buffer(-.02)).union(MIR).union(AMP).union(IGL).buffer(.01)
 fx0,fy0,fnx,fny=-170,820,1040,1070                     # cuadricula fina de 1 m
 FX,FY=np.meshgrid(fx0+np.arange(fnx),fy0-np.arange(fny))
 def tabla(M):
@@ -139,7 +140,7 @@ def tabla(M):
     return (M[j,i]*(1-u)+M[j,i+1]*u)*(1-v)+(M[j+1,i]*(1-u)+M[j+1,i+1]*u)*v
 import shapely
 nuc=unary_union([loc(g) for c in C if c['n'] not in F['quitar'] for g in c['contorno']]).buffer(15).buffer(-6)
-nuc=unary_union([Polygon(g.exterior) for g in pols(nuc) if g.area>2500]+[MIR.buffer(1)])
+nuc=unary_union([Polygon(g.exterior) for g in pols(nuc) if g.area>2500]+[MIR.buffer(1),AMP.buffer(1)])
 ms=shapely.contains_xy(CALLE.intersection(nuc).buffer(.45),FX,FY)
 base=tabla(M); fino=tabla(cv2.GaussianBlur(M0,(0,0),.55)).astype(np.float32)
 disco=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
@@ -382,7 +383,7 @@ for f in FN:                                         # paredes nuevas: el perfil
     f['huecos']=[q if q[4]<tope(q)-.1 else [*q[:4],round(max(q[3]+.3,tope(q)-.15),2),q[5]] for q in f['huecos']]
 # Suelo
 parc=unary_union([g for r,g in PAR]); casco=unary_union([e['pol'].buffer(15) for e in esp]).buffer(-9)
-casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250]+[MIR.buffer(4)])
+casco=unary_union([Polygon(g.exterior) for g in pols(casco) if g.area>2500 or g.distance(Point(0,0))<250]+[MIR.buffer(4),AMP.buffer(4)])
 calle=CALLE.difference(todos).intersection(casco.buffer(3))
 aceras=unary_union([LineString([a,b]).buffer(w,cap_style=2) for a,b,w in [((-.6,5.5),(6.5,-12.8),.85),((6.5,-12.8),(12.4,-28.2),.85),((3.5,5.2),(7.1,-3.6),.6),((11.1,-13.6),(14.7,-22.5),.7),((14.7,-22.5),(17.6,-23.6),.9),((17.6,-23.3),(22.6,-21.4),.9)]]).intersection(calle).buffer(-.02).buffer(.02)
 ancho=[g for g in pols(calle.buffer(-6.3).buffer(6.8)) if g.centroid.distance(Point(60,-60))<75 and g.area>250 and g.centroid.x>5]
@@ -429,8 +430,8 @@ solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F[
 patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
 cerca_=unary_union([casco,calle]).buffer(45)
 camino={k:unary_union([e.buffer(w/2,cap_style=2) for n,k_,w,e in EJES if k_==k]) for k in('asfalto','empedrado','tierra')}
-PIS=BJ['piscina']; vaso=Polygon(PIS['vaso']); chica=Point(PIS['chica'][:2]).buffer(PIS['chica'][2],quad_segs=6); borde=Polygon(PIS['borde']); fijo=unary_union([calle,todos,solar])
-camino['asfalto']=camino['asfalto'].difference(fijo); camino['empedrado']=camino['empedrado'].difference(unary_union([fijo,camino['asfalto']])); camino['tierra']=camino['tierra'].difference(unary_union([fijo,camino['asfalto'],camino['empedrado']]))
+PIS=BJ['piscina']; vaso=Polygon(PIS['vaso']); chica=Point(PIS['chica'][:2]).buffer(PIS['chica'][2],quad_segs=6); borde=Polygon(PIS['borde']); fijo=unary_union([calle,todos,solar]); MONTE=unary_union([e.buffer(w/2,cap_style=2) for n,k,w,e in EJES if n=='monte']).difference(todos); LETR=LineString([BJ['letras']['a'],BJ['letras']['b']]).buffer(.62,cap_style=2)      # la carretera del monte manda sobre el hormigon de la salida
+camino['asfalto']=unary_union([camino['asfalto'].difference(fijo),MONTE]); camino['empedrado']=camino['empedrado'].difference(unary_union([fijo,camino['asfalto']])); camino['tierra']=camino['tierra'].difference(unary_union([fijo,camino['asfalto'],camino['empedrado']]))
 prado=RECINTO.difference(unary_union([borde,todos])); borde_=borde.difference(unary_union([vaso,chica,todos]))
 cerca_=unary_union([cerca_,*[e.buffer(28) for *_,e in EJES],RECINTO.buffer(22)])
 ESC=json.loads((R/'datos/escuela.json').read_text(encoding='utf-8')); pes=Polygon(ESC['patio']).difference(unary_union([todos,calle])); pev=Polygon(ESC['verde']).intersection(pes)   # patio de la escuela
@@ -453,6 +454,7 @@ def malla(nom,g,paso=G):                             # se corta con la cuadricul
                     out+=[[round(v,2) for u in t for v in (u[0],u[1],H(*u))] for t in T]
     print('suelo',nom,len(out),'triangulos, area',round(ar),'de',round(g.area)); return out
 import gzip,base64
+resto=resto.difference(MONTE)
 suelo={k:malla(k,g.difference(SINS)) for k,g in dict(parque=psu,cancha=pca,caucho1=unary_union([pcu[0],pev]),caucho2=pcu[1],bascula=pba,jardin=pja,cesped=cesped,enlosado=enlosado,terrizo=terrizo,plaza=plaza.difference(suelto),rosa=rosa,cemento=unary_union([pes.difference(pev),resto.difference(suelto),LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,losas=losas,rojas=rojas,solar=solar,asfalto=camino['asfalto'],empedrado=camino['empedrado'],camino=camino['tierra'],prado=prado,orilla=borde_,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
 J=lambda g:[[[[round(a,2),round(b,2)] for a,b in r.coords[:-1]] for r in [q.exterior,*q.interiors]] for q in pols(g)]
 # arboledas: manchas oscuras de la foto aerea a menos de 75 m de un camino de los alrededores
@@ -466,7 +468,7 @@ for gx_ in np.arange(-200,560,5.2):
 print('arboles de la foto',len(BOSQUE))
 # tapias y muretes
 RUINA=next(g for r,g in PAR if r=='5198401UM3159N')   # iglesia del Salvador: tiene muros propios en mundo.js
-bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),cab.buffer(9),nave.buffer(3),casco.buffer(3).boundary.buffer(1)])).simplify(.05); tap=[]
+bor=calle.boundary.difference(unary_union([todos.buffer(.35),solar.buffer(.3),cab.buffer(9),nave.buffer(3),casco.buffer(3).boundary.buffer(1),SINP])).simplify(.05); tap=[]
 con=unary_union([g for r,g in PAR if g.intersection(todos).area>8]); cp=prep(con.buffer(.2)); cc_=prep(casco)
 for l in getattr(bor,'geoms',[bor]):
     q=list(l.coords)
@@ -495,7 +497,7 @@ for l in BJ['tapias']:
         for i in range(k):
             q=[[a[0]+(b[0]-a[0])*(i+v)/k,a[1]+(b[1]-a[1])*(i+v)/k] for v in(0,1)]; tap.append([*[round(v,2) for v in(*q[0],*q[1],H(*q[0]),H(*q[1]))],.8])
 murete=unary_union([LineString([t[:2],t[2:4]]) for t in tap]).buffer(.18,cap_style=2); seto=RECINTO.exterior.buffer(.5).difference(pu)
-libre=unary_union([ZN,pasos,*[e.buffer(w/2+7) for n,k,w,e in EJES if n in('subida','monte','wamba')],RECINTO.buffer(-.2),pu]).difference(unary_union([todos,seto,vaso,chica,Point(BJ['torre'][:2]).buffer(BJ['torre'][2]),*[Point(q[:2]).buffer(q[2],quad_segs=5) for q in SILOS],Point(BJ['hito'][:2]).buffer(.45),*[Point(a[:2]).buffer(.25,quad_segs=2) for a in BJ['arboles']]])).difference(murete.difference(unary_union([e.buffer(w/2-.3) for n,k,w,e in EJES])))
+libre=unary_union([ZN,pasos,*[e.buffer(w/2+7) for n,k,w,e in EJES if n in('subida','monte','wamba')],RECINTO.buffer(-.2),pu]).difference(unary_union([LETR,todos,seto,vaso,chica,Point(BJ['torre'][:2]).buffer(BJ['torre'][2]),*[Point(q[:2]).buffer(q[2],quad_segs=5) for q in SILOS],Point(BJ['hito'][:2]).buffer(.45),*[Point(a[:2]).buffer(.25,quad_segs=2) for a in BJ['arboles']]])).difference(murete.difference(unary_union([e.buffer(w/2-.3) for n,k,w,e in EJES])))
 _ff=[LineString([f['a'],f['b']]) for f in F['paredes']+FN]; tap=[t for t in tap if not any(l_.distance(Point(t[:2]))<.45 and l_.distance(Point(t[2:4]))<.45 for l_ in _ff)]      # una tapia pegada a una fachada sobra
 BOCA=unary_union([e.buffer(w/2-.3) for n,k,w,e in EJES]); LES=unary_union([LT.buffer(.8),LineString(ESC['linea']).buffer(.5)]+[LineString([q['a'],q['b']]).buffer(.7) for q in TPS['muros']]+[_ab.buffer(.6)]); tap=[t for t in tap if not LineString([t[:2],t[2:4]]).intersects(BOCA) and not LES.contains(Point((t[0]+t[2])/2,(t[1]+t[3])/2))]
 paseo=max(pols(unary_union([calle,libre]).difference(OBS).buffer(-.01).simplify(.04)),key=lambda g:g.area)

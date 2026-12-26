@@ -220,5 +220,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El plano del Catastro dibuja muchas calles del centro entre 0,5 y 1,5 m más estrechas de lo que son. Se han abierto 20 tramos con el ancho medido desde la calle: León (de 2-2,8 m a unos 3,2 al sur, 4,2 en el centro y 3,8 al norte), Cantarranas, Dos de Mayo, Hospital, General Franco, Menéndez Pelayo, San Juan, San Antón, Santa María (parte este), Paco el de la Criolla, Unión y Travesía José Antonio. La calle Sol se midió y ya estaba bien.
 - El error de cada ancho es de unos 30-40 cm. Lo que falta se ha repartido por igual entre los dos lados, porque no se sabe de qué lado está el error. Las casas se retiran como mucho 1,15 m.
 - Medidas y dejadas como estaban: el callejón de Mayor entre 198 y 202 y La Salud (esta última, en una imagen de 2013).
-- Sin medir: Travesía San Juan, el callejón de Mayor entre 193 y 201, Cervantes, Cerrada, Triana y Fuente. ¿Alguna se ve estrecha?
+- Sin medir: Travesía San Juan, el callejón de Mayor entre 193 y 201, Cervantes, Cerrada y Triana. ¿Alguna se ve estrecha?
 - Aceritas: rojizas en León (centro y norte), Hospital, General Franco y el este de Cantarranas; de cemento en las demás calles medidas. El ancho (35-80 cm) y el color están vistos en cada calle, pero se han puesto seguidas a los dos lados: puede haber tramos o vados donde de verdad se cortan. En Cantarranas (oeste), Menéndez Pelayo y Unión apenas se distinguen y son supuestas.
+
+## Calle Fuente, carretera del monte y letras (versión 22)
+- Calle Fuente y Almendral: el plano ponía el pretil por mitad de la calzada. Ahora va por donde se ve en la foto aérea (error probable, 1 m). La altura y la piedra del pretil son las mismas en todo el tramo; al natural cambian.
+- Junto a la casa 60 la calle queda abierta hacia el campo, sin pretil, como en 2025, con tres contenedores verdes.
+- Entre las naves 36 y 37 y las casas de enfrente se ha abierto a unos 6,8 m, retirando los dos lados por igual.
+- Fachadas del Almendral (casas 38, 40, 41, 42, 43 y 44): medidas en vistas de septiembre de 2025, con 20-40 cm de error. El tejadillo del portón de la 43 y la figura de hierro de su tapia no están puestos.
+- En un portón del Almendral pone «Peña Rosa». No se ha escrito, por si es de particulares. ¿Es una peña del pueblo o el nombre de la casa?
+- Chimeneas de bodega, cipreses y árboles del borde: sitio aproximado (1-3 m). Faltan un poste con transformador y la caseta de ladrillo del final.
+- Letras «Peñaflor de Hornija»: forma y proporciones sacadas de la foto del vecino. El tamaño (letras de 1 m, conjunto de unos 8,8 m) está calculado a ojo de cámara: puede fallar un 15 %. La J y la I estaban medio tapadas por un palé.
+- Sitio de las letras: carretera del monte, dicho por el vecino. El punto exacto dentro del jardín de la izquierda es una suposición, por las moreras, el bordillo y los molinos que se ven en la foto. ¿Están ahí? El jardín no tiene aún césped, acera ni bordillo.
+- Carretera del monte: trazada de nuevo sobre la foto aérea (error probable, 1 m). Las naves de los lados siguen lisas.
