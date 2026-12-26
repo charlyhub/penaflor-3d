@@ -274,7 +274,7 @@ co=list(cab.exterior.coords); cc=cab.centroid.coords[0]
 esp.append(dict(casa=71,pol=cab,planos=[plano(co[i],co[i+1],15.35,.42,cc) for i in range(len(co)-1)],teja='vieja',muro='sillar',vuelo=.35))
 nave=Polygon([S,T,(-13,12),(-19.2,25.2),(-20.6,28.4),(-35,21.8),(-33.1,17.9),(-29,9.8)]); p=plano(S,T,4.25,s,nave.centroid.coords[0])
 Pn=[p,(4.25*2+s*19.5-p[0],-p[1],-p[2])]; k,gx,gy=p
-port=nave.intersection(semiplano(k-4.25-s*3.6,gx,gy))
+port=nave.intersection(semiplano(k-4.25-s*5.2,gx,gy))
 esp.append(dict(casa=71,pol=nave,planos=Pn,teja='roja',muro='piedra',color='#d3d6dc',vuelo=.75,muros=nave.difference(port)))
 esp.append(dict(casa=71,pol=Polygon([S,(-29,9.8),(-28.4,10.1),(-25.75,4.75)]),planos=[(q[0]-.08,q[1],q[2]) for q in Pn],teja=None,muro='piedra',color='#d3d6dc',vuelo=0))
 esp.append(dict(casa=71,pol=Polygon([(-36,16.6),(-32.5,8.2),(-29,9.8),(-32.9,18)]),planos=[(9.2,0,0)],teja='losa',muro='sillar',vuelo=0))

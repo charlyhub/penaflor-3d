@@ -58,7 +58,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La furgoneta y los coches tapaban parte de la 169 y de la 168.
 - Jardín: tres árboles, dos farolas, dos bancos, dos papeleras, dos jardineras y la fuente, situados cruzando varias vistas (error probable: 50 cm). La altura de árboles y farolas es aproximada. La segunda jardinera se vio a medias.
 - En la foto aérea de 2023 parece haber otro árbol junto a la farola norte; en las vistas de 2025 no está. No se ha puesto.
-- La fuente es sencilla: el detalle queda para la fase 6, igual que el escudo, el reloj y las banderas del ayuntamiento.
+- El detalle de la fuente, el escudo y las banderas está hecho en la fase 6 (ver al final). Reloj: no se ve ninguno en el ayuntamiento.
 - La tapia de la 266 tiene pintadas con nombres de quintos: no se han puesto.
 - Adoquín: el dibujo de franjas claras del suelo no se ha hecho.
 
@@ -190,3 +190,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Iglesia: el pórtico coincide con unos 15 cm. La cabecera estaba mal: el Catastro dibuja la línea de los contrafuertes y el muro sur va unos 2 m más atrás. Corregidos los muros sur y este, los contrafuertes, las cornisas (13,3 y 15 m) y la ventana. El lado este y el contrafuerte del nordeste se han ajustado con la foto aérea, no con una foto de cerca.
 - El arco tapiado que se ve en el muro oeste de la cabecera y el cartel de información del pórtico no están puestos.
 - Error propio corregido: en la escuela, los faroles y algunos portones se había usado un ángulo de cámara equivocado. La escuela cambia hasta 0,8 m y los faroles hasta 6 m; cinco portones se han recolocado.
+
+## Sitios importantes (fase 6)
+- Escudo del ayuntamiento: puesto por indicación del dueño del proyecto, tal como sigue en la fachada. Tamaño y formas medidos sobre la foto de 2008; en las vistas de 2025 está igual. La cinta de las columnas y las figuras pequeñas de los cuarteles están simplificadas.
+- En la banda de debajo se lee «CASA CONSISTORIAL» y encima «AÑO» con una fecha que no se distingue. No se ha puesto ni «AÑO» ni la fecha. ¿Qué año pone?
+- Banderas: cuatro, como en 2025, sin escudos. España y Castilla y León se reconocen; la de la izquierda (roja, blanca y azul) y la de la derecha (carmesí) solo se han copiado de color. ¿Cuáles son?
+- Puerta del ayuntamiento: dos hojas con franja de cristal, como en 2025; el reparto de los tableros es aproximado. Sin poner: el arquillo de piedra sobre la puerta.
+- Iglesia, fondo del pórtico: antes estaba a 3,6 m; cruzando la foto con una vista de 2025 sale a unos 5,2 m (puede fallar 40 cm). La portada interior se ve entre rejas: su sitio y altura están medidos, los adornos son aproximados.
+- Rejas: barrotes, travesaños y fila de aros según la vista; el dibujo exacto de las volutas de la cancela es aproximado. Zapatas y canecillos, sin su talla.
+- Fuente de la plaza: un solo caño y pila de frente curvo, como en 2025. Lo hondo de la pila es aproximado.
+- Siguen sin poner: el arco tapiado de la cabecera, el cartel del pórtico y el contenedor junto a la iglesia.

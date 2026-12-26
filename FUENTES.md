@@ -37,3 +37,4 @@
 - Triana y tapias del sur: unas 30 vistas de Street View (septiembre de 2025; el final de Triana, de julio de 2013; calle Cerrada, de 2012), solo para mirar y medir, y foto aérea PNOA del IGN.
 - Faroles y aceras: unas 45 vistas de Street View de septiembre de 2025 (dos, de 2012), solo para mirar y medir.
 - Fase 5: las dos fotos de Wikimedia, usadas para calcular desde dónde se hicieron y medir sobre ellas; no aparecen en el paseo. Tres vistas de Street View del ayuntamiento y tres de la iglesia (septiembre de 2025), solo para mirar.
+- Fase 6: las dos fotos de Wikimedia, para medir el escudo, el remate y el pórtico, y unas 15 vistas de Street View de septiembre de 2025 (ayuntamiento, fuente, plaza e iglesia), solo para mirar y medir. El escudo es un dibujo propio.
