@@ -28,7 +28,8 @@ for f in FN:                                         # las esquinas de cada fich
         for e in 'ab':
             q=min(ve,key=lambda p:math.dist(p,f[e]))
             if math.dist(q,f[e])<.15: f[e]=[round(q[0],3),round(q[1],3)]
-for n_,x_,y_,z_ in json.loads((R/'datos/faroles.json').read_text(encoding='utf-8'))['faroles']:
+FAR=json.loads((R/'datos/faroles.json').read_text(encoding='utf-8'))
+for n_,x_,y_,z_ in FAR['faroles']:
     f=min((f for f in F['paredes']+FN if f['casa']==n_),key=lambda f:LineString([f['a'],f['b']]).distance(Point(x_,y_))); f.setdefault('faroles',[]).append([round(max(.25,LineString([f['a'],f['b']]).project(Point(x_,y_))),2),z_])
 AJ=json.loads((R/'datos/ajustes.json').read_text(encoding='utf-8'))['retirar']
 def mueve(x,y):                                      # calles que el plano dibuja demasiado estrechas
@@ -355,9 +356,21 @@ aceras=unary_union([LineString([a,b]).buffer(w,cap_style=2) for a,b,w in [((-.6,
 ancho=[g for g in pols(calle.buffer(-6.3).buffer(6.8)) if g.centroid.distance(Point(60,-60))<75 and g.area>250 and g.centroid.x>5]
 PLAZA2=Polygon([(-24.5,-54.5),(-17.9,-49.2),(-5,-49.2),(14.5,-87),(10.1,-92),(4.6,-95),(-.5,-97.8),(-4.6,-97.6)])   # plaza del ayuntamiento
 plaza=calle.intersection(unary_union([Polygon([(-58,-22),(-2,-22),(-2.5,9),(-1.5,16),(-14,13),(-34,15),(-37,30),(-62,22)]),PLAZA2]+ancho)).difference(aceras)
-losas=unary_union([LineString([f['a'],f['b']]).buffer(.42 if any(LineString([j['a'],j['b']]).buffer(3.5).contains(LineString([f['a'],f['b']])) for j in AJ) else 1.05,cap_style=2) for f in FN if min(f['a'][0],f['b'][0])>-19 and f['casa'] not in (107,) or f['casa']==107 and f['a'][0]>73]).intersection(calle).difference(aceras.buffer(.05)).buffer(-.03).buffer(.03)
+_tb=todos.boundary; _bd=STRtree(pols(todos)); _pt=pols(todos)
+def libre_(f):                                       # ancho de la calle delante de una fachada
+    a,b=f['a'],f['b']; l=math.dist(a,b); n=f['n']; v=[]
+    for t in (.2,.5,.8):
+        x,y=a[0]+(b[0]-a[0])*t+n[0]*.4,a[1]+(b[1]-a[1])*t+n[1]*.4; k=LineString([(x,y),(x+n[0]*14,y+n[1]*14)]); w=[_pt[q].intersection(k).distance(Point(x,y)) for q in _bd.query(k) if _pt[q].intersects(k)]; v.append(min(w,default=14)+.4)
+    return sorted(v)[1]
+MAYOR=LineString([(-62,-66),(-30,-54),(0,-42),(15,-34)]).buffer(7)     # el primer tramo de la calle Mayor tambien tiene acera
+def acera_(f):
+    if any(LineString([j['a'],j['b']]).buffer(3.5).contains(LineString([f['a'],f['b']])) for j in AJ): return .42
+    return .38 if libre_(f)<5.4 else 1.05              # en las calles estrechas solo hay un bordillo
+FT=[(f,acera_(f)) for f in FN if f['casa']==107 and f['a'][0]>73 or f['casa']!=107 and (min(f['a'][0],f['b'][0])>-19 or MAYOR.contains(LineString([f['a'],f['b']])))]
+rosa=LT.buffer(5.5,single_sided=True).intersection(calle).difference(SINS); rosa=unary_union([g for g in pols(rosa.intersection(Polygon([pmuro(17,1),pmuro(86,1),pmuro(86,-6),pmuro(17,-6)]).buffer(1))) if g.area>3])   # pavimento rosado de Triana
+losas=unary_union([LineString([f['a'],f['b']]).buffer(w,cap_style=2) for f,w in FT]).intersection(calle).difference(aceras.buffer(.05)).difference(unary_union([rosa,SINS]).buffer(.02)).buffer(-.03).buffer(.03)
 losas=unary_union([g for g in pols(losas) if g.area>.8])
-resto=calle.difference(plaza)
+resto=calle.difference(unary_union([plaza,rosa]))
 MOB=json.loads((R/'datos/mobiliario.json').read_text(encoding='utf-8'))
 cesped=unary_union([Polygon(q) for q in MOB['cesped']]); enlosado=unary_union([Polygon(q) for q in MOB['enlosado']]).difference(cesped); terrizo=unary_union([Polygon(q) for q in MOB['tierra']]).intersection(calle)
 PQ=json.loads((R/'datos/parque.json').read_text(encoding='utf-8')); LS=lambda l,w:unary_union([LineString(q).buffer(w,cap_style=2) for q in l])
@@ -369,7 +382,7 @@ OBSP=unary_union([LS(PQ['murete'],.25),LS(PQ['setos'],.45),LS(PQ['barandilla'],.
 suelto=unary_union([cesped,enlosado,terrizo,parque])
 def giro_(x,y,g,l,a):
     c_,s_=math.cos(math.radians(g)),math.sin(math.radians(g)); return Polygon([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in ((-l,-a),(l,-a),(l,a),(-l,a))])
-OBS=unary_union([OBSP,OBST]+[Point(q[:2]).buffer(.22,quad_segs=2) for q in json.loads((R/'datos/escuela.json').read_text(encoding='utf-8'))['postes']]+[giro_(*q[:3],.85,.28) for q in PQ['bancos']]+[Point(q[0],q[1]).buffer(q[2]+.15,quad_segs=3) for q in MOB['mirador']]+[Point(-103.2,-197.5).buffer(1.15,quad_segs=4)]+[Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
+OBS=unary_union([OBSP,OBST]+[Point(q[:2]).buffer(.2,quad_segs=2) for q in FAR['postes']]+[Point(q[:2]).buffer(.22,quad_segs=2) for q in json.loads((R/'datos/escuela.json').read_text(encoding='utf-8'))['postes']]+[giro_(*q[:3],.85,.28) for q in PQ['bancos']]+[Point(q[0],q[1]).buffer(q[2]+.15,quad_segs=3) for q in MOB['mirador']]+[Point(-103.2,-197.5).buffer(1.15,quad_segs=4)]+[Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
 solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F['quitar']]]).difference(todos)
 patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
 cerca_=unary_union([casco,calle]).buffer(45)
@@ -398,7 +411,7 @@ def malla(nom,g,paso=G):                             # se corta con la cuadricul
                     out+=[[round(v,2) for u in t for v in (u[0],u[1],H(*u))] for t in T]
     print('suelo',nom,len(out),'triangulos, area',round(ar),'de',round(g.area)); return out
 import gzip,base64
-suelo={k:malla(k,g.difference(SINS)) for k,g in dict(parque=psu,cancha=pca,caucho1=unary_union([pcu[0],pev]),caucho2=pcu[1],bascula=pba,jardin=pja,cesped=cesped,enlosado=enlosado,terrizo=terrizo,plaza=plaza.difference(suelto),cemento=unary_union([pes.difference(pev),resto.difference(suelto),LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,losas=losas,solar=solar,asfalto=camino['asfalto'],empedrado=camino['empedrado'],camino=camino['tierra'],prado=prado,orilla=borde_,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
+suelo={k:malla(k,g.difference(SINS)) for k,g in dict(parque=psu,cancha=pca,caucho1=unary_union([pcu[0],pev]),caucho2=pcu[1],bascula=pba,jardin=pja,cesped=cesped,enlosado=enlosado,terrizo=terrizo,plaza=plaza.difference(suelto),rosa=rosa,cemento=unary_union([pes.difference(pev),resto.difference(suelto),LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6).difference(plaza)]),acera=aceras,losas=losas,solar=solar,asfalto=camino['asfalto'],empedrado=camino['empedrado'],camino=camino['tierra'],prado=prado,orilla=borde_,campo=unary_union([campo,patios]).difference(LineString([(-1,7.5),(12.6,-28.7),(-2,-40.3)]).buffer(.6))).items()}
 J=lambda g:[[[[round(a,2),round(b,2)] for a,b in r.coords[:-1]] for r in [q.exterior,*q.interiors]] for q in pols(g)]
 # arboledas: manchas oscuras de la foto aerea a menos de 75 m de un camino de los alrededores
 ch=cv2.GaussianBlur(cv2.resize(FO,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),1.5); hs=cv2.cvtColor(ch,cv2.COLOR_BGR2HSV); mk=((hs[...,2]<84)&(hs[...,0]>25)).astype(np.uint8)
@@ -471,7 +484,7 @@ for j in range(1,ny-1):
         if rot[j,i]:
             v=[a for a in rot[j-1:j+2,i-1:i+2].ravel() if a]; m_=max(set(v),key=v.count); fil[j,i]=m_ if v.count(m_)>=5 else rot[j,i]
 nombres={'x':gx,'y':gy,'p':gp,'nx':nx,'ny':ny,'n':NOM,'d':base64.b64encode(fil.tobytes()).decode()}
-(R/'datos/escena.json').write_text(json.dumps({'parque':PQ,'triana':{k:v for k,v in TRI.items() if k[0]!='_' and k!='fuente'},'escuela':ESC,'cierres':{'muros':TPS['muros'],'arboles':TPS['arboles']},'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel,'bajada':{**BJ,'silos':SILOS,'bosque':BOSQUE,'zE':round(zE,2),'ejes':[[w,[[round(v,2) for v in e.interpolate(u).coords[0]] for u in np.linspace(0,e.length,max(2,int(e.length/2.5)))]] for n,k,w,e in EJES if k=='asfalto' and n!='carretera'],'zp':round(ZP,2),'z':[J(e.buffer(w/2,cap_style=2)) for n,k,w,e in EJES],'esc':[[*[round(v,2) for v in e_.interpolate(u).coords[0]],*[round(v,3) for v in np.array(e_.interpolate(u+.5).coords[0])-np.array(e_.interpolate(u-.5).coords[0])]] for n,k,w,e_ in EJES[:1] for u in np.arange(e_.project(Point(9,BJ['escalones'][0])),e_.project(Point(0,BJ['escalones'][1])),BJ['escalones'][2])]}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+(R/'datos/escena.json').write_text(json.dumps({'parque':PQ,'luces':{k:FAR[k] for k in('brazos','postes')},'triana':{k:v for k,v in TRI.items() if k[0]!='_' and k!='fuente'},'escuela':ESC,'cierres':{'muros':TPS['muros'],'arboles':TPS['arboles']},'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel,'bajada':{**BJ,'silos':SILOS,'bosque':BOSQUE,'zE':round(zE,2),'ejes':[[w,[[round(v,2) for v in e.interpolate(u).coords[0]] for u in np.linspace(0,e.length,max(2,int(e.length/2.5)))]] for n,k,w,e in EJES if k=='asfalto' and n!='carretera'],'zp':round(ZP,2),'z':[J(e.buffer(w/2,cap_style=2)) for n,k,w,e in EJES],'esc':[[*[round(v,2) for v in e_.interpolate(u).coords[0]],*[round(v,3) for v in np.array(e_.interpolate(u+.5).coords[0])-np.array(e_.interpolate(u-.5).coords[0])]] for n,k,w,e_ in EJES[:1] for u in np.arange(e_.project(Point(9,BJ['escalones'][0])),e_.project(Point(0,BJ['escalones'][1])),BJ['escalones'][2])]}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
 from collections import Counter
 print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))

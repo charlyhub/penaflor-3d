@@ -428,7 +428,7 @@ function salvador(g, H) {
 export function mundo(E, mats, H) {
   const g = new T.Group(), arriba = new T.Vector3(0, 1, 0)
   const gi = .355, giro = q => [q[0] * Math.cos(gi) + q[1] * Math.sin(gi), q[1] * Math.cos(gi) - q[0] * Math.sin(gi)]
-  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['asfalto', .02, 'cemento', '#a9adb5'], ['empedrado', .03, 'adoquin', '#efe3cb'], ['camino', .02, 'tierra', '#efe6d2'], ['prado', 0, 'hierba', '#b9d08e'], ['orilla', .06, 'cemento', '#f6efe2'], ['parque', .1, 'losetas', '#ffffff'], ['cancha', .1, 'cemento', '#d8b5a4'], ['caucho1', .11, 'cemento', '#5d8a80'], ['caucho2', .11, 'cemento', '#6f9f74'], ['bascula', .03, 'cemento', '#eceae6'], ['jardin', .3, 'cemento', '#efe6d4'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
+  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['rosa', .01, 'losetas', '#f2b9b0'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['asfalto', .02, 'cemento', '#a9adb5'], ['empedrado', .03, 'adoquin', '#efe3cb'], ['camino', .02, 'tierra', '#efe6d2'], ['prado', 0, 'hierba', '#b9d08e'], ['orilla', .06, 'cemento', '#f6efe2'], ['parque', .1, 'losetas', '#ffffff'], ['cancha', .1, 'cemento', '#d8b5a4'], ['caucho1', .11, 'cemento', '#5d8a80'], ['caucho2', .11, 'cemento', '#6f9f74'], ['bascula', .03, 'cemento', '#eceae6'], ['jardin', .3, 'cemento', '#efe6d4'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
     const q = [0, 3, 6].map(i => [t[i], t[i + 1], t[i + 2]]), uv = k === 'campo' ? q.map(p => [(p[0] + 680) / 1800, (p[1] + 500) / 1400]) : ['plaza', 'acera', 'enlosado'].includes(k) ? q.map(giro) : q
     const p = q.map(v => V(v[0], v[1], v[2] + z)), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); tri(mt, p, n, uv, c)
   }
@@ -436,7 +436,7 @@ export function mundo(E, mats, H) {
   // valle alrededor, con menos detalle
   { const P = 25, X = -1450, Y = 1720, m = {}
     for (const t of E.suelo.campo) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
-    for (const k of ['plaza', 'cemento', 'enlosado', 'cesped', 'terrizo', 'asfalto', 'empedrado', 'camino', 'prado', 'orilla']) for (const t of E.suelo[k]) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
+    for (const k of ['plaza', 'cemento', 'rosa', 'enlosado', 'cesped', 'terrizo', 'asfalto', 'empedrado', 'camino', 'prado', 'orilla']) for (const t of E.suelo[k]) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
     const lleno = (i, j) => m[i + ',' + j], junto = (i, j, n) => { for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (lleno(i + a, j + b)) return true; return false }
     const pieza = (c, d, t, baja, faldon) => {
       const q = [[c, d], [c + t, d], [c + t, d - t], [c, d - t]], z = q.map(v => H(...v) - baja), uv = q.map(v => [(v[0] + 1480) / 3200, (v[1] + 1450) / 3200]), p = q.map((v, k) => V(v[0], v[1], z[k])), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); cuad('lejos', p, n, uv)
@@ -477,7 +477,9 @@ export function mundo(E, mats, H) {
     for (const [a, b, z0, z1] of [[.18, .36, 1.15, 2.95], [1.72, 1.9, 1.15, 2.95], [.18, 1.9, 2.77, 2.95], [.18, 1.9, 1.05, 1.2]]) caja(v, 'revoco_blanco', a, b, z0, z1, 0, .4)
     caja(v, 'vidrio', .36, 1.72, 1.2, 2.77, 0, .365, '#262d31'); for (let z = 1.7; z < 2.75; z += .055) caja(v, 'liso', .37, 1.71, z, z + .05, .365, .385, '#4a342b'); caja(v, 'liso', 1.01, 1.07, 1.2, 1.7, .365, .385, '#5a3a28')
   }
-  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); triana(g, E.triana, H); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
+  mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); triana(g, E.triana, H); for (const [x, y, h, a, b] of E.luces.brazos) farola(x, y, H(x + a * .5, y + b * .5) + h, [a, b])
+  for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : .13, c, mt === 'madera' ? 8 : 4); farola(x, y, z + h - 1.4, [a, b]) }
+  salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; g.add(me) }
   lotes = {}
   return g

@@ -170,9 +170,17 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El plano del relieve mezclaba las dos calles en una cuesta llana. Ahora la de arriba pasa por delante de las casas 302 a 309 y la de abajo va hasta 2,8 m más baja, con el muro de piedra y el remate de bloque entre las dos. El desnivel está calculado con las hiladas de bloque y la altura de la cámara: puede fallar 50 cm.
 - El trazado del muro sale de la foto aérea y cinco puntos de vista. Las escaleras: se ven las dos, pero su largo y número de peldaños son aproximados.
 - El tramo de ladrillo junto a la 302 y el final de la calle de abajo solo se ven en imágenes de 2013. El suelo más allá de ese final es aproximado.
-- Sin poner: la puerta pequeña que hay en el muro, el pavimento rosado de la calle de arriba, los postes y los cables.
+- El pavimento rosado de la calle de arriba está puesto. Sin poner: la puerta pequeña que hay en el muro, los postes y los cables.
 
 ## Tapias y portones del sur (fase 4)
 - Hechos según las vistas de 2025: junto a 284, 285, 210, 299, 297, 209, 214, 225, 317, 201, 261, 256-257, 243, 173, 258 y 242. El de la 222 (calle Cerrada) se ve en una imagen de 2012.
 - Colocados a ojo, por verse muy de cerca: los portones de la 299, 297, 209, 214, 256 y 173.
 - No se han puesto pintadas ni rótulos en las tapias, ni la puerta tapiada de la 242.
+
+## Faroles y aceras (fase 4)
+- Faroles de forja: ocho más en la calle Mayor y su entrada a la plaza del Cristo. Farolas modernas de pared: trece, repartidas por el pueblo; y tres postes con farola (dos en la plaza de Santa María, uno en Mayor). Puestos cruzando una vista con el plano: su sitio puede fallar 1 m; la altura (4,6 a 5 m) es la habitual, no medida en cada uno.
+- Los postes de la plaza de Santa María y el de Mayor tienen un error mayor, de unos 2 m.
+- No están todos: faltan los que no se veían bien desde la calle, y las calles Fuente (oeste), San Juan, Unión y Cerrada se han mirado solo en parte.
+- Aceras: en las calles de menos de 5,4 m se ha puesto solo un bordillo de unos 40 cm; en las demás, acera de 1 m. Se ha comprobado con unas 40 vistas, no casa por casa.
+- Sin poner: contenedores, señales de tráfico, cables, terraza del bar y arquetas. En las calles vistas no hay más bancos ni papeleras que los ya puestos.
+
