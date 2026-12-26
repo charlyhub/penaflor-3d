@@ -126,7 +126,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El trazado de los caminos sale de la foto aérea y las cuestas del relieve oficial, que tiene un punto cada 5 m. El borde de los caminos se ha allanado.
 - Bajada directa: el empedrado y los escalones se ven en una panorámica de diciembre de 2022, desde abajo. El número de escalones y su separación son supuestos. La parte alta puede ser de cemento.
 - Piscina: los dos vasos, el seto y los edificios están situados con la foto aérea. No se ha visto a pie de calle: alturas, puerta y fachadas son supuestas. Al sur hay una pista que no está hecha.
-- Torre redonda junto a la bajada: la altura (10 m) es aproximada. ¿Qué es? No se le ha puesto nombre. Tampoco está el lienzo de muro antiguo con la placa que hay cerca.
+- Torre redonda junto a la bajada: unos 13 m, medida en las fotos del vecino (diciembre de 2026). ¿Qué es? No se le ha puesto nombre. Tampoco está el lienzo de muro antiguo con la placa que hay cerca.
 - Bodegas: el Catastro solo tiene una «Bajada de las Bodegas» en la punta suroeste y no dibuja ninguna. En la foto aérea y en Street View no se distinguen las entradas. No se han inventado: falta que alguien diga dónde están.
 - Eras: solo la grande de la salida, con su muro. Falta saber si son esa o también otras.
 - Nave de cereales: el nombre no aparece en el modelo. Se ha tomado como tal la de los silos (385), en la carretera que sale hacia el nordeste, porque la empresa figura en esa carretera. La altura de los silos (9 m) es supuesta. Faltan la torre elevadora, la valla roja y el portón.
@@ -233,3 +233,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Letras «Peñaflor de Hornija»: forma y proporciones sacadas de la foto del vecino. El tamaño (letras de 1 m, conjunto de unos 8,8 m) está calculado a ojo de cámara: puede fallar un 15 %. La J y la I estaban medio tapadas por un palé.
 - Sitio de las letras: carretera del monte, dicho por el vecino. El punto exacto dentro del jardín de la izquierda es una suposición, por las moreras, el bordillo y los molinos que se ven en la foto. ¿Están ahí? El jardín no tiene aún césped, acera ni bordillo.
 - Carretera del monte: trazada de nuevo sobre la foto aérea (error probable, 1 m). Las naves de los lados siguen lisas.
+
+## Ronda de Sanchuelo, paseo de las bodegas y casa 82 (versión 23)
+- Todo sale de nueve fotos del vecino (diciembre de 2026), midiendo cinco de ellas a la vez contra el plano: el error es de 0,5-1 m en el sitio y de 10-20 cm en puertas y ventanas.
+- Casa 82: el Catastro dibuja un entrante que ya no existe. Se ha puesto la fachada recta de la foto, de 11,3 m. La planta de arriba se deja sin nada en los lados que no se ven.
+- Casa de piedra de al lado (72): la esquina se ha llevado a donde está en las fotos; el hueco entre las dos casas tiene un fondo supuesto de 2,6 m. No se ha puesto el aire acondicionado, antenas ni cables.
+- Casa de ladrillo del cruce (38): soportal, terraza y ventanas según la foto. Faltan las chimeneas de forja, los escalones del soportal y la farola.
+- Paseo de abajo: ancho 2,2 m; queda alrededor de 1,1 m por debajo de la calle. Cuatro puertas, cuatro poyos, tres farolas y una columna redonda, vistos en las fotos. La tercera farola y la columna pequeña del fondo, con 2-3 m de error.
+- Bodega Elías: las fotos no dicen cuál de las cuatro puertas es. No se ha escrito el nombre en ningún sitio, por si es de una persona. ¿Es la primera, la de la reja con candado? ¿Quieres que se vea el nombre?
+- De la escalera hacia la torre solo se ha visto la foto aérea: el muro sigue, pero su altura, el hueco por donde sube la escalera a la calle y la forma de la caseta son aproximados.
+- El dibujo del suelo empedrado es propio e imita el de las fotos; las piedras no son una a una las de verdad.
+- Los árboles tienen hoja (el paseo está ambientado en septiembre) y su sitio sale de la foto aérea de 2023.
+- La placa «Ronda de Sanchuelo» no está puesta en la fachada. El nombre sí aparece al pasar.

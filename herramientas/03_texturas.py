@@ -77,3 +77,7 @@ guarda('tierra',C(168,152,122)*(.7+.3*grano[...,None]+.25*suave[...,None]),grano
 tb=(xx*6/N).astype(int); v=cv2.resize(np.random.default_rng(10).random((12,N),np.float32),(N,N)); v=cv2.GaussianBlur(v,(0,0),1); jt=np.clip(np.minimum((xx*6/N)%1,1-(xx*6/N)%1)*N/6/3,0,1)
 guarda('madera',C(214,206,198)*(.62+.45*v[...,None])*(.4+.6*jt[...,None])*(.92+.14*np.random.default_rng(11).random(6)[tb][...,None]),v*.8+jt*1.2,2.4)
 w=np.sin(xx*2*np.pi*16/N); guarda('chapa',C(226,228,230)*(.86+.1*w[...,None]+.06*man[...,None]),w*1.6,3)
+# empedrado de cantos sueltos en mortero de arena, 2.6 m por lado (paseo bajo la Ronda de Sanchuelo)
+b,k,n=piedras(7,13,.62,1.75,77); r=np.random.default_rng(78); hol=(15+9*r.random(n))[k]; m=np.clip((b-hol)/5,0,1); cen=ruido(5,10,79)
+pal=np.array([[104,98,84],[122,114,98],[92,90,82],[140,124,100],[112,110,104],[128,108,84]],np.float32); ton=pal[r.integers(0,len(pal),n)]*(.88+.24*r.random((n,1)))
+guarda('canto',(ton[k]*(.72+.42*grano[...,None])*(.86+.28*cen[...,None]))*m[...,None]+C(196,176,146)*(.88+.2*grano[...,None])*(1-m[...,None]),m**.6*1.1+grano*.4,3.4)

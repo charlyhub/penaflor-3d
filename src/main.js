@@ -12,8 +12,17 @@ const FN = E.fino, FI = (() => { const d = new Int16Array(bytes(FN.d).buffer), o
 const H0 = (x, y) => { let u = x - FN.x, v = FN.y - y; const i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > FN.nx - 2 || j > FN.ny - 2) return Hg(x, y); u -= i; v -= j; const k = j * FN.nx + i; return ((FI[k] * (1 - u) + FI[k + 1] * u) * (1 - v) + (FI[k + FN.nx] * (1 - u) + FI[k + FN.nx + 1] * u) * v) / 100 }
 // calle Triana en dos alturas: la de abajo queda por debajo del muro (igual en herramientas/04_escena.py)
 const TR = E.triana, TS = []; { let s = 0; TR.muro.forEach((a, i) => { const b = TR.muro[i + 1]; if (!b) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); TS.push([a, b, l, s]); s += l }) }
+// paseo bajo la Ronda de Sanchuelo (igual en herramientas/04_escena.py)
+const RO = E.ronda, cercaR = (L, x, y) => { let m = null; for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))), d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); if (!m || d < m[0] - 1e-9) m = [d, (y - a[1]) * dx - (x - a[0]) * dy, i, t] } return m }
+const Hr = (x, y, z) => {
+  if (cercaR(RO.muro, x, y)[1] <= 0) return z
+  const { a, b, c, ancho } = RO.escalera, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, u = (x - a[0]) * tx + (y - a[1]) * ty, d = -(x - a[0]) * ty + (y - a[1]) * tx
+  const [, , i, t] = cercaR(RO.eje, x, y), p = RO.eje[i][2] * (1 - t) + RO.eje[i + 1][2] * t; if (u > .03 && u < (c[0] - a[0]) * tx + (c[1] - a[1]) * ty + .02 && d < ancho - .03) { const k = Math.min(1, u / l); return p * (1 - k) + H0(...b) * k }
+  const n = cercaR(RO.borde, x, y); let q = n[1] > 0 ? Math.min(1, n[0] / 4.5) : 0; q = q * q * (3 - 2 * q); return p * (1 - q) + z * q
+}
 const H = (x, y) => {
-  const z = H0(x, y); if (!(x > 60 && x < 215 && y > -190 && y < -40)) return z
+  const z = H0(x, y); if (x > -32 && x < 48 && y > 86 && y < 148) return Hr(x, y, z)
+  if (!(x > 60 && x < 215 && y > -190 && y < -40)) return z
   let d = 1e9, s, la, D; for (const [a, b, l, s0] of TS) { const tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, q = Math.max(0, Math.min(l, (x - a[0]) * tx + (y - a[1]) * ty)), e = Math.hypot(x - a[0] - tx * q, y - a[1] - ty * q); if (e < d - 1e-9) { d = e; s = s0 + q; la = (x - a[0]) * ty - (y - a[1]) * tx; D = a[2] + (b[2] - a[2]) * q / l } }
   if (la <= 0 || d > 45) return z
   for (const [e0, an, e1] of TR.escaleras) if (d < TR.ancho_escalera - .03 && s > e0 + .03 && s < e1 - .03) return z - D * Math.max(0, Math.min(1, (s - e0 - an) / (e1 - e0 - an)))

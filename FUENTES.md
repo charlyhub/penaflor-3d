@@ -42,3 +42,4 @@
 - Versión 20, faroles y Bar Hornija: unas 60 vistas de Street View (casi todas de septiembre de 2025; Cerrada y parte de Rafael Cavestany, de 2012; final de Triana, de 2013), solo para mirar y medir.
 - Versión 21, anchos de calle y aceritas: unas 30 vistas de Street View (casi todas de septiembre de 2025; La Salud, de 2013; General Franco, de 2012 en una de ellas), solo para mirar y medir.
 - Versión 22, calle Fuente, Almendral y carretera del monte: foto aérea PNOA del IGN y unas 30 vistas de Street View de septiembre de 2025, solo para mirar y medir. Letras del pueblo: foto hecha por el vecino; solo se ha medido sobre ella, no aparece en el paseo.
+- Versión 23, Ronda de Sanchuelo, paseo de las bodegas, casas 82, 72 y 38 y torre: nueve fotos hechas por el vecino en diciembre de 2026, usadas solo para medir y mirar (no aparecen en el paseo), y foto aérea PNOA del IGN. Textura de empedrado propia, dibujada por ordenador.

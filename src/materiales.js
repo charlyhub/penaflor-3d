@@ -8,6 +8,7 @@ const D = {
   revoco_salmon: ['revoco', '#ecc9a6', 3, 3, .6, 1], revoco_rojo: ['revoco', '#b4746a', 3, 3, .8, 1], arido: ['arido', '#f6ede2', 1.1, 1.1, 1, 1], adobe: ['adobe', '#ffffff', 3.4, 3.4, 1, 1],
   g_adobe: ['adobe', '#f0e6d6', 4, 4, .8, 1], g_crema: ['revoco', '#e4dac2', 3, 3, .5, 1], g_claro: ['revoco', '#ddd6c8', 3, 3, .5, 1], g_ocre: ['revoco', '#dfc8a4', 3, 3, .5, 1], g_gris: ['revoco', '#bdb5a8', 3, 3, .5, 1],
   t_vieja: ['teja', '#f2e2cc', 1.72, 2.3, 1, .95], t_roja: ['teja', '#f2b69c', 1.72, 2.3, 1, .9], t_gris: ['teja', '#cfc4b4', 1.72, 2.3, 1, .95], t_uralita: ['chapa', '#a9a8a2', 1.6, 1.6, 1, .95], t_losa: ['sillar', '#cfc8b8', 3, 3, .5, 1],
+  canto: ['canto', '#ffffff', 2.6, 2.6, 1, .95],
   adoquin: ['adoquin', '#ffffff', 1.75, 1.75, .8, .92], cemento: ['cemento', '#ffffff', 5, 5, .7, .95], baldosa: ['baldosa', '#ffffff', 1.6, 1.6, .7, .9], tierra: ['tierra', '#ffffff', 4, 4, 1, 1],
   piedra_blanca: ['piedra', '#ffffff', 1.9, 1.9, .7, .95], losa: ['sillar', '#e6dfd2', 2.4, 2.4, .6, .95], hierba: ['arido', '#84b45a', .9, .9, 1, 1],
   losetas: ['sillar', '#ccd3e2', 1.7, 1.7, .35, .95],
