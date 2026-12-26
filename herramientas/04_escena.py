@@ -507,6 +507,11 @@ rojas=_bajo(rojas)
 _rz=calle.intersection(unary_union([LineString([(-21.7,84.7),(-12,90.4),(-8.65,92.3),(12.3,104.5),(15.6,105.9),(28.7,116.2)]).buffer(1.15),ENTR])); rojas=unary_union([rojas,_bajo(_rz)]).buffer(.01).buffer(-.01)
 losas=unary_union([losas.difference(unary_union(_zt)),_bajo(unary_union([g for g in pols(unary_union(_za['gris']).difference(_q).buffer(-.03).buffer(.03)) if g.area>.3]))]).difference(rojas.buffer(.02)).buffer(-.03).buffer(.03)
 losas=unary_union([g for g in pols(losas) if g.area>.3])
+# acera del polideportivo: gris delante de los ventanales y de baldosa roja delante del porche y al empezar Cantarranas
+_cv=np.array(PL['acera'][:-3]); 
+for _ in range(3): _cv=np.vstack([_cv[:1],np.stack([_cv[:-1]*.75+_cv[1:]*.25,_cv[:-1]*.25+_cv[1:]*.75],1).reshape(-1,2),_cv[-1:]])
+_ac=Polygon([tuple(q) for q in _cv]+PL['acera'][-3:]).buffer(0).intersection(calle); _rj=_ac.intersection(Polygon([lpol(PL['acera_roja_desde'],2),lpol(PL['acera_roja_desde'],-8),lpol(25,-8),lpol(25,16),lpol(PL['acera_roja_desde'],16)])); _lim=_ac.buffer(.05)
+rojas=unary_union([rojas.difference(_lim),*[g for g in pols(_rj) if g.area>.3]]); losas=unary_union([losas.difference(_lim),*[g for g in pols(_ac.difference(_rj.buffer(.01))) if g.area>.3]])
 resto=calle.difference(unary_union([plaza,rosa]))
 MOB=json.loads((R/'datos/mobiliario.json').read_text(encoding='utf-8'))
 cesped=unary_union([Polygon(q) for q in MOB['cesped']]); enlosado=unary_union([Polygon(q) for q in MOB['enlosado']]).difference(cesped); terrizo=unary_union([Polygon(q) for q in MOB['tierra']]).intersection(calle)
@@ -521,7 +526,7 @@ def giro_(x,y,g,l,a):
     c_,s_=math.cos(math.radians(g)),math.sin(math.radians(g)); return Polygon([(x+u*c_-v*s_,y+u*s_+v*c_) for u,v in ((-l,-a),(l,-a),(l,a),(-l,a))])
 _B=MOB['bar'];_l=math.dist(_B['a'],_B['b']);_t=((_B['b'][0]-_B['a'][0])/_l,(_B['b'][1]-_B['a'][1])/_l);_pb=lambda q:Point(_B['a'][0]+_t[0]*q[0]+_t[1]*q[1],_B['a'][1]+_t[1]*q[0]-_t[0]*q[1])
 OBSB=[_pb(q).buffer(r,quad_segs=2) for k,r in (('barriles',.32),('mesas',.42),('sillas',.27),('pilas',.3)) for q in _B[k]]+[_pb(_B['mesas_apiladas']).buffer(.38,quad_segs=2)]+[Point(q[:2]).buffer(.2,quad_segs=2) for q in FAR['forja_suelta'] if len(q)>5]
-OBS=unary_union([OBSP,OBST]+OBSB+[Point(q[:2]).buffer(.2,quad_segs=2) for q in FAR['postes']]+[Point(q[:2]).buffer(.22,quad_segs=2) for q in json.loads((R/'datos/escuela.json').read_text(encoding='utf-8'))['postes']]+[giro_(*q[:3],.85,.28) for q in PQ['bancos']]+[Point(q[0],q[1]).buffer(q[2]+.15,quad_segs=3) for q in MOB['mirador']]+[Point(-103.2,-197.5).buffer(1.15,quad_segs=4)]+[Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q,.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
+OBS=unary_union([OBSP,OBST]+OBSB+[Point(q[:2]).buffer(.2,quad_segs=2) for q in FAR['postes']]+[Point(q[:2]).buffer(.22,quad_segs=2) for q in json.loads((R/'datos/escuela.json').read_text(encoding='utf-8'))['postes']]+[giro_(*q[:3],.85,.28) for q in PQ['bancos']]+[Point(q[0],q[1]).buffer(q[2]+.15,quad_segs=3) for q in MOB['mirador']]+[Point(-103.2,-197.5).buffer(1.15,quad_segs=4)]+[Point(q[0],q[1]).buffer(.16,quad_segs=2) for k in('arboles','farolas','papeleras') for q in MOB[k]]+[giro_(*q[:3],.85,.28) for q in MOB['bancos']]+[giro_(*q,.6,.75) for q in MOB['fuentes']]+[giro_(*q,.75,.22) for q in MOB['jardineras']]+[giro_(*q[:3],q[3],q[4]) for q in MOB['estribos']])
 solar=unary_union([g for r,g in PAR if r in [c['ref'] for c in C if c['n'] in F['quitar']]]).difference(todos)
 patios=unary_union([casco,todos.buffer(.3)]).difference(calle).difference(solar)
 cerca_=unary_union([casco,calle]).buffer(45)

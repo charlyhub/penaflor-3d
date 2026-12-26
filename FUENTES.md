@@ -46,3 +46,4 @@
 - Versión 25, tejados y acabados: color y tipo de cubierta calculados con la foto aérea PNOA del IGN de 2023, que ya estaba en la carpeta. Texturas de teja, cumbrera, uralita, cemento y hojas propias, dibujadas por ordenador. No se ha descargado nada nuevo.
 - Versión 26, detalle de cerca: texturas de piedra, sillar, ladrillo, adobe y persiana propias, dibujadas por ordenador. No se ha consultado ni descargado nada nuevo.
 - Versión 27, polideportivo municipal: Catastro, foto aérea PNOA del IGN y siete vistas de Street View de septiembre de 2025, solo para mirar y medir. Ninguna imagen de Google está en el proyecto. La herramienta del navegador hacía copias temporales de las vistas fuera del proyecto; se borraron el 26-12-2026.
+- Versión 28, acera, banco y papelera del polideportivo: medidas de las mismas vistas de la versión 27. No se ha vuelto a mirar Street View.

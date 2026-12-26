@@ -270,4 +270,6 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Puertas: tamaño y sitio medidos; se ven oscuras en la foto. En la foto la de la plaza tenía una hoja abierta; aquí están cerradas. Los tiradores son aproximados. No se puede entrar.
 - Entrada de la calle Triana: el fondo del hueco y la altura de los escalones son aproximados. El porche se ve, pero no se puede subir a él.
 - Pared del oeste y parte trasera del cuerpo bajo: no vistas, van lisas.
-- Sin poner: el banco y la papelera de delante, el cartel del wifi, los contenedores y la acera de baldosa roja.
+- Banco, papelera y acera de delante (versión 28): situados con unos 30-50 cm de error. El modelo del banco y el de la papelera son los mismos que en la plaza del ayuntamiento.
+- La baldosa roja sigue por Cantarranas pegada a la nave hasta donde se veía (unos 10 m); más allá no se vio y no se ha puesto.
+- Sin poner: el cartel del wifi y los contenedores, que se mueven.
