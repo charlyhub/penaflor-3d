@@ -11,19 +11,30 @@ const TABLA = [
   [-8, '#9db4e0', 0, '#8794b8', '#666878', 1.0, [.014, .026, .072], [.055, .07, .14], '#3a425a', [.045, .052, .09], 0, 1],
   [-14, '#a9bbe0', .42, '#7f8db2', '#5a5d70', .8, [.005, .01, .03], [.02, .03, .062], '#1f273a', [.022, .027, .046], 0, 1]
 ].map(f => f.map(v => typeof v === 'string' ? new T.Color(v) : Array.isArray(v) ? new T.Vector3(...v) : v))
-const RUIDO = 'float ha(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float na(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}'
+const RUIDO = 'uniform sampler2D aRuido;float na(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(aRuido,(i+f+.5)/256.).r;}'
+const grano = (() => { const d = new Uint8Array(65536); let s = 77; for (let i = 0; i < 65536; i++) d[i] = (s = s * 16807 % 2147483647) >> 8 & 255; const t = new T.DataTexture(d, 256, 256, T.RedFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t })()
 const TECHO = `uniform highp sampler2D aTecho;uniform vec4 aZona;uniform vec2 aAlto;
 float techo(vec2 p){vec2 u=(p-aZona.xy)/aZona.zw;if(aAlto.y<=0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)return -999.;return aAlto.x-texture2D(aTecho,vec2(u.x,1.-u.y)).r*aAlto.y;}`
 const vacia = new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType); vacia.needsUpdate = true
-const U = { aAmb: { value: new T.Vector3() }, aLuces: { value: vacia }, aReja: { value: new T.Vector4(0, 0, 0, 0) }, aCielo: { value: new T.Vector3() }, aTecho: { value: vacia }, aZona: { value: new T.Vector4(0, 0, 1, 1) }, aAlto: { value: new T.Vector2() } }
+const U = { aAmb: { value: new T.Vector3() }, aLuces: { value: vacia }, aReja: { value: new T.Vector4(0, 0, 0, 0) }, aCielo: { value: new T.Vector3() }, aTecho: { value: vacia }, aZona: { value: new T.Vector4(0, 0, 1, 1) }, aAlto: { value: new T.Vector2() }, aRuido: { value: grano }, aSuelo: { value: vacia }, aZonS: { value: new T.Vector4(0, 0, 1, 1) } }
 const CELDA = 8, POR = 6, ALCANCE = 17
-const parche = (previo, holgura) => function (s, r) {
+// desgaste: humedad y polvo al pie de las paredes, chorretones, manchas grandes, sombra en los encuentros con el suelo y grano fino de cerca
+const DESGASTE = `{vec3 nq=(vec4(nonPerturbedNormal,0.)*viewMatrix).xyz;float ld=length(vViewPosition);vec2 us=(aw.xz-aZonS.xy)/aZonS.zw;
+ vec2 su=us.x>0.&&us.y>0.&&us.x<1.&&us.y<1.?texture2D(aSuelo,us).rg:vec2(-999.,0.);float hs=aw.y-su.x;vec2 wp;
+ if(abs(nq.y)<.4){wp=vec2(dot(aw.xz,normalize(vec2(-nq.z,nq.x)+1e-5)),aw.y);
+  float gr=na(wp*.21+11.)*.62+na(wp*.83+3.)*.38,ch=smoothstep(.34,.62,na(vec2(wp.x*1.9,wp.y*.17))*(.45+na(vec2(wp.x*6.3,wp.y*.4)))),ba=smoothstep(1.,.05,hs+(na(wp*1.6)-.5)*1.1)*step(-3.,hs);
+  diffuseColor.rgb*=(.87+.26*gr)*(1.-.13*ch);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.76,.7,.62),ba*.62);diffuseColor.rgb*=mix(.74,1.,smoothstep(-.05,.3,hs)+step(hs,-3.));}
+ else{wp=aw.xz;if(nq.y>.7&&hs<.8&&hs>-3.){float o=smoothstep(.06,.5,su.y);diffuseColor.rgb*=(1.-.36*o)*(.88+.24*(na(wp*.16+5.)*.6+na(wp*.71)*.4));}}
+ if(ld<11.)diffuseColor.rgb*=1.+((na(wp*41.)-.5)*.2+(na(wp*97.)-.5)*.17)*smoothstep(11.,2.5,ld);}`
+// cristales: reflejan el cielo segun se miran
+const CRISTAL = `{vec3 vd=normalize(vViewPosition),rf=(vec4(reflect(-vd,nonPerturbedNormal),0.)*viewMatrix).xyz;float fr=.07+.75*pow(1.-max(dot(nonPerturbedNormal,vd),0.),4.);float al=smoothstep(-.06,.12,rf.y+(na(aw.xz*.8+aw.y)-.5)*.1);totalEmissiveRadiance+=mix(aCielo*.16,aCielo*mix(1.,.72,rf.y),al)*fr;}`
+const parche = (previo, holgura, extra = '') => function (s, r) {
   previo?.call(this, s, r); Object.assign(s.uniforms, U)
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 aAmb,aCielo;uniform highp sampler2D aLuces;uniform vec4 aReja;${RUIDO}${TECHO}
+uniform vec3 aAmb,aCielo;uniform highp sampler2D aSuelo;uniform vec4 aZonS;uniform highp sampler2D aLuces;uniform vec4 aReja;${RUIDO}${TECHO}
 float raso(vec3 w){float s=0.;vec2 q=(vec2(na(w.xz*3.1),na(w.zx*3.7+5.))-.5)*.9;for(int i=0;i<6;i++){float a=float(i)*1.047;s+=step(techo(w.xz+q+vec2(cos(a),sin(a))*.38)-${holgura},w.y);}return s/6.;}`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-vec3 aw=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;float aMoja=0.;
+vec3 aw=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;float aMoja=0.;${extra}
 if(aAmb.y+aAmb.z>.001){vec3 nw=(vec4(nonPerturbedNormal,0.)*viewMatrix).xyz;float aire=raso(aw+nw*.1),lej=length(vViewPosition);
  aMoja=aAmb.y*mix(.35,1.,smoothstep(.3,.8,nw.y))*mix(.25,1.,aire);
  float ch=nw.y>.95&&roughness<.97?smoothstep(.66,.74,na(aw.xz*.62)*.72+na(aw.xz*2.1)*.28)*aAmb.y*aire*smoothstep(75.,30.,lej):0.;
@@ -69,9 +80,20 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
     S.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide }); R.setRenderTarget(w); R.clear(); R.render(S, c); R.setRenderTarget(null); S.overrideMaterial = null; R.shadowMap.enabled = sa; for (const [o, v] of [...oc, ...ve]) o.visible = v
     U.aTecho.value = w.depthTexture; U.aZona.value.set(X, Y, A, A); U.aAlto.value.set(y1, y1 - y0)
   }
-  const monta = (g, mats) => {
+  // altura del suelo y cercania a los edificios, en una rejilla de 62 cm
+  const mideSuelo = (E, H) => {
+    const N = 1024, A = 640, X = -200, Z = -400, k = N / A, c = Object.assign(document.createElement('canvas'), { width: N, height: N }), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, N, N); x.fillStyle = '#000'
+    for (const e of E.cuerpos) if (!e.base) for (const { g } of e.tejado) { x.beginPath(); for (const r of g) { r.forEach((p, i) => x[i ? 'lineTo' : 'moveTo']((p[0] - X) * k, (-p[1] - Z) * k)); x.closePath() } x.fill('evenodd') }
+    const px = x.getImageData(0, 0, N, N).data; let a = new Float32Array(N * N), b = new Float32Array(N * N); for (let i = 0; i < N * N; i++) a[i] = 1 - px[i * 4] / 255
+    for (let v = 0; v < 2; v++) { for (let j = 0; j < N; j++) for (let i = 1; i < N - 1; i++) { const q = j * N + i; b[q] = (a[q - 1] + a[q] * 2 + a[q + 1]) / 4 } for (let j = 1; j < N - 1; j++) for (let i = 0; i < N; i++) { const q = j * N + i; a[q] = (b[q - N] + b[q] * 2 + b[q + N]) / 4 } }
+    const d = new Uint16Array(N * N * 2), h = T.DataUtils.toHalfFloat, R4 = 4, M = N / R4, al = new Float32Array((M + 1) * (M + 1)); for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) al[j * (M + 1) + i] = H(X + i * R4 / k, -(Z + j * R4 / k))
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + .5) / R4, w = (j + .5) / R4, I = u | 0, J = w | 0, fu = u - I, fw = w - J, q = J * (M + 1) + I; d[(j * N + i) * 2] = h((al[q] * (1 - fu) + al[q + 1] * fu) * (1 - fw) + (al[q + M + 1] * (1 - fu) + al[q + M + 2] * fu) * fw); d[(j * N + i) * 2 + 1] = h(a[j * N + i]) }
+    const t = new T.DataTexture(d, N, N, T.RGFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; U.aSuelo.value = t; U.aZonS.value.set(X, Z, A, A)
+  }
+  const monta = (g, mats, E, H) => {
+    mideSuelo(E, H); const gasta = new Set(Object.entries(mats).filter(([k]) => /^(piedra|sillar|ladrillo|revoco|arido|adobe|g_|bloque|canto|cemento|adoquin|baldosa|tierra|losa|losetas|verde)/.test(k)).map(q => q[1]))
     MU = g; luz = mats.luz; luz.emissive.set('#ffc98a'); const vistos = new Set()
-    g.traverse(o => { for (const m of o.material ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !vistos.has(m)) { vistos.add(m); const ho = o.isInstancedMesh ? '2.6' : '.45'; const previo = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null; m.onBeforeCompile = parche(previo, ho); m.customProgramCacheKey = () => (previo ? 'amb-campo' : 'amb') + ho; m.needsUpdate = true } })
+    g.traverse(o => { for (const m of o.material ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !vistos.has(m)) { vistos.add(m); const ho = o.isInstancedMesh ? '2.6' : '.45'; const previo = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null; const ex = m === mats.vidrio ? CRISTAL : gasta.has(m) ? DESGASTE : '', cl = (previo ? 'amb-' + previo.length + String(previo).length : 'amb') + ho + ex.length; m.onBeforeCompile = parche(previo, ho, ex); m.customProgramCacheKey = () => cl; m.needsUpdate = true } })
     const L = g.userData.luces, x0 = Math.min(...L.map(l => l[0])) - ALCANCE, z0 = Math.min(...L.map(l => l[2])) - ALCANCE, nx = Math.ceil((Math.max(...L.map(l => l[0])) + ALCANCE - x0) / CELDA), nz = Math.ceil((Math.max(...L.map(l => l[2])) + ALCANCE - z0) / CELDA), d = new Float32Array(nx * POR * nz * 4)
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = x0 + i * CELDA, b = z0 + j * CELDA, ce = L.map(l => [Math.hypot(Math.max(a - l[0], 0, l[0] - a - CELDA), Math.max(b - l[2], 0, l[2] - b - CELDA)), l]).filter(q => q[0] < ALCANCE).sort((p, q) => p[0] - q[0]).slice(0, POR); for (let k = 0; k < POR; k++) d.set(ce[k] ? ce[k][1] : [0, 0, 0, -99], ((j * nx * POR) + i * POR + k) * 4) }
     const tx = new T.DataTexture(d, nx * POR, nz, T.RGBAFormat, T.FloatType); tx.needsUpdate = true; U.aLuces.value = tx; U.aReja.value.set(x0, z0, nx, nz)

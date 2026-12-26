@@ -250,3 +250,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Desde arriba se ven los patios y las traseras, que no se han podido medir: el suelo es la foto aérea de 2023 y muchas paredes interiores van lisas. Las formas de los tejados salen del plano y son aproximadas donde no hay foto.
 - El dron no pasa por debajo de aleros, soportales ni árboles: solo vuela donde tiene el cielo libre encima.
 - En las afueras lejanas la foto aérea pierde detalle si se baja mucho.
+
+## Tejados y acabados (versión 25)
+- Teja vieja, teja nueva o uralita: se ha decidido casa por casa con la foto aérea de 2023, por el color y por lo moteado que se ve el tejado. Es una estimación: puede haber casas cambiadas, sobre todo tejados pequeños o en sombra.
+- El tono de cada tejado sale de esa misma foto, llevado a colores posibles de teja. No es una medida exacta del color.
+- Cumbreras y remates de los bordes: puestos en todos los tejados de teja donde hay un pliegue o un borde libre. No se ha comprobado casa por casa.
+- Chimeneas, antenas y claraboyas: siguen sin ponerse, porque no se han medido.
+- Las fisuras del cemento, los chorretones y la humedad al pie de las paredes son dibujo general, no desperfectos reales de ninguna casa.
+- Bordillos: tienen 11 cm de alto en todo el pueblo; no se han medido uno a uno.

@@ -62,15 +62,12 @@ z=ruido(5,4,51); q=np.clip((z-.5)*14,0,1)[...,None]; paja=ruido(3,64,52)
 guarda('adobe',(C(206,186,146)*(.84+.22*grano[...,None]))*q+(C(180,152,108)*(.76+.4*paja[...,None]))*(1-q),q[...,0]*1.3+grano*.5+z*2,3.2)
 r=np.random.default_rng(61); g=cv2.resize(r.random((256,256),np.float32),(N,N),interpolation=cv2.INTER_NEAREST); g=cv2.GaussianBlur(g,(0,0),1.1)
 pa=C(168,140,104)+(g[...,None]-.5)*C(150,135,115); guarda('arido',pa,g,2.4)
-# teja arabe: 8 canales y 6 hiladas por lado (1.7 m x 2.2 m)
-r=np.random.default_rng(71); u=(xx*8/N)%1; f=(yy*6/N); fila=f.astype(int); cu=(xx*8/N).astype(int); on=np.abs(np.sin(np.pi*u)); alto=np.where(u<.62,np.sin(np.pi*u/.62),-.55*np.sin(np.pi*(u-.62)/.38)); esc=(f%1)
-t=r.random((6,8,3)); pal=np.array([[196,152,116],[182,134,100],[206,170,134],[170,128,102],[190,160,132]],np.float32); T=pal[(t[...,0]*5).astype(int)]*(.88+.24*t[...,1:2])
-sombra=np.where(u<.62,1,.62)*(1-.35*np.clip((.07-esc)/.07,0,1))*(.75+.25*np.clip(alto,0,1)**.5)
-liq=(ruido(4,20,72)>.66)[...,None]*.28; guarda('teja',T[fila,cu]*(.82+.3*grano[...,None])*sombra[...,None]*(1-liq)+C(150,146,128)*liq*sombra[...,None],alto*2.4+esc*1.1+grano*.2,5.5)
 # adoquin de la plaza, cemento, baldosa roja, tierra
 m,k,n=hiladas(12,N/7,1.5,81,.35); r=np.random.default_rng(8); pal=np.array([[168,150,134],[154,136,122],[178,158,138],[146,132,122],[172,146,130]],np.float32); t=pal[r.integers(0,5,n)]*(.92+.14*r.random((n,1)))
 guarda('adoquin',(t[k]*(.84+.26*grano[...,None])*(.88+.2*suave[...,None]))*m[...,None]+C(120,108,96)*(1-m[...,None]),m+grano*.3,2)
-gr=np.abs(ruido(5,3,91)-.5); gr=np.clip(1-gr/.006,0,1)*0; guarda('cemento',C(166,160,150)*(.84+.18*grano[...,None]+.12*man[...,None])*(1-.35*gr[...,None]),grano*.5-gr*.6,1.6)
+gr=np.abs(ruido(5,3,91)-.5); gr=np.clip(1-gr/.006,0,1)*0; 
+rr=np.random.default_rng(92); fi=cv2.GaussianBlur(rr.random((N,N),np.float32),(0,0),.8,borderType=cv2.BORDER_REFLECT); fi=np.clip((fi-.5)*3.2,-1,1); ch=np.clip((ruido(3,110,93)-.66)*9,0,1); f1=np.abs(ruido(5,3,94)-.5); f1=np.clip(1-f1/.0035,0,1)*np.clip((ruido(2,2,97)-.55)*8,0,1)
+guarda('cemento',C(168,162,152)*(.86+.12*grano[...,None]+.14*man[...,None]+.09*fi[...,None])*(1-.16*ch[...,None])*(1-.42*f1[...,None]),grano*.5+fi*.35-ch*.3-f1*1.2,2,62)
 m,k,n=hiladas(8,N/8,2,95,0); t=(.9+.16*np.random.default_rng(9).random((n,1))); guarda('baldosa',(C(176,112,90)*t[k]*(.86+.22*grano[...,None]))*m[...,None]+C(150,120,104)*(1-m[...,None]),m+grano*.2,1.8)
 guarda('tierra',C(168,152,122)*(.7+.3*grano[...,None]+.25*suave[...,None]),grano+suave,2.4)
 # madera (tablas verticales) y chapa
@@ -81,3 +78,32 @@ w=np.sin(xx*2*np.pi*16/N); guarda('chapa',C(226,228,230)*(.86+.1*w[...,None]+.06
 b,k,n=piedras(7,13,.62,1.75,77); r=np.random.default_rng(78); hol=(15+9*r.random(n))[k]; m=np.clip((b-hol)/5,0,1); cen=ruido(5,10,79)
 pal=np.array([[104,98,84],[122,114,98],[92,90,82],[140,124,100],[112,110,104],[128,108,84]],np.float32); ton=pal[r.integers(0,len(pal),n)]*(.88+.24*r.random((n,1)))
 guarda('canto',(ton[k]*(.72+.42*grano[...,None])*(.86+.28*cen[...,None]))*m[...,None]+C(196,176,146)*(.88+.2*grano[...,None])*(1-m[...,None]),m**.6*1.1+grano*.4,3.4)
+# ---- tejados: tejas curvas viejas, tejas nuevas, cumbreras y fibrocemento (1024 puntos) ----
+N=1024; yy,xx=np.mgrid[0:N,0:N].astype(np.float32); grano=ruido(4,64,301); suave=ruido(5,4,302); fin=ruido(3,150,303)
+def tejas(nom,cols,filas,pal,varia,desfase,liquen,canal,sem,rel):
+    # cobijas (lomo) y canales (hueco) alternos; cada columna lleva sus juntas a su altura
+    r=np.random.default_rng(sem); u=xx*cols/N; c=u.astype(int)%cols; u=u%1; lomo=u<.6; uu=np.where(lomo,u/.6,(u-.6)/.4); k=c*2+(~lomo); n=cols*2
+    fase=(r.random(n)-.5)*desfase+np.where(np.arange(n)%2,.5,0); v=(yy*filas/N+fase[k]+(ruido(3,6,sem+1)-.5)*desfase*.5)%filas; f=v.astype(int)%filas; e=v%1
+    p=np.array(pal,np.float32); tono=p[r.integers(0,len(p),(filas,n))]*(1+(r.random((filas,n,1))-.5)*varia); col=tono[f,k]
+    arco=np.sin(np.pi*np.clip(uu,0,1)); alto=np.where(lomo,arco**.7,-.45*arco**.8)
+    borde=1-e                                                             # e crece hacia la cumbrera: el canto de cada teja monta sobre la de abajo
+    luz=np.where(lomo,.8+.24*arco,canal+(.12*(1-arco)))*(1-.42*np.clip((e-.93)/.07,0,1))*(.96+.06*borde)
+    col=col*luz[...,None]*(.86+.26*grano[...,None])*(.93+.14*fin[...,None])
+    if liquen:
+        q=np.clip((ruido(5,7,sem+2)-.55)*5,0,1)*np.clip(ruido(3,70,sem+3)*2.2-.65,0,1)*np.where(lomo,1,.55); col=col*(1-q[...,None]*liquen)+C(168,160,128)*luz[...,None]*q[...,None]*liquen
+        q=np.clip((ruido(5,5,sem+4)-.6)*5,0,1)*np.clip(ruido(3,90,sem+5)*2-.6,0,1); col*=1-.5*liquen*q[...,None]
+    guarda(nom,col,alto*2.6+borde*1.1+grano*.25,rel,78)
+tejas('teja',16,10,[[172,134,108],[158,118,92],[184,150,122],[146,112,90],[166,140,118],[176,126,98]],.2,.34,.5,.56,311,5.2)
+tejas('teja_nueva',14,9,[[178,122,98],[172,116,92],[184,128,104]],.1,.03,0,.6,331,4.6)
+e=(yy*6/N)%1; f=(yy*6/N).astype(int); r=np.random.default_rng(341); t=1+(r.random(6)-.5)*.2; a=xx/N; mor=np.clip((np.abs(a-.5)-.45)/.04+(suave-.5)*.8,0,1)[...,None]
+guarda('cumbre',(C(170,128,102)*t[f][...,None]*(.84+.28*grano[...,None])*(1-.45*np.clip((e-.92)/.08,0,1))[...,None])*(1-mor)+C(196,168,140)*(.86+.2*grano[...,None])*mor,(1-e)*1.6+grano*.4,3)
+w=np.sin(xx*2*np.pi*12/N); jx=np.minimum((xx*2/N)%1,1-(xx*2/N)%1)*N/2; jy=((yy*2/N)%1)*N/2; q=np.clip((ruido(5,4,351)-.45)*3,0,1); ch=cv2.GaussianBlur(cv2.resize(np.random.default_rng(352).random((6,N),np.float32),(N,N)),(0,0),2)
+guarda('uralita',C(196,196,190)*((.86+.13*w)*(.9+.16*grano)*(1-.3*np.clip(1-jx/3,0,1))*(1-.42*np.clip(1-jy/7,0,1))*(1-.13*q*(.4+.9*ch)))[...,None]*(1-.0*q[...,None]),w*2.2+np.clip(jy/9,0,1)*1.2+grano*.3,3.4)
+
+# mata de hojas (solo la silueta y sus nervios; el color lo pone cada planta)
+K=4; n=256*K; im=np.zeros((n,n),np.uint8); br=np.full((n,n),200,np.uint8); r=np.random.default_rng(361)
+for i in range(30):
+    a=r.random()*2*np.pi; d=n*.36*np.sqrt(r.random()); c=np.array([n/2+np.cos(a)*d,n/2+np.sin(a)*d]); g=a+(r.random()-.5)*1.6; l=n*(.085+.035*r.random()); w=l*.52; t=np.linspace(0,1,14)
+    q=np.concatenate([np.c_[(t*2-1)*l,np.sin(np.pi*t**.8)*w],np.c_[(1-t*2)*l,-np.sin(np.pi*(1-t)**.8)*w]]); q=q@np.array([[np.cos(g),np.sin(g)],[-np.sin(g),np.cos(g)]])+c; v=int(150+95*r.random())
+    cv2.fillPoly(im,[np.int32(q)],255); cv2.fillPoly(br,[np.int32(q)],v); e=np.array([np.cos(g),np.sin(g)])*l*.85; cv2.line(br,tuple(np.int32(c-e).tolist()),tuple(np.int32(c+e).tolist()),int(v*.78),2*K)
+im=cv2.resize(im,(256,256),interpolation=cv2.INTER_AREA); br=cv2.resize(br,(256,256),interpolation=cv2.INTER_AREA); cv2.imwrite(f'{S}/hojas.webp',np.dstack([br,br,br,im]),[cv2.IMWRITE_WEBP_QUALITY,82])

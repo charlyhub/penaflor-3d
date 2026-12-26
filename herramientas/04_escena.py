@@ -1,5 +1,6 @@
 """Junta Catastro + fichas de pared y calcula muros, tejados y suelo. Uso: 04_escena.py carpeta_proyecto"""
 import sys, json, math, zlib
+from collections import Counter
 from pathlib import Path
 import numpy as np
 from shapely.geometry import Polygon, LineString, Point, box, MultiPolygon, shape
@@ -103,6 +104,41 @@ def regiones(pol,P):
         for j,q in enumerate(P):
             if i!=j: r=r.intersection(semiplano(p[0]-q[0]+(1e-7 if j<i else 0),p[1]-q[1],p[2]-q[2]))
         for g in pols(r): yield p,g
+HECHOS=[]
+def remates(te,otros):
+    # [tipo,x1,y1,z1,x2,y2,z2]: tipo 0 = cumbrera o lima tesa, 1 = lima hoya, 2 = remate lateral
+    G=[(t['p'],Polygon(t['g'][0],t['g'][1:]).buffer(0)) for t in te]; o=[]; TODO=unary_union([g.buffer(.02) for _,g in G]); Z=lambda p,q:p[0]+p[1]*q[0]+p[2]*q[1]
+    def pon(k,p,a,b):
+        a,b=a[:2],b[:2]; m=((a[0]+b[0])/2,(a[1]+b[1])/2); z=Z(p,m); d=math.dist(a,b)
+        for x,y,z_,ux,uy,l in HECHOS:
+            if abs(z-z_)<.35 and abs((m[0]-x)*uy-(m[1]-y)*ux)<.3 and abs((m[0]-x)*ux+(m[1]-y)*uy)<max(l,d)/2 and abs((b[0]-a[0])*uy-(b[1]-a[1])*ux)/d<.25: return
+        HECHOS.append((*m,z,(b[0]-a[0])/d,(b[1]-a[1])/d,d)); o.append([k]+[round(v,3) for v in (*a,Z(p,a),*b,Z(p,b))])
+    for i,(p,g) in enumerate(G):
+        for q,h in G[:i]:
+            if g.distance(h)>.02: continue
+            l=g.exterior.intersection(h.buffer(.03))
+            if l.is_empty: continue
+            c=[x for s_ in getattr(l,'geoms',[l]) if s_.geom_type=='LineString' for x in s_.coords]
+            if len(c)<2: continue
+            c=np.array(c); d=c[:,None]-c[None]; u,v=np.unravel_index((d**2).sum(2).argmax(),(len(c),len(c))); a,b=tuple(map(float,c[u])),tuple(map(float,c[v])); L=math.dist(a,b)
+            if L<.7 or abs(Z(p,a)-Z(q,a))>.12 or abs(Z(p,b)-Z(q,b))>.12: continue
+            n=(-(b[1]-a[1])/L,(b[0]-a[0])/L); m=((a[0]+b[0])/2,(a[1]+b[1])/2)
+            if g.distance(Point(m[0]+n[0]*.1,m[1]+n[1]*.1))>h.distance(Point(m[0]+n[0]*.1,m[1]+n[1]*.1)): n=(-n[0],-n[1])
+            dz=(p[1]-q[1])*n[0]+(p[2]-q[2])*n[1]                # n entra en g: si g baja mas que h, el pliegue sobresale
+            if abs(dz)>.12: pon(0 if dz<0 else 1,p,a,b)
+    for p,g in G:
+        s_=math.hypot(p[1],p[2]); r=list(g.exterior.simplify(.03).coords)
+        if s_<.05: continue
+        for a,b in zip(r,r[1:]):
+            L=math.dist(a,b)
+            if L<.8: continue
+            m=((a[0]+b[0])/2,(a[1]+b[1])/2); t=((b[0]-a[0])*p[1]+(b[1]-a[1])*p[2])/L/s_
+            if TODO.boundary.distance(Point(m))>.06: continue
+            if abs(t)>.6: pon(2,p,a,b)
+            elif abs(t)<.2:                                         # borde alto de un tejado a un agua: caballete
+                n=((b[1]-a[1])/L,-(b[0]-a[0])/L); n=n if not g.contains(Point(m[0]+n[0]*.1,m[1]+n[1]*.1)) else (-n[0],-n[1])
+                if n[0]*p[1]+n[1]*p[2]>0: pon(0,p,a,b)
+    return o
 def perfil(a,b,P):
     a,b=np.array(a),np.array(b); T={0.,1.}
     v=[(k+gx*a[0]+gy*a[1],gx*(b-a)[0]+gy*(b-a)[1]) for k,gx,gy in P]
@@ -230,6 +266,22 @@ def muestra(g,alto):                                 # color real del tejado en 
         if a.min()<0 or b[0]>7200 or b[1]>5600: continue
         m=np.zeros((b[1]-a[1],b[0]-a[0]),np.uint8); cv2.fillPoly(m,[np.int32(np.round(c-a))],1); o.append(LAB[a[1]:b[1],a[0]:b[0]][m>0])
     return np.vstack(o).astype(float) if o else None
+ALTA=np.abs(LAB[...,0].astype(np.float32)-cv2.GaussianBlur(LAB[...,0].astype(np.float32),(0,0),2.2))   # moteado: alto en teja vieja, bajo en teja nueva
+MEDIA={'color':(.230,.157,.112),'nueva':(.279,.151,.109),'uralita':(.40,.405,.385)}                     # color medio de cada textura
+def moteado(g,alto):
+    q=g.buffer(-1); o=[]
+    for p in pols(q):
+        c=np.array([px(x-.09*alto,y+.21*alto) for x,y in p.exterior.coords]); a=np.floor(c.min(0)).astype(int); b=np.ceil(c.max(0)).astype(int)+1
+        if a.min()<0 or b[0]>7200 or b[1]>5600: continue
+        m=np.zeros((b[1]-a[1],b[0]-a[0]),np.uint8); cv2.fillPoly(m,[np.int32(np.round(c-a))],1); o.append(ALTA[a[1]:b[1],a[0]:b[0]][m>0])
+    return float(np.median(np.concatenate(o))) if o and sum(map(len,o))>60 else 9.
+def tinte(L,A,B,tipo):                               # del color de la foto (al sol) al de la teja, sin salirse de los tonos posibles
+    cr=math.hypot(A-128,B-128); hu=math.degrees(math.atan2(B-128,A-128))
+    if tipo=='uralita': L=np.clip(L,140,212); cr=min(cr,5)
+    else: L=np.clip(L,150,200); cr=np.clip(cr*1.45,12,30); hu=np.clip(hu,41,72)
+    c=np.float32([[[L/2.55,cr*math.cos(math.radians(hu)),cr*math.sin(math.radians(hu))]]]); rgb=np.clip(cv2.cvtColor(c,cv2.COLOR_LAB2RGB)[0,0],0,1)**2.2
+    return [round(float(v),3) for v in rgb*FOTO/np.array(MEDIA[tipo])]
+FOTO=.62; TIPOS=Counter()
 CREF={'teja':None}
 esp=[]                                              # cuerpos: dict(pol,planos,teja,muro,vuelo,casa)
 def halves(g,alto,n,med):                           # diferencia de luz entre las dos aguas si la cumbrera va en ese sentido
@@ -364,15 +416,17 @@ for n,e in enumerate(esp):
                 if math.dist(a,b)<.03 or cerca(a,b) and e['casa']!=71 or e['casa']==99 and max(a[1],b[1])<-22.3 and max(a[0],b[0])<17.7: continue
                 zb=min(H(*a),H(*b),H((a[0]+b[0])/2,(a[1]+b[1])/2)); ca=CALLE.distance(Point((a[0]+b[0])/2,(a[1]+b[1])/2))<.7; mu.append({'s':round((H(*a)+H(*b))/2,2) if ca else None,'z':round(zb-.6,2),'a':[round(v,3) for v in a],'b':[round(v,3) for v in b],'t':perfil(a,b,P)})
     tj=e['teja']; tc='#ffffff'
-    if e['casa']==71 and tj=='roja': tj,tc='color',[1.02,.6,.54]
+    roja71=e['casa']==71 and tj=='roja'
     if tj in ('vieja','roja','gris'): tj='auto'
     if tj=='auto':
         q=muestra(e['pol'],e.get('alto') or (15 if e['pol'] is cab else 6)); tj='vieja'
         if q is not None:
-            L,A,B=np.median(q,0); cr=math.hypot(A-128,B-128); CR.append((round(cr,1),round(L),e['casa'],round(e['pol'].area))); rgb=cv2.cvtColor(np.uint8([[[L,A,B]]]),cv2.COLOR_LAB2RGB)[0,0]; tj='uralita' if cr<5.3 else 'color'
-            base=np.array([168,166,160]) if tj=='uralita' else np.array([150,124,102]); f=np.clip((rgb/255.)**2.2/(base/255.)**2.2,.25,2.2); tc=[round(float(v),3) for v in f]
+            L,A,B=np.median(q,0); cr=math.hypot(A-128,B-128); hu=math.degrees(math.atan2(B-128,A-128)); alt_=e.get('alto') or (15 if e['pol'] is cab else 6)
+            tj='uralita' if cr<5.3 else 'nueva' if cr>=10.5 or hu<57 or moteado(e['pol'],alt_)<2.6 else 'color'; tc=tinte(L,A,B,tj); TIPOS[tj]+=1
+    if tj=='vieja': tj,tc='color',tinte(178,131,136,'color')
+    if roja71: tj,tc='nueva',tinte(150,150,146,'nueva')
     if e['muro']=='revoco' and not e.get('color'): e['color']='#cfc6b4'
-    sal.append({'s':int(any(m['s'] is not None for m in mu)),'casa':e['casa'],'teja':tj,'tc':tc,'muro':e['muro'],'color':e.get('color') or '#ffffff','zoc':e.get('zoc'),'base':e.get('base',0),'tejado':te,'muros':mu})
+    sal.append({'rem':remates(te,otros) if te and tj!='losa' else [],'s':int(any(m['s'] is not None for m in mu)),'casa':e['casa'],'teja':tj,'tc':tc,'muro':e['muro'],'color':e.get('color') or '#ffffff','zoc':e.get('zoc'),'base':e.get('base',0),'tejado':te,'muros':mu})
 # perfil superior de cada pared con ficha
 for f in F['paredes']:
     m=((f['a'][0]+f['b'][0])/2,(f['a'][1]+f['b'][1])/2); cs=[e for e in esp if e['casa']==f['casa']]
@@ -577,7 +631,7 @@ nombres={'x':gx,'y':gy,'p':gp,'nx':nx,'ny':ny,'n':NOM,'d':base64.b64encode(fil.t
 (R/'datos/escena.json').write_text(json.dumps({'ronda':{**{k:v for k,v in RON.items() if k[0]!='_' and k!='cruce'}},'parque':PQ,'contrafuertes':CONTR,'luces':{k:FAR[k] for k in('brazos','postes','forja_suelta')},'triana':{k:v for k,v in TRI.items() if k[0]!='_' and k!='fuente'},'escuela':ESC,'cierres':{'muros':TPS['muros'],'arboles':TPS['arboles']},'cuerpos':sal,'paredes':F['paredes']+FN,'suelo':suelo,'bordillo':J(aceras)+J(losas)+J(rojas),'tapias':tap,'valla':val,'choque':cho,'casas':casas,'fino':{'x':fx0,'y':fy0,'nx':fnx,'ny':fny,'d':base64.b64encode(np.diff(FI,axis=1,prepend=0).astype('<i2').tobytes()).decode()},'mob':{k:v for k,v in MOB.items() if k not in('_ayuda','fuente','cesped','enlosado','tierra','estribos')},'nombres':nombres,'relieve':rel,'bajada':{**BJ,'silos':SILOS,'bosque':BOSQUE,'zE':round(zE,2),'ejes':[[w,[[round(v,2) for v in e.interpolate(u).coords[0]] for u in np.linspace(0,e.length,max(2,int(e.length/2.5)))]] for n,k,w,e in EJES if k=='asfalto' and n!='carretera'],'zp':round(ZP,2),'z':[J(e.buffer(w/2,cap_style=2)) for n,k,w,e in EJES],'esc':[[*[round(v,2) for v in e_.interpolate(u).coords[0]],*[round(v,3) for v in np.array(e_.interpolate(u+.5).coords[0])-np.array(e_.interpolate(u-.5).coords[0])]] for n,k,w,e_ in EJES[:1] for u in np.arange(e_.project(Point(9,BJ['escalones'][0])),e_.project(Point(0,BJ['escalones'][1])),BJ['escalones'][2])]}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 cv2.imwrite(str(R/'src/texturas/campo.webp'),cv2.resize(FO,(3072,2389),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,60])
 from collections import Counter
-print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))
+print('tejados',dict(TIPOS),'remates',Counter(r[0] for e in sal for r in e['rem'])); print('cuerpos',len(sal),'muros',sum(len(e['muros']) for e in sal),'tapias',len(tap),'choque',len(cho),'paseo m2',round(paseo.area),'de',round(calle.area),'KB',(R/'datos/escena.json').stat().st_size//1024); print(Counter(e['teja'] for e in sal))
 (R/'datos/escena.txt').write_text(base64.b64encode(gzip.compress((R/'datos/escena.json').read_bytes(),9)).decode()); (R/'datos/escena.json').unlink(); print('paquete KB',(R/'datos/escena.txt').stat().st_size//1024)
 
 if len(sys.argv)>3:
