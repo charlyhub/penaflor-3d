@@ -1,0 +1,5 @@
+{"_ayuda":"Polideportivo municipal (casa 217). Metros locales (x este, y norte). frente: esquina de la calle Triana y esquina de la calle Cantarranas. lado: pared de la calle Triana. nave: esquinas de la nave alta. Alturas desde el suelo del porche (z0).",
+"fuente":"Planta: Catastro y foto aerea PNOA del IGN. Medidas de porche, puertas, ventanas y alturas: seis vistas de Street View de septiembre de 2025, solo miradas.",
+"frente":[[199.02,-30.64],[196.51,-17.99]],"lado":[[182.48,-41.69],[199.02,-30.64]],
+"nave":[[191.47,-19.32],[194.2,-32.6],[162.9,-40.15],[159.83,-27.71]],"z0":-0.62,
+"alero":4.85,"techo":3.7,"nave_alero":10.85,"nave_cumbre":13.4,"rotulo":[5.5,11.45,3.83,4.62]}

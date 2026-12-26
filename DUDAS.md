@@ -105,10 +105,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 ## Del este, primera parte: plaza de Oriente, Dos de Mayo, final de Cantarranas, plaza del Cristo, Cerrada y Triana (fase 4)
 - Vistas de Street View de septiembre de 2025, salvo la calle Cerrada (septiembre de 2012) y dos o tres puntos de Triana (julio de 2013). Pueden haber cambiado.
-- Pabellón municipal (217): la altura de la nave sale de unos 11,8 m con dos medidas que coinciden, pero falta el LiDAR. El Catastro no separa la parte baja de la nave: el corte entre las dos es aproximado. Faltan la fila de ventanas altas, la banda blanca, el porche de la entrada y el rótulo.
 - Ermita del Cristo de las Eras (135): ya tiene porche con columnas y rejas, espadaña y pilares redondos. La altura de la nave y de la espadaña y el fondo del porche son aproximados. La cruz, los setos y el escalón ya están (ver el parque del Cristo).
 - Calle Triana: las casas de arriba se vieron desde la calle de abajo, por encima de un muro. Las alturas de sus huecos pueden fallar 50 cm. En la 309, puerta y ventana de ese lado están colocadas a ojo.
-- Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123, y las ventanas del pabellón hacia la plaza.
+- Colocados a ojo, contando los que se ven pero sin medida buena: huecos de la 230 y la 231 hacia la ermita, de la 232 y la 235, el arco y el garaje de la 123.
 - Paredes que no se han visto y están lisas: 213 (norte), 115 (oeste), 207 (este), 209 (este), 214 (norte y sur), 299 (extremo este), 300, 303-306 (lado de la calle Sol), 312, 317, 218 (oeste), 219 (sur), 223, 226, 228, 229 y 394.
 - Solares con tapia supuesta: entre la 315 y la 314.
 - Muro de contención de Triana, barandilla y escaleras: hechos; ver «Calle Triana en dos alturas».
@@ -264,3 +263,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Ventanas: la hoja interior y su marco también son un modelo general.
 - Balcones: el pasamanos, el reborde y los remates de las esquinas son sencillos e iguales en todo el pueblo.
 - Piedra, ladrillo y adobe: dibujo propio con más detalle; las piedras no son una a una las de verdad.
+
+## Polideportivo municipal (versión 27)
+- La nave alta estaba mal: llegaba hasta la plaza. Ahora queda unos 5 m más atrás, con el cuerpo bajo de ladrillo delante.
+- Medidas con unos 20 cm de error. El suelo del paseo es más llano que el real en esa esquina, así que el zócalo de la calle Triana sale unos 60 cm más bajo de lo que es.
+- Puertas: tamaño y sitio medidos; se ven oscuras en la foto. En la foto la de la plaza tenía una hoja abierta; aquí están cerradas. Los tiradores son aproximados. No se puede entrar.
+- Entrada de la calle Triana: el fondo del hueco y la altura de los escalones son aproximados. El porche se ve, pero no se puede subir a él.
+- Pared del oeste y parte trasera del cuerpo bajo: no vistas, van lisas.
+- Sin poner: el banco y la papelera de delante, el cartel del wifi, los contenedores y la acera de baldosa roja.
