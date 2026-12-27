@@ -1,7 +1,7 @@
 // Fisica del coche: solido con cuatro muelles, a paso fijo. No dibuja ni sabe de pantallas
 import { Quaternion as Q, Vector3 as V } from 'three'
 export const DT = 1 / 120, RUEDA = .055, EJE = .15, VIA = .125, TOPE = 35 / 3.6, CRUCERO = 27 / 3.6      // sin turbo se queda en 27 km/h; con turbo llega a 35
-const MASA = 3, G = 9.81, MU = 2, REPOSO = .105, K = 380, C = 17, IN = { x: .054, y: .065, z: .02 }, RAD = .155
+const MASA = 3, G = 9.81, MU = 2, REPOSO = .105, K = 380, C = 17, IN = { x: .054, y: .065, z: .02 }, RAD = .18, BOLAS = [[1, .165], [-1, .18], [0, .135]]      // morro, ruedas de atras y panza
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
 const tau = new V(), fz = new V(), d = new V(), n = new V(), N = new V(), A = new V(), F = new V(), S = new V(), t1 = new V(), t2 = new V(), dq = new Q(), iq = new Q()
 export const vira = (v, agarre) => Math.min(v * 1.9, 3.6 - .13 * v, MU * G * agarre * 1.02 / Math.max(1.4, v))        // lo mas que gira a cada velocidad
@@ -20,7 +20,8 @@ export class Coche {
     for (const o of this.ruedas) {
       A.copy(o.l).applyQuaternion(q); d.copy(A).add(p); let h = m.suave(d.x, d.z); if (m.detras(h, d.x, d.z, aqui)) h = aqui; if (h > d.y + .05) h = Math.min(o.h, d.y - REPOSO + .02); else o.h = h         // el terreno alto de detras de un muro no es suelo
       const L = (d.y - h) / Math.max(.45, u.y), c = REPOSO - L, dc = (c - o.c) / dt; o.c = Math.max(-.06, c); o.toca = c > 0 && u.y > .3; if (!o.toca) continue
-      toca++; const e = .1; n.set(m.suave(d.x - e, d.z) - m.suave(d.x + e, d.z), 2 * e, m.suave(d.x, d.z - e) - m.suave(d.x, d.z + e)); const k = Math.hypot(n.x, n.z), mx = 2 * e * .85; if (k > mx) { n.x *= mx / k; n.z *= mx / k } n.normalize(); N.add(n); if (m.tierra(d.x, d.z)) blando += .25
+      toca++; const e = .1, B = (x, z) => { const y = m.suave(x, z); return Math.abs(y - h) > .07 ? h : y }; n.set(B(d.x - e, d.z) - B(d.x + e, d.z), 2 * e, B(d.x, d.z - e) - B(d.x, d.z + e));      // un bordillo no es una cuesta
+      const k = Math.hypot(n.x, n.z), mx = 2 * e * .85; if (k > mx) { n.x *= mx / k; n.z *= mx / k } n.normalize(); N.add(n); if (m.tierra(d.x, d.z)) blando += .25
       const fu = lim(K * c + C * lim(dc, -1.4, 1.1), 0, MASA * G * 1.5); fz.addScaledVector(n, fu); tau.add(t1.copy(A).cross(t2.set(n.x * .3, n.y, n.z * .3).multiplyScalar(fu))); hunde = Math.max(hunde, h + .034 - d.y)
     }
     if (hunde > 0) { p.y += hunde * .5; if (v.y < 0) v.y *= .8 }
@@ -56,12 +57,12 @@ export class Coche {
       w.addScaledVector(t1.crossVectors(u, n), 34 * dt).multiplyScalar(1 - 5 * dt).addScaledVector(u, -giro * 9 * dt).addScaledVector(r, (M.turbo ? .8 : 0) - (M.freno ? 5 * dt : 0) - (M.turbo ? .8 : 0))
     }
     // un bordillo cogido de lado inclina, pero no vuelca
-    if (toca || p.y - m.suave(p.x, p.z) < .2) { const wu = w.dot(N); t2.copy(w).addScaledVector(N, -wu); const l = t2.length(), mx = 3.6; if (l > mx) w.addScaledVector(t2, mx / l - 1); const cae = u.dot(N); if (cae < .93) w.addScaledVector(t1.crossVectors(u, N), (.93 - Math.max(-.5, cae)) * 260 * dt) }
+    if (toca || p.y - m.suave(p.x, p.z) < .2) { const wu = w.dot(N); t2.copy(w).addScaledVector(N, -wu); const l = t2.length(), mx = 3.6; if (l > mx) w.addScaledVector(t2, mx / l - 1); const cae = u.dot(N); if (cae < .93) w.addScaledVector(t1.crossVectors(u, N), (.93 - Math.max(-.5, cae)) * 520 * dt) }
     // ---- giro del cuerpo ----
     iq.copy(q).invert(); t1.copy(tau).applyQuaternion(iq); t1.set(t1.x / IN.x, t1.y / IN.y, t1.z / IN.z).applyQuaternion(q); w.addScaledVector(t1, dt); const wl = w.length(); if (wl > 14) w.multiplyScalar(14 / wl)
     dq.set(w.x * dt / 2, w.y * dt / 2, w.z * dt / 2, 1).normalize(); q.premultiply(dq).normalize(); p.addScaledVector(v, dt)
     // ---- paredes: frena y resbala, sin par de vuelco ----
-    this.ejes(); let choca = 0, cx = 0, cz = 0; for (const s of [1, -1]) { t1.set(p.x + f.x * EJE * s, p.y, p.z + f.z * EJE * s); const ax = t1.x, az = t1.z; if (m.empuja(t1, RAD) > 1e-6) { const x = t1.x - ax, z = t1.z - az, l = Math.hypot(x, z); p.x += x; p.z += z; cx += x / l; cz += z / l; choca += s } }
+    this.ejes(); let choca = 0, cx = 0, cz = 0; for (const [s, R] of BOLAS) { t1.set(p.x + f.x * EJE * s, p.y, p.z + f.z * EJE * s); const ax = t1.x, az = t1.z; if (m.empuja(t1, R) > 1e-6) { const x = t1.x - ax, z = t1.z - az, l = Math.hypot(x, z); p.x += x; p.z += z; cx += x / l; cz += z / l; choca += s } }
     if (cx || cz) { const l = Math.hypot(cx, cz); if (l > .05) { cx /= l; cz /= l; const vn = v.x * cx + v.z * cz; if (vn < 0) { const va = Math.hypot(v.x, v.z), tx = v.x - cx * vn, tz = v.z - cz * vn, ro = Math.max(0, 1 - .3 * -vn / Math.max(va, .1)); v.x = tx * ro - cx * vn * .16; v.z = tz * ro - cz * vn * .16; const lado = Math.sign(f.x * tz - f.z * tx) || 1, frente = -(f.x * cx + f.z * cz); if (frente > .02 && choca >= 0) w.y = lim(w.y - lado * Math.min(3.2, 14 * -vn * dt + -vn * .28), -6, 6); if (-vn > .9 && this.golpe <= 0) { this.cuenta.golpes++; this.suceso('golpe', -vn); this.golpe = .15 } if (-vn > 2) this.derrapa = 0 } } }
     this.golpe -= dt
     if (!(cx || cz || (this.turno = (this.turno || 0) + 1) % 6 === 0)) { /* lejos de paredes no hace falta mirarlo a cada paso */ } else if (!m.dentro(p.x, p.z, p.y)) { p.x = this.bueno.x; p.z = this.bueno.z; v.x *= -.2; v.z *= -.2 } else this.bueno.copy(p)

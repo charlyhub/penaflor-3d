@@ -342,3 +342,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 34.1: publicado
 - Publicado el 27-12-2026 en https://penaflor-de-hornija.netlify.app (Netlify, cuenta gratuita del usuario), abierto a cualquiera, a petición suya.
 - Netlify pone un cartel abajo a la derecha que con esa cuenta no se puede quitar. En esa dirección los botones suben para no quedar debajo.
+
+## Versión 35: choques macizos, balanceo, mapa y banderines
+- **Choques:** en miniatura el tractor choca con todo lo que está dibujado a su altura (bordillos, zócalos, poyos, escalones, macetas, farolas y troncos), no solo con la línea de la pared. Conduciendo a lo loco 14 minutos simulados: 0 subidas a la acera y como mucho 4 cm de roce en una esquina.
+- **Tamaño real:** paredes, farolas, troncos y mesas lo paran; los bordillos los sube con las ruedas por encima y dando un bote. Si no cabe por un callejón, se queda parado.
+- **Balanceo:** solo es dibujo; no cambia los tiempos. Unos 7-8 grados como mucho.
+- **Sectores:** 4 en La iglesia y Triana, 5 en el grande, con banderines colgados de pared a pared. Son del juego y desaparecen al salir.
+- Un conductor muy lento de reflejos (0,35 s) no siempre termina el circuito grande.
