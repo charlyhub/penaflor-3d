@@ -1,0 +1,7 @@
+const F=process.argv.slice(2);require('./car.cjs')(async p=>{const foto=n=>p.screenshot({path:`/tmp/r_${n}.png`,timeout:90000});
+await p.evaluate(()=>document.querySelector('#coche').click());await p.waitForFunction('__p.carrera',null,{timeout:60000});await p.evaluate(()=>{window.__q=__p.carrera.prueba;window.__t=1000;window.k=n=>{for(let i=0;i<n;i++)__p.carrera.paso(__t+=1000/60,i<n-1)}});
+for(const id of F.length?F:['iglesia','triana','pueblo']){console.log(await p.evaluate(id=>{__q.hace('circuitos');__q.carga(id);__q.corre();__q.robot(__q.hazRobot(__q.pista,{}));while(__q.estado().vueltas<1)__p.carrera.paso(__t+=16.7,true);k(20);const c0=__q.c,a=[c0.p.x,c0.p.z,__q.estado().tV];window.__a=a;const t=performance.now();__q.hace('repetir');k(1);return id+' abre '+(performance.now()-t).toFixed(0)+' ms, dura '+__q.ultima.dura.toFixed(1)},id));
+if(id==='iglesia')await foto('fin0');
+let j=0;const T=await p.evaluate(()=>__q.ultima.dura);for(let s=0;s<6;s++){await p.evaluate(n=>k(n),Math.max(1,Math.floor(T*60/6)-5));await foto(id+j++)}
+console.log(await p.evaluate(()=>{let n=0;while(__q.repe&&n++<2000)__p.carrera.paso(__t+=16.7,true);const r=__q.rFin,c=__q.c;return 'imagenes '+r.img+' sin ver '+r.noVe+' ('+(r.noVe/r.img*100).toFixed(1)+' %) peor '+r.peor.toFixed(2)+' s cortes '+r.dron.cortes+' vuelve igual '+[c.p.x===__a[0],c.p.z===__a[1],__q.estado().tV===__a[2]]+' '+JSON.stringify({...__q.estado(),record:0})}))}
+await p.evaluate(()=>k(1));await foto('pausa')})

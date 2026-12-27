@@ -1,0 +1,41 @@
+// Repeticion de la vuelta: se guarda por donde ha ido el coche y se ve desde el aire, con una camara que busca un sitio despejado
+import * as T from 'three'
+const HZ = 30, N = 9, lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => Math.atan2(Math.sin(a), Math.cos(a))
+export class Cinta {
+  constructor() { this.d = []; this.n = 0 }
+  apunta(t, c, frena) { if (this.n > HZ * 900 || t < this.n / HZ) return; const { p, q } = c; this.d.push(p.x, p.y, p.z, q.x, q.y, q.z, q.w, c.volante, (c.derrapa ? 1 : 0) + (frena ? 2 : 0) + (c.echando ? 4 : 0)); this.n++ }
+  get dura() { return Math.max(0, (this.n - 1) / HZ) }
+  sitio(t, o) { const u = lim(t * HZ, 0, this.n - 1.001), i = Math.max(0, Math.floor(u)), k = u - i, d = this.d, a = i * N; for (const [j, e] of [[0, 'x'], [1, 'y'], [2, 'z']]) o[e] = d[a + j] * (1 - k) + d[a + N + j] * k; return o }
+  pon(t, c, dt) { const u = lim(t * HZ, 0, this.n - 1.001), i = Math.max(0, Math.floor(u)), k = u - i, d = this.d, a = i * N, b = a + N, P = (j, e) => d[Math.min(this.n - 1, Math.max(0, i + e)) * N + j], cur = j => { const p0 = P(j, -1), p1 = P(j, 0), p2 = P(j, 1), p3 = P(j, 2); if (Math.abs(p2 - p1) > .8) return p1; return p1 + .5 * k * (p2 - p0 + k * (2 * p0 - 5 * p1 + 4 * p2 - p3 + k * (3 * (p1 - p2) + p3 - p0))) }
+    c.p.set(cur(0), cur(1), cur(2)); c.pa.copy(c.p); let s = 0; for (let j = 3; j < 7; j++) s += d[a + j] * d[b + j]; s = s < 0 ? -1 : 1; c.q.set(...[3, 4, 5, 6].map(j => d[a + j] * (1 - k) + s * d[b + j] * k)).normalize(); c.qa.copy(c.q); c.ejes(); c.v.set(P(0, 1) - P(0, 0), P(1, 1) - P(1, 0), P(2, 1) - P(2, 0)).multiplyScalar(HZ); if (c.v.length() > 14) c.v.set(0, 0, 0); c.vel = c.v.dot(c.f); c.volante = d[a + 7]; const f = d[a + 8]; c.derrapa = f & 1; c.echando = !!(f & 4)
+    let toca = 0; for (const o of c.ruedas) { const x = c.p.x + (o.l.x * c.r.x - o.l.z * c.f.x), z = c.p.z + (o.l.x * c.r.z - o.l.z * c.f.z); o.toca = c.p.y - c.m.suave(x, z) < .17; if (o.toca) toca++; o.gira += c.vel * dt / .055 } c.aire = toca ? 0 : c.aire + dt; return !!(f & 2) }
+}
+// Mapa de alturas visto desde arriba (tejados, tapias, arboles): se saca una vez por circuito y dice que tapa la vista
+export function alturas(M, pista, fuera) {
+  const xs = pista.map(p => p[0]), zs = pista.map(p => p[1]), b = 16, x0 = Math.min(...xs) - b, x1 = Math.max(...xs) + b, z0 = Math.min(...zs) - b, z1 = Math.max(...zs) + b, W = Math.min(1024, Math.ceil((x1 - x0) * 4)), Hh = Math.min(1024, Math.ceil((z1 - z0) * 4)), Y = 60, F = 160, { R, S } = M
+  const cam = new T.OrthographicCamera((x0 - x1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (z0 - z1) / 2, 0, F); cam.position.set((x0 + x1) / 2, Y, (z0 + z1) / 2); cam.rotation.set(-Math.PI / 2, 0, 0); cam.updateMatrixWorld()
+  const rt = new T.WebGLRenderTarget(W, Hh, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false }), mat = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'void main(){\n#include <begin_vertex>\n#include <project_vertex>\n}', fragmentShader: 'void main(){float v=gl_FragCoord.z*255.;gl_FragColor=vec4(floor(v)/255.,fract(v),0.,1.);}' }), ocultos = []
+  S.traverse(o => { if (o.visible && (o.isPoints || o.isLine || o === fuera || o.isMesh && (o.material.isShaderMaterial || o.material.side === T.BackSide))) { ocultos.push(o); o.visible = false } })
+  const px = new Uint8Array(W * Hh * 4), om = S.overrideMaterial, fondo = S.background, rt0 = R.getRenderTarget(), col = R.getClearColor(new T.Color()), al = R.getClearAlpha(); try { S.overrideMaterial = mat; S.background = null; R.setRenderTarget(rt); R.setClearColor('#fff', 1); R.clear(); R.render(S, cam); R.readRenderTargetPixels(rt, 0, 0, W, Hh, px) } finally { S.overrideMaterial = om; S.background = fondo; R.setRenderTarget(rt0); R.setClearColor(col, al); for (const o of ocultos) o.visible = true; rt.dispose(); mat.dispose() }
+  const h = new Float32Array(W * Hh); for (let i = 0; i < h.length; i++) h[i] = Y - (px[i * 4] + px[i * 4 + 1] / 255) / 255 * F
+  return (x, z) => { const i = Math.floor((x - x0) / (x1 - x0) * W), j = Math.floor((z1 - z) / (z1 - z0) * Hh); return i < 0 || j < 0 || i >= W || j >= Hh ? -99 : h[j * W + i] }
+}
+// lado respecto a la marcha, distancia y altura, por orden de gusto
+const SITIOS = [[.75, 5, 3], [-.75, 5, 3], [.35, 4.2, 3.2], [-.35, 4.2, 3.2], [1.5, 4.5, 3.4], [-1.5, 4.5, 3.4], [2.5, 4.6, 3], [-2.5, 4.6, 3], [0, 3.4, 2.5], [.6, 3, 4.6], [-.6, 3, 4.6], [Math.PI, 3.4, 2.6], [0, 2.2, 1.35], [0, 3, 7], [0, .9, 9]]
+export class Dron {
+  constructor(alto, cinta, m) { this.m = m; this.bajo = 0; this.alto = alto; this.c = cinta; this.i = 0; this.mira = 0; this.t = -1; this.tapado = 0; this.extra = 0; this.pos = new T.Vector3(); this.ob = new T.Vector3(); this.a = new T.Vector3(); this.b = new T.Vector3(); this.cortes = 0 }
+  ve(cx, cy, cz, x, y, z) { const dx = cx - x, dy = cy - y, dz = cz - z, n = Math.ceil(Math.hypot(dx, dz) / .2); if (this.alto(cx, cz) > cy - .25) return false; let m = 0; for (let i = 1; i <= n; i++) { const k = i / n; if (this.alto(x + dx * k, z + dz * k) > y + .12 + dy * k) { if (++m > 1) return false } else m = 0 } return true }
+  rumbo(t) { this.c.sitio(t - .5, this.a); this.c.sitio(t + .9, this.b); const x = this.b.x - this.a.x, z = this.b.z - this.a.z; return Math.hypot(x, z) < .3 ? null : Math.atan2(-x, -z) }
+  sirve(i, t) { const [l, d, h] = SITIOS[i], g = this.rumbo(t) ?? this.g; this.c.sitio(t, this.a); const { x, y, z } = this.a; return this.ve(x + Math.sin(g + l) * d, y + h, z + Math.cos(g + l) * d, x, y, z) }
+  elige(t) { let me = -1e9, k = 0; for (let i = 0; i < SITIOS.length; i++) { let s = -i * .16 - (i === this.i ? 0 : .35); for (const [q, w] of [[0, 3], [.4, 2], [.8, 1.6], [1.4, 1.2], [2.2, 1], [3, .8]]) if (this.sirve(i, Math.min(this.c.dura, t + q))) s += w; if (s > me) { me = s; k = i } } return k }
+  paso(t, dt, p) {
+    const g = this.rumbo(t); if (this.t < 0) { this.g = g ?? 0; this.vg = 0; this.i = this.elige(t); this.salta = true } else if (g !== null) { this.vg += (giraA(g - this.g) * 9 - 6 * this.vg) * dt; this.g = giraA(this.g + this.vg * dt) } this.t = t
+    if ((this.mira -= dt) <= 0) { this.mira = .3; if (![0, .5, 1].every(q => this.sirve(this.i, Math.min(this.c.dura, t + q)))) { const k = this.elige(t); if (k !== this.i) { if (Math.abs(giraA(SITIOS[k][0] - this.lado)) > 1.2) this.salta = true; this.i = k } } }
+    const [l, d, h] = SITIOS[this.i], pon = () => { this.lado = l; this.dist = d; this.al = h; this.ob.copy(p); this.extra = 0; this.cortes++; this.g = g ?? this.g; this.vg = 0 }; if (this.salta) { pon(); this.salta = false } else { const k = 1 - Math.exp(-dt * 2.4); this.lado += giraA(l - this.lado) * k; this.dist += (d - this.dist) * k; this.al += (h - this.al) * k; this.ob.lerp(p, 1 - Math.exp(-dt * 12)) }
+    const co = e => this.pos.set(p.x + Math.sin(this.g + this.lado) * this.dist / (1 + e * .12), this.ob.y + this.al + e, p.z + Math.cos(this.g + this.lado) * this.dist / (1 + e * .12)); co(this.extra); let v = this.ve(this.pos.x, this.pos.y, this.pos.z, p.x, p.y, p.z)
+    if (!v) { this.tapado += dt; this.extra = Math.min(8, this.extra + dt * 9); if (this.tapado > .1) { this.i = this.elige(t); if (!this.sirve(this.i, t)) this.bajo = .7; this.tapado = 0; this.salta = false; const [l, d, h] = SITIOS[this.i]; Object.assign(this, { lado: l, dist: d, al: h, extra: 0 }); this.g = g ?? this.g; this.cortes++ } co(this.extra); v = this.ve(this.pos.x, this.pos.y, this.pos.z, p.x, p.y, p.z) } else { this.tapado = 0; if (this.extra > 0) { const e = Math.max(0, this.extra - dt * 2); co(e); if (this.ve(this.pos.x, this.pos.y, this.pos.z, p.x, p.y, p.z)) this.extra = e; else co(this.extra) } }
+    // bajo un alero no hay sitio en el aire que valga: baja y lo sigue de cerca, como al conducir
+    if (this.bajo > 0) { this.bajo -= dt; const sx = Math.sin(this.g), sz = Math.cos(this.g), l = Math.max(.6, Math.min(2.3, this.m.libre(p.x, p.z, sx, sz, 2.6, .2) - .1)); this.d2 = this.d2 ? this.d2 + (l - this.d2) * Math.min(1, dt * (l < this.d2 ? 9 : 2)) : l; const y = this.ob.y + 1 + (2.3 - this.d2) * .4; this.pos.set(p.x + sx * this.d2, y, p.z + sz * this.d2); v = true; if (this.bajo <= 0) { this.i = this.elige(t); if (!this.sirve(this.i, t)) this.bajo = .4; else { this.salta = true; this.d2 = 0 } } }
+    this.vista = v; return this.pos
+  }
+}

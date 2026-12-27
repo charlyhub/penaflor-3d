@@ -318,3 +318,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El volante del móvil tiene 88 píxeles de recorrido por lado (antes 52) y es progresivo: a medio camino gira un tercio. Con teclado, un toque corto gira poco y mantener la tecla gira cada vez más (medio segundo hasta el tope).
 - Ajuste hecho con pruebas; el punto justo solo se puede decidir con un móvil de verdad.
 - **v0.31.2, volante del coche:** la version 0.31.1 (recorrido largo) resultaba muy dificil de manejar. Ahora es el mismo circulo que la palanca de andar, con 54 puntos de recorrido y la respuesta de la version 0.31.0. Sin comprobar en un movil de verdad.
+
+## Versión 32: fase 3 del coche
+- **Estrellas de turbo:** 6, 12 y 24 según el circuito, pegadas a las paredes y en el aire de los tres saltos. Vuelven a salir en cada vuelta.
+- **Polvo:** los tres circuitos van por calle pavimentada; solo se levanta polvo al salirse a la tierra (probado forzándolo, casi no se ve en una vuelta normal).
+- **Repetición:** bajo los aleros la cámara baja y sigue al coche de cerca. Peor momento sin ver el coche: 0,08 s.
+- **Retos:** sin publicar no hay enlace que abrir en otro aparato: se manda un código y se pega en «Tengo un reto». Cuando el pueblo tenga dirección, el mismo botón dará un enlace. Un reto retocado a mano puede pasar si sigue siendo una vuelta posible; no hay servidor que lo impida.
+- **Sin comprobar:** cómo suena de verdad (aquí solo se ha medido que hay señal), el botón «Compartir» y la fluidez en un móvil real.
+- La versión 31.1 del volante quedó descartada: ver v0.31.2.
