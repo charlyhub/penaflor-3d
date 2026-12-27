@@ -360,6 +360,8 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 ## Versión 37: pared de las casas 149 y 150 (foto del usuario)
 - Sacado de la foto: las dos casas forman una sola pared blanca de 17,6 m, con el mismo alero (2,55 m), zócalo bajo de piedra, sin acera, canalón blanco, portón de chapa de dos hojas (2,95 m, en la 150) y un ventanuco alto (en la 149). La casa 151, de al lado, es algo más baja (2,35 m). Medidas calculadas por perspectiva: pueden bailar un 10 %.
+- **Casa 131:** el plano del Catastro daba por cerrada una franja de 60 cm delante de la fachada y salía una tapia tapando la puerta. Se ha abierto: la acera llega a la pared.
+- **Casa 900:** hay una tapia baja a unos 2,5 m de su portón, sacada del plano. Sin comprobar si es así.
 - **El mural de verdad no está puesto.** Es obra de una peña del pueblo (falta saber cuál) y no se copia. En su sitio hay **otro, inventado para este paseo**: un paisaje con el pueblo en su loma, una encina, ovejas, chopos y amapolas. Ocupa lo mismo, unos 8 m de largo por 1,1 de alto.
 
 ## Dónde está publicado
