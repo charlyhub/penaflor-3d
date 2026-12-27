@@ -291,3 +291,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La acera delante del portón es de baldosa clara con dibujo; aquí es gris, como el resto de la calle.
 - Lateral de ladrillo al otro callejón: las tres ventanas están vistas de lado, con más error. La de arriba se ha bajado un metro, más o menos, porque el tejado del paseo es menos empinado que el real.
 - Parte de atrás de la finca: sin ver.
+
+## Versión 30: coche teledirigido, fase 1
+- El encargo venía con los corchetes sin rellenar. Se ha elegido la calle Mayor, de punta a punta: unos 270 m y de 4,5 a 6,5 m de ancho.
+- Para las fases 2 y 3 se propone pasar por la Plaza Mayor, la Plaza de Santa María, las escaleras de Triana, la Ronda de Sanchuelo y la bajada de los recuestos. Salto estrella: las escaleras de Triana. Sin confirmar.
+- Todo el juego está en src/carreras. En src/main.js hay un bloque marcado CARRERAS, una línea en bucle() y un permiso en pinta() para que mueva la cámara.
+- El paseo es un solo archivo, así que el juego va dentro y no se descarga aparte. Se pone en marcha solo al pulsar «Coche». Si se publica en una web se puede separar.
+- A ras de suelo se ve en algún punto una rendija clara entre la pared y la calle. Es del mapa, no del juego; sin arreglar.
+- Con 0,35 s de retraso, el conductor de prueba completa la vuelta, pero con golpes, y a veces hay que devolverlo a la pista.
+- Por comprobar con una persona y un móvil: si divierte, si gira demasiado o poco, si la vista de dentro marea y si va fluido.

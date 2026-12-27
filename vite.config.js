@@ -30,10 +30,10 @@ const unSoloArchivo = {
     const h = b['index.html']; let js = ''
     for (const k of Object.keys(b)) if (b[k].type === 'chunk') { js += b[k].code; delete b[k] }
     h.source = h.source.replace(/<script type="module"[^>]*><\/script>/, '')
-      .replace('</body>', () => '<script type="module">' + js.replace(/<\/script/g, '<\\/script') + '</script></body>')
+      .replace('</body>', () => '<script type="module">' + js.replace(/__VITE_PRELOAD__\w*/g, 'void 0').replace(/<\/script/g, '<\\/script') + '</script></body>')
   }
 }
 export default defineConfig({
   base: './', plugins: [notas, unSoloArchivo],
-  build: { assetsInlineLimit: 1e8, chunkSizeWarningLimit: 1e5, modulePreload: false }
+  build: { assetsInlineLimit: 1e8, chunkSizeWarningLimit: 1e5, modulePreload: false, rollupOptions: { output: { inlineDynamicImports: true } } }
 })

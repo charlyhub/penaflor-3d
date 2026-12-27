@@ -100,7 +100,7 @@ let hojas = null; const aligera = v => { hojas ??= (() => { const l = []; MU.tra
 // se dibuja primero lo cercano: lo que queda tapado ya no cuesta
 let orden = null; const finos = []; const ultO = new T.Vector3(1e9, 0, 0), ordena = () => { if (ultO.distanceTo(cam.position) < 3) return; ultO.copy(cam.position); orden ??= (() => { const l = []; MU.traverse(o => { if (!o.isMesh) return; const e = o.isInstancedMesh ? (o.computeBoundingSphere(), o.boundingSphere) : (o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); l.push([o, e.center.clone().applyMatrix4(o.matrixWorld), e.radius]) }); finos.push(...l.filter(q => ['metal', 'liso', 'madera', 'vidrio', 'lama'].includes(q[0].userData.mat))); return l })(); for (const [o, c, r] of orden) o.userData.lejos = Math.max(0, c.distanceTo(cam.position) - r) + r * .15; for (const [o, c, r] of finos) o.visible = c.distanceTo(cam.position) - r < (o.userData.mat === 'metal' ? 150 : 400) }
 R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || (a.object.userData.lejos ?? 1e6) - (b.object.userData.lejos ?? 1e6) || a.id - b.id)
-let campo = null, volando = false, MU = null; const pinta = () => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.carr.visible = v || pos.x > 250 || pos.y > 84; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; vista(); if (MU) aligera(v); sombraCerca(cam.position.x, -cam.position.z, cam.position.y, v && cam.position.y > 70); if (MU) ordena(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
+let campo = null, volando = false, MU = null; const pinta = ajena => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.carr.visible = v || pos.x > 250 || pos.y > 84; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; ajena || vista(); if (MU) aligera(v); sombraCerca(cam.position.x, -cam.position.z, cam.position.y, v && cam.position.y > 70); if (MU) ordena(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(modo === 3 ? -1.55 : -1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
@@ -194,6 +194,7 @@ $('velo').onclick = $('cierramapa').onclick = () => ponGrande(false); $('otrazon
 $('vermapa').onclick = e => { ponMapa(!mapaSi); e.currentTarget.blur() }
 $('penas').textContent = PENAS.nombres.join(' · ')
 function bucle(t, mudo) {
+  if (carrera) { antes = t; return carrera.paso(t, mudo === true) }      // CARRERAS
   const dt = Math.max(.001, Math.min(.05, (t - antes) / 1000)); antes = t
   if (activo && $('nota').hidden && !grande) {
     rotula(t); if (mapaSi) ponFlecha()
@@ -215,6 +216,13 @@ function bucle(t, mudo) {
   amb.paso(dt)
   if (mudo !== true) pinta()
 }
+// >>> CARRERAS: enganche del coche teledirigido (src/carreras). Para quitarlo, borra este bloque y la linea marcada de bucle()
+let carrera = null; { const b = document.createElement('button'); b.id = 'coche'; b.textContent = 'Coche'; b.style.marginTop = '8px'; $('tiempo').append(b)
+  b.onclick = async () => { if (carrera || !activo) return; b.disabled = true; const { abre } = await import('./carreras/juego.js'); b.disabled = false; abreTiempo(false); document.exitPointerLock?.(); teclas.clear(); vel.set(0, 0); mando.x = mando.y = mando.z = 0
+    const g = [pos.x, pos.y, giro, incl, alto, inclina, modo, cam.near, manillar.visible]; activo = false; modo = 0; cam.near = .1; manillar.visible = false
+    carrera = abre({ S, cam, MU, H, dentro, cercaDe, postes: [[CX, CY, .22]], activo: q => q === (clima === 'nieve' ? 'nevado' : clima === 'lluvia' ? 'mojado' : ''), hora: () => hora, tiempo: d => amb.paso(d), dibuja: (x, y) => { pos.set(x, y); pinta(true) },
+      alSalir: () => { carrera = null; if (window.__p) __p.carrera = null; pos.set(g[0], g[1]); [, , giro, incl, alto, inclina, modo] = g; cam.near = g[7]; manillar.visible = g[8]; talla(); activo = true; pinta() } }); if (window.__p) __p.carrera = carrera } }
+// <<< CARRERAS
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
   S.add(MU = mundo(E, m, H)); amb.monta(MU, m, E, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
   if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, true); if (n) n() } } }

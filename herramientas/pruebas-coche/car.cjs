@@ -1,0 +1,4 @@
+// uso: node car.cjs guion.js  (el guion recibe page, y window.__c en la pagina)
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+module.exports=async(f,movil=true)=>{const b=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext(movil?{viewport:{width:390,height:780},hasTouch:true,isMobile:true}:{viewport:{width:1100,height:680}});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log('CON',m.text())});
+await p.goto('file:///home/claude/p/penaflor-3d/dist/index.html#prueba');await p.waitForFunction('window.__p',null,{timeout:200000});await p.evaluate(()=>__p.parar());await p.click('#entrar',{force:true});await f(p);await b.close()}

@@ -1,0 +1,6 @@
+require('./car.cjs')(async p=>{await p.evaluate(()=>document.querySelector('#coche').click());await p.waitForFunction('__p.carrera',null,{timeout:60000});
+console.log((await p.evaluate(()=>{const q=__p.carrera.prueba,c=q.c,out=[];window.__c=q;
+for(const [n,o] of [['automatico',{}],['a fondo',{brio:.95,turbo:true}],['persona .2',{retraso:.2,brio:.5}],['persona .35',{retraso:.35,brio:.5,gana:.25}]]){q.sale(3);const r=q.hazRobot(q.pista,o);q.robot(r);c.cuenta={saltos:0,clavados:0,golpes:0,vuelcos:0,atascos:0,vueltas:0};let t=0,s0=null,vm=0,ro=1,al=0,roe='',lap=[],nl=0,donde=[],ant={...c.cuenta};
+ while(t<260&&nl<2){q.fisica();t+=1/120;s0??=r.s;vm=Math.max(vm,Math.hypot(c.v.x,c.v.z));if(c.u.y<ro){ro=c.u.y;roe=[c.p.x,-c.p.z,c.p.y-q.m.suave(c.p.x,c.p.z),c.toca,c.aire,c.vel,c.derrapa].map(v=>+v.toFixed(2)).join(',')}for(const k in ant)if(c.cuenta[k]!==ant[k]){if(k!=='golpes'||donde.length<14)donde.push(k+'@'+c.p.x.toFixed(0)+','+(-c.p.z).toFixed(0));ant[k]=c.cuenta[k]}if(r.s-s0>r.T*(nl+1)){nl++;lap.push(+t.toFixed(1))}}
+ out.push(n+' T '+r.T.toFixed(0)+' vueltas '+lap+' s '+(r.s-s0).toFixed(0)+' vmax '+(vm*3.6).toFixed(0)+' volver '+(r.volver||0)+' u.y min '+ro.toFixed(2)+' ['+roe+'] '+JSON.stringify(c.cuenta)+' '+donde.join(' '))}return out.join('\n')})))
+})

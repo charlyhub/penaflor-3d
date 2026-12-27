@@ -1,0 +1,78 @@
+// Fisica del coche: solido con cuatro muelles, a paso fijo. No dibuja ni sabe de pantallas
+import { Quaternion as Q, Vector3 as V } from 'three'
+export const DT = 1 / 120, RUEDA = .055, EJE = .15, VIA = .125, TOPE = 50 / 3.6
+const MASA = 3, G = 9.81, MU = 2, REPOSO = .105, K = 380, C = 17, IN = { x: .054, y: .065, z: .02 }, RAD = .155
+const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
+const tau = new V(), fz = new V(), d = new V(), n = new V(), N = new V(), A = new V(), F = new V(), S = new V(), t1 = new V(), t2 = new V(), dq = new Q(), iq = new Q()
+export class Coche {
+  constructor(m) { this.m = m; this.p = new V(); this.v = new V(); this.w = new V(); this.q = new Q(); this.f = new V(); this.r = new V(); this.u = new V(); this.pa = new V(); this.qa = new Q()
+    this.ruedas = [[-VIA, -EJE], [VIA, -EJE], [-VIA, EJE], [VIA, EJE]].map(([x, z]) => ({ l: new V(x, 0, z), c: 0, toca: false, h: 0, x: 0, z: 0, gira: 0 })); this.sucesos = []; this.bueno = new V(); this.cuenta = { saltos: 0, clavados: 0, golpes: 0, vuelcos: 0, atascos: 0, vueltas: 0 }; this.pon(0, 0, 0) }
+  pon(x, z, g) { this.p.set(x, this.m.suave(x, z) + REPOSO - MASA * G / 4 / K, z); this.pa.copy(this.p); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.q.setFromAxisAngle(t1.set(0, 1, 0), g); this.qa.copy(this.q); this.volante = 0; this.turbo = .35; this.derrapa = 0; this.tDer = 0; this.aire = 0; this.suelta = 0; this.tumbado = 0; this.empujando = false; this.golpe = 0; this.bueno.copy(this.p); this.ref = { x, z, t: 0, x4: x, z4: z, t4: 0 }; this.saca = 0; for (const r of this.ruedas) { r.h = this.m.suave(x, z); r.c = 0 } this.ejes(); this.toca = 4; this.vel = 0 }
+  ejes() { this.f.set(0, 0, -1).applyQuaternion(this.q); this.r.set(1, 0, 0).applyQuaternion(this.q); this.u.set(0, 1, 0).applyQuaternion(this.q) }
+  get rumbo() { return Math.atan2(-this.f.x, -this.f.z) }
+  suceso(q, v) { if (this.sucesos.length < 40) this.sucesos.push([q, v]) }
+  paso(M) {
+    const { p, v, w, q, f, r, u, m } = this, dt = DT; this.pa.copy(p); this.qa.copy(q); this.ejes()
+    const giro = lim(M.giro || 0, -1, 1); this.volante += lim(giro - this.volante, -7 * dt, 7 * dt)
+    // ---- muelles ----
+    fz.set(0, -MASA * G, 0); tau.set(0, 0, 0); N.set(0, 0, 0); let toca = 0, hunde = 0, blando = 0
+    for (const o of this.ruedas) {
+      A.copy(o.l).applyQuaternion(q); d.copy(A).add(p); let h = m.suave(d.x, d.z); if (h > d.y + .05) h = Math.min(o.h, d.y - REPOSO + .02); else o.h = h         // el terreno alto de detras de un muro no es suelo
+      const L = (d.y - h) / Math.max(.45, u.y), c = REPOSO - L, dc = (c - o.c) / dt; o.c = Math.max(-.06, c); o.toca = c > 0 && u.y > .3; if (!o.toca) continue
+      toca++; const e = .1; n.set(m.suave(d.x - e, d.z) - m.suave(d.x + e, d.z), 2 * e, m.suave(d.x, d.z - e) - m.suave(d.x, d.z + e)); const k = Math.hypot(n.x, n.z), mx = 2 * e * .85; if (k > mx) { n.x *= mx / k; n.z *= mx / k } n.normalize(); N.add(n); if (m.tierra(d.x, d.z)) blando += .25
+      const fu = lim(K * c + C * lim(dc, -1.4, 1.1), 0, MASA * G * 1.5); fz.addScaledVector(n, fu); tau.add(t1.copy(A).cross(t2.set(n.x * .3, n.y, n.z * .3).multiplyScalar(fu))); hunde = Math.max(hunde, h + .034 - d.y)
+    }
+    if (hunde > 0) { p.y += hunde * .5; if (v.y < 0) v.y *= .8 }
+    v.addScaledVector(fz, dt / MASA); if (toca) N.normalize(); else N.set(0, 1, 0)
+    const agarre = m.agarre() * (1 - .2 * blando), mu = MU * agarre, parte = Math.min(1, toca / 3)
+    // ---- salto ----
+    if (toca < 1) { this.aire += dt; this.suelta = 0 } else if (this.aire > .2) { this.suelta += dt; if (toca === 4 || this.suelta > .14) { const bien = toca === 4 && u.y > .9; if (this.aire > .28) { this.cuenta.saltos++; this.suceso('cae', this.aire); if (bien) { this.cuenta.clavados++; this.turbo = Math.min(1, this.turbo + (this.aire > .4 ? .25 : .08)); this.suceso('clavado', this.aire) } } this.aire = 0 } } else this.aire = 0
+    // ---- ruedas contra el suelo ----
+    F.copy(f).addScaledVector(N, -f.dot(N)).normalize(); S.crossVectors(F, N).normalize(); const vf0 = v.dot(F), vs0 = v.dot(S), vp = Math.hypot(vf0, vs0); this.vel = vf0
+    this.echando = !!M.turbo && this.turbo > 0 && (M.gas || 0) > 0; if (this.echando) this.turbo = Math.max(0, this.turbo - dt * .45)
+    if (parte > 0) {
+      let vf = vf0, vs = vs0, wy; const gas = M.gas || 0, freno = M.freno || 0
+      let a = gas && !freno ? gas * 10 * Math.max(0, 1 - Math.pow(Math.max(0, vf) / TOPE, 2.2)) + (this.echando && vf < TOPE ? 9 * Math.min(1, (TOPE - vf) / 1.5) : 0) : 0; a = Math.min(a, mu * G * .9)
+      const roce = .35 + .02 * vf * vf * .5 + blando * 1.1 + (gas ? 0 : 1.6); if (gas) a -= Math.min(roce, 1.2) * Math.min(1, vf / 3) * .5
+      if (freno) a = vf > .15 ? -13 * freno * agarre : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
+      if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 3)
+      if (!this.derrapa && M.derrape && Math.abs(giro) > .25 && vf > 3 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
+      if (this.derrapa && (!M.derrape || vp < 2.4 || freno)) this.derrapa = 0
+      if (this.derrapa) {                                  // el volante abre o cierra la curva
+        const s = this.derrapa, ab = lim(this.volante * s, -1, 1); this.tDer += dt; const al = mu * G * (.56 + .4 * ab), wv = Math.min(2.9, al / Math.max(3, vp)) * s, beta = .5 + .24 * ab, tv = Math.atan2(-v.x, -v.z), err = giraA(tv - s * beta - this.rumbo)
+        const nv = vp + (a * .8 - 1.5 - Math.max(0, vp - 7.5) * 1.1) * dt, co = Math.cos(-wv * dt), se = Math.sin(-wv * dt), vx = v.x, vz = v.z, e = vp > .1 ? nv / vp : 1; t1.set((vx * co + vz * se) * e, v.y, (-vx * se + vz * co) * e); vf = null; d.copy(t1).sub(v).divideScalar(dt); v.x += (t1.x - vx) * parte; v.z += (t1.z - vz) * parte
+        wy = -wv + lim(err * 7, -5, 5); this.turbo = Math.min(1, this.turbo + dt * .22 * Math.min(1, vp / 7))
+      } else {
+        const wm = mu * G * 1.05 / Math.max(1.4, Math.abs(vf)); wy = -this.volante * Math.sign(vf) * Math.min(Math.abs(vf) * 2.1, wm, 4.6)                // todo el recorrido del volante sirve: a mas velocidad, gira menos
+        const cae = lim(-vs * Math.min(1, 16 * dt), -mu * G * dt, mu * G * dt); d.copy(F).multiplyScalar(a).addScaledVector(S, cae / dt); v.addScaledVector(F, a * dt * parte).addScaledVector(S, cae * parte)
+      }
+      d.addScaledVector(N, -d.dot(N)); const da = d.length(); if (da > 24) d.multiplyScalar(24 / da); tau.add(t1.copy(N).multiplyScalar(-.042).cross(t2.copy(d).multiplyScalar(MASA * parte)))                 // se sienta, hunde el morro y se inclina
+      const wu = w.dot(N); w.addScaledVector(N, (wy - wu) * Math.min(1, 13 * dt) * parte)
+    } else {                                             // en el aire: algo de mando y tiende a caer plano
+      this.derrapa = 0; const h = m.suave(p.x + v.x * .15, p.z + v.z * .15), e = .25; n.set(m.suave(p.x - e, p.z) - m.suave(p.x + e, p.z), 2 * e, m.suave(p.x, p.z - e) - m.suave(p.x, p.z + e)).normalize(); if (p.y - h > 3) n.set(0, 1, 0)
+      w.addScaledVector(t1.crossVectors(u, n), 34 * dt).multiplyScalar(1 - 5 * dt).addScaledVector(u, -giro * 9 * dt).addScaledVector(r, (M.turbo ? .8 : 0) - (M.freno ? 5 * dt : 0) - (M.turbo ? .8 : 0))
+    }
+    // un bordillo cogido de lado inclina, pero no vuelca
+    if (toca || p.y - m.suave(p.x, p.z) < .2) { const wu = w.dot(N); t2.copy(w).addScaledVector(N, -wu); const l = t2.length(), mx = 3.6; if (l > mx) w.addScaledVector(t2, mx / l - 1); const cae = u.dot(N); if (cae < .93) w.addScaledVector(t1.crossVectors(u, N), (.93 - Math.max(-.5, cae)) * 260 * dt) }
+    // ---- giro del cuerpo ----
+    iq.copy(q).invert(); t1.copy(tau).applyQuaternion(iq); t1.set(t1.x / IN.x, t1.y / IN.y, t1.z / IN.z).applyQuaternion(q); w.addScaledVector(t1, dt); const wl = w.length(); if (wl > 14) w.multiplyScalar(14 / wl)
+    dq.set(w.x * dt / 2, w.y * dt / 2, w.z * dt / 2, 1).normalize(); q.premultiply(dq).normalize(); p.addScaledVector(v, dt)
+    // ---- paredes: frena y resbala, sin par de vuelco ----
+    this.ejes(); let choca = 0, cx = 0, cz = 0; for (const s of [1, -1]) { t1.set(p.x + f.x * EJE * s, p.y, p.z + f.z * EJE * s); const ax = t1.x, az = t1.z; if (m.empuja(t1, RAD) > 1e-6) { const x = t1.x - ax, z = t1.z - az, l = Math.hypot(x, z); p.x += x; p.z += z; cx += x / l; cz += z / l; choca += s } }
+    if (cx || cz) { const l = Math.hypot(cx, cz); if (l > .05) { cx /= l; cz /= l; const vn = v.x * cx + v.z * cz; if (vn < 0) { const va = Math.hypot(v.x, v.z), tx = v.x - cx * vn, tz = v.z - cz * vn, ro = Math.max(0, 1 - .3 * -vn / Math.max(va, .1)); v.x = tx * ro - cx * vn * .16; v.z = tz * ro - cz * vn * .16; const lado = Math.sign(f.x * tz - f.z * tx) || 1, frente = -(f.x * cx + f.z * cz); if (frente > .02 && choca >= 0) w.y = lim(w.y - lado * Math.min(3.2, 14 * -vn * dt + -vn * .28), -6, 6); if (-vn > .9 && this.golpe <= 0) { this.cuenta.golpes++; this.suceso('golpe', -vn); this.golpe = .15 } if (-vn > 2) this.derrapa = 0 } } }
+    this.golpe -= dt
+    if (!(cx || cz || (this.turno = (this.turno || 0) + 1) % 6 === 0)) { /* lejos de paredes no hace falta mirarlo a cada paso */ } else if (!m.dentro(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; v.x *= -.2; v.z *= -.2 } else this.bueno.copy(p)
+    // ---- por si acaba patas arriba ----
+    if (u.y < .35) { this.tumbado += dt; if (this.tumbado > .6) { this.cuenta.vuelcos++; const g = this.rumbo; q.setFromAxisAngle(t1.set(0, 1, 0), g); w.set(0, 0, 0); p.y = m.suave(p.x, p.z) + .2; this.tumbado = 0 } } else this.tumbado = 0
+    const sue = m.suave(p.x, p.z); if (p.y < sue + .03 && sue < p.y + .3) { p.y = sue + .03; if (v.y < 0) v.y = 0 }
+    for (const o of this.ruedas) o.gira += (o.toca || !M.gas ? vf0 : TOPE) * dt / RUEDA
+    this.atasco(M)
+  }
+  atasco(M) {                                            // si acelera y no avanza: a los 0,7 s busca un lado libre; a los 4 s, a la ultima puerta
+    const { p, v, w, m, ref: o } = this, dt = DT; if (!M.gas || M.freno) { o.t = o.t4 = 0; o.x = o.x4 = p.x; o.z = o.z4 = p.z; return }
+    if (this.saca > 0) { this.saca -= dt; const e = giraA(this.sale - this.rumbo); w.y = lim(e * 10, -7, 7); const s = Math.max(0, Math.cos(e)) * 2.4; v.x = -Math.sin(this.sale) * s; v.z = -Math.cos(this.sale) * s; if (Math.abs(e) < .15 && this.saca < .25) this.saca = 0 }
+    o.t += dt; o.t4 += dt; if (Math.hypot(p.x - o.x, p.z - o.z) > .5) { o.x = p.x; o.z = p.z; o.t = 0 } if (Math.hypot(p.x - o.x4, p.z - o.z4) > 2) { o.x4 = p.x; o.z4 = p.z; o.t4 = 0 }
+    if (o.t4 > 4) { this.cuenta.vueltas++; this.suceso('vuelve', 1); o.t4 = o.t = 0; const u = this.vuelve?.(); if (u) { const t = this.turbo; this.pon(...u); this.turbo = t } return }
+    if (o.t > .7) { o.t = 0; o.x = p.x; o.z = p.z; let me = -1e9; const g = this.meta?.() ?? this.rumbo; for (let i = 0; i < 24; i++) { const a = g + i * Math.PI / 12, l = m.libre(p.x, p.z, -Math.sin(a), -Math.cos(a), 3, RAD + .03), k = Math.min(l, 1.8) * (1.1 + Math.cos(a - g)); if (k > me) { me = k; this.sale = a } } this.saca = .6; this.cuenta.atascos++; this.suceso('atasco', 1) }
+  }
+}
