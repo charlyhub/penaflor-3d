@@ -1,15 +1,16 @@
 import * as T from 'three'
-import paquete from '../datos/escena.txt?raw'
+import escena from 'virtual:escena'
+import { desempaca } from './paquete.js'
 import { preparar } from './materiales.js'
 import { mundo } from './mundo.js'
 import { ambiente } from './ambiente.js'
 import { levanta, minimo, vuela, LIMITE } from './dron.js'
 import PENAS from '../datos/penas.json'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
-const E = await new Response(new Blob([bytes(paquete)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-const REL = new Int16Array(bytes(E.relieve.d).buffer), RN = E.relieve.n
+const E = await desempaca(await escena())
+const REL = E.relieve.d, RN = E.relieve.n
 const Hg = (x, y) => { let u = (x - E.relieve.x) / 5, v = (E.relieve.y - y) / 5; const i = Math.max(0, Math.min(RN - 2, Math.floor(u))), j = Math.max(0, Math.min(RN - 2, Math.floor(v))); u = Math.max(0, Math.min(1, u - i)); v = Math.max(0, Math.min(1, v - j)); const k = j * RN + i; return ((REL[k] * (1 - u) + REL[k + 1] * u) * (1 - v) + (REL[k + RN] * (1 - u) + REL[k + RN + 1] * u) * v) / 100 }
-const FN = E.fino, FI = (() => { const d = new Int16Array(bytes(FN.d).buffer), o = new Int32Array(d.length); for (let j = 0, k = 0; j < FN.ny; j++) for (let i = 0, s = 0; i < FN.nx; i++, k++) o[k] = s += d[k]; return o })()   // cuadricula de 1 m con las calles llanas a lo ancho
+const FN = E.fino, FI = (() => { const d = FN.d, o = new Int32Array(d.length); for (let j = 0, k = 0; j < FN.ny; j++) for (let i = 0, s = 0; i < FN.nx; i++, k++) o[k] = s += d[k]; return o })()   // cuadricula de 1 m con las calles llanas a lo ancho
 const H0 = (x, y) => { let u = x - FN.x, v = FN.y - y; const i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > FN.nx - 2 || j > FN.ny - 2) return Hg(x, y); u -= i; v -= j; const k = j * FN.nx + i; return ((FI[k] * (1 - u) + FI[k + 1] * u) * (1 - v) + (FI[k + FN.nx] * (1 - u) + FI[k + FN.nx + 1] * u) * v) / 100 }
 // calle Triana en dos alturas: la de abajo queda por debajo del muro (igual en herramientas/04_escena.py)
 const TR = E.triana, TS = []; { let s = 0; TR.muro.forEach((a, i) => { const b = TR.muro[i + 1]; if (!b) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); TS.push([a, b, l, s]); s += l }) }

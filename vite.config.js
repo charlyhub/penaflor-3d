@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 import path from 'node:path'
+import { empaca } from './herramientas/empaqueta.mjs'
 
 // Con "npm run dev", lo que se señala en el paseo se guarda en notas/
 const notas = {
@@ -33,7 +34,23 @@ const unSoloArchivo = {
       .replace('</body>', () => '<script type="module">' + js.replace(/__VITE_PRELOAD__\w*/g, 'void 0').replace(/<\/script/g, '<\\/script') + '</script></body>')
   }
 }
-export default defineConfig({
-  base: './', plugins: [notas, unSoloArchivo],
-  build: { assetsInlineLimit: 1e8, chunkSizeWarningLimit: 1e5, modulePreload: false, rollupOptions: { output: { inlineDynamicImports: true } } }
+// Los datos y las texturas. En el archivo unico van dentro; en la web, en dos archivos aparte que el navegador guarda y no vuelve a bajar
+const materiales = web => ({
+  name: 'materiales', resolveId: id => /^virtual:(escena|texturas)$/.test(id) ? '\0' + id : null,
+  async load(id) {
+    const trae = `const pide = async (u, n = 2) => { try { const r = await fetch(u); if (!r.ok) throw Error(r.status); return await r.arrayBuffer() } catch (e) { if (n) { await new Promise(r => setTimeout(r, 1200)); return pide(u, n - 1) } document.getElementById('entrar').textContent = 'No se ha podido cargar. Recarga la página'; throw e } }\n`
+    if (id === '\0virtual:escena') { const { z, vistos } = await empaca('datos/escena.txt'); this.info?.(`datos ${z.length} bytes, ${vistos} valores iguales`); if (!web) return `const t = ${JSON.stringify(z.toString('base64'))}\nexport default async () => Uint8Array.from(atob(t), c => c.charCodeAt(0))`
+      const ref = this.emitFile({ type: 'asset', name: 'mundo.bin', source: z }); return trae + `const u = import.meta.ROLLUP_FILE_URL_${ref}\nexport default () => pide(u)` }
+    if (id === '\0virtual:texturas') { const d = 'src/texturas', F = fs.readdirSync(d).filter(f => f.endsWith('.webp')).sort(); if (!web) return 'export default {' + F.map(f => JSON.stringify(f.slice(0, -5)) + ':"data:image/webp;base64,' + fs.readFileSync(path.join(d, f), 'base64') + '"').join(',') + '}'
+      const B = F.map(f => fs.readFileSync(path.join(d, f))), ref = this.emitFile({ type: 'asset', name: 'texturas.bin', source: Buffer.concat(B) }); return trae + `const u = import.meta.ROLLUP_FILE_URL_${ref}, L = ${JSON.stringify(F.map((f, i) => [f.slice(0, -5), B[i].length]))}, b = await pide(u), o = {}; let p = 0; for (const [n, l] of L) { o[n] = URL.createObjectURL(new Blob([b.slice(p, p + l)], { type: 'image/webp' })); p += l }\nexport default o` }
+  }
 })
+// La pagina de la web: avisa cuanto antes de lo que hay que bajar, y dice a Netlify que lo guarde para siempre (si cambia, cambia de nombre)
+const paraLaWeb = {
+  name: 'para-la-web', enforce: 'post',
+  generateBundle(_, b) { const h = b['index.html'], bin = Object.keys(b).filter(k => k.endsWith('.bin')); h.source = h.source.replace('</head>', bin.map(k => `<link rel="preload" as="fetch" crossorigin href="./${k}">`).join('') + '<link rel="icon" href="data:,"></head>'); this.emitFile({ type: 'asset', fileName: '_headers', source: '/a/*\n  Cache-Control: public, max-age=31536000, immutable\n' }) }
+}
+export default defineConfig(({ mode }) => { const web = mode === 'web'; return {
+  base: './', plugins: [notas, materiales(web), web ? paraLaWeb : unSoloArchivo],
+  build: { outDir: web ? 'dist-web' : 'dist', assetsDir: 'a', assetsInlineLimit: web ? 0 : 1e8, chunkSizeWarningLimit: 1e5, modulePreload: false, rollupOptions: { output: { inlineDynamicImports: true } } }
+} })

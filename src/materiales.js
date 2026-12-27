@@ -1,5 +1,5 @@
 import * as T from 'three'
-const arch = import.meta.glob('./texturas/*.webp', { eager: true, query: '?url', import: 'default' })
+import arch from 'virtual:texturas'
 // nombre: [textura, color, ancho en metros, alto en metros, fuerza del relieve, brillo]
 const D = {
   piedra: ['piedra', '#fff6e6', 2.1, 2.1, .7, .95], sillar: ['sillar', '#ffffff', 3, 3, .9, .95],
@@ -21,7 +21,7 @@ const D = {
 const cache = {}
 export function preparar(anis) {
   const L = new T.TextureLoader(), esperas = []
-  const tx = (n, color) => cache[n] ??= (() => { let t; esperas.push(new Promise((r, f) => { t = L.load(arch[`./texturas/${n}.webp`], r, undefined, f) })); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = color ? anis : Math.min(2, anis); if (color) t.colorSpace = T.SRGBColorSpace; return t })()
+  const tx = (n, color) => cache[n] ??= (() => { let t; esperas.push(new Promise((r, f) => { t = L.load(arch[n], r, undefined, f) })); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = color ? anis : Math.min(2, anis); if (color) t.colorSpace = T.SRGBColorSpace; return t })()
   const m = {}
   for (const [k, [t, c, , , f, r]] of Object.entries(D)) {
     m[k] = new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k === 'metal' ? .3 : 0, vertexColors: true, side: T.FrontSide, shadowSide: T.DoubleSide })

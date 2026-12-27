@@ -350,3 +350,8 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Sectores:** 4 en La iglesia y Triana, 5 en el grande, con banderines colgados de pared a pared. Son del juego y desaparecen al salir.
 - Un conductor muy lento de reflejos (0,35 s) no siempre termina el circuito grande.
 - **v0.35.1:** mapa de carrera a la derecha (arriba en el móvil, abajo en el ordenador); el volante vuelve a su sitio. «Acelerar» en verde y «Freno» en rojo. Con el móvil tumbado los pedales van en fila.
+
+## Versión 36: más ligera, sin perder calidad
+- Los datos del mundo se guardan más apretados (2,5 MB → 1,2 MB). Al construir se comprueban los 3.065.788 valores uno a uno: si alguno no sale igual, no se construye.
+- `publicar/` ya no es un archivo suelto: es una página de 10 KB y una carpeta `a` con el programa, los datos y las texturas. Hay que subir la carpeta entera, y no se abre con doble clic. Para abrir en el ordenador sigue estando `paseo.html`.
+- Los archivos de `publicar/a` llevan en el nombre una marca que cambia con el contenido. Al actualizar pueden quedar en el ordenador los de versiones anteriores: no molestan.
