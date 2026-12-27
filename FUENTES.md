@@ -48,3 +48,4 @@
 - Versión 27, polideportivo municipal: Catastro, foto aérea PNOA del IGN y siete vistas de Street View de septiembre de 2025, solo para mirar y medir. Ninguna imagen de Google está en el proyecto. La herramienta del navegador hacía copias temporales de las vistas fuera del proyecto; se borraron el 26-12-2026.
 - Versión 28, acera, banco y papelera del polideportivo: medidas de las mismas vistas de la versión 27. No se ha vuelto a mirar Street View.
 - Versión 29, carreteras de Wamba y del monte, naves y cementerio: planta del Catastro, foto aérea PNOA del IGN y unas 50 vistas de Street View de septiembre de 2025, solo para mirar y medir. Ninguna imagen de Google está en el proyecto; las copias temporales que hace la herramienta del navegador se borraron al terminar.
+- Versión 29.1, casa 198: cuatro vistas de Street View de septiembre de 2025, solo para mirar y medir; copias temporales borradas.

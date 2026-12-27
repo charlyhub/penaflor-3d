@@ -285,3 +285,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Tapias y vallas: su sitio sale de la foto aérea; se han separado del asfalto lo justo para que no lo pisen.
 - Farolas, postes de la luz y cables de las dos carreteras: vistos, pero sin poner.
 - La carretera de Wamba acaba un poco después del cementerio y la del monte frente a la nave 418: ahí termina la foto aérea que tenemos.
+
+## Versión 29.1: portón de la casa 198
+- Portón metálico de dos hojas en la calle Mayor, junto al callejón de la 202: medido en Street View. Error probable: 20 cm. La puertecita recortada en la hoja derecha no se ha dibujado.
+- La acera delante del portón es de baldosa clara con dibujo; aquí es gris, como el resto de la calle.
+- Lateral de ladrillo al otro callejón: las tres ventanas están vistas de lado, con más error. La de arriba se ha bajado un metro, más o menos, porque el tejado del paseo es menos empinado que el real.
+- Parte de atrás de la finca: sin ver.

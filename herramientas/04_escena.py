@@ -537,9 +537,9 @@ MAYOR=LineString([(-62,-66),(-30,-54),(0,-42),(15,-34)]).buffer(7)     # el prim
 def acera_(f):
     if any(LineString([j['a'],j['b']]).buffer(3.5).contains(LineString([f['a'],f['b']])) for j in AJ): return .42
     return .38 if libre_(f)<5.4 else 1.05              # en las calles estrechas solo hay un bordillo
-FT=[(f,acera_(f)) for f in FN if f['casa']==107 and f['a'][0]>73 or f['casa']!=107 and (min(f['a'][0],f['b'][0])>-19 or MAYOR.contains(LineString([f['a'],f['b']])))]
+FT=[(f,acera_(f)) for f in FN if not f.get('sin_acera') and (f['casa']==107 and f['a'][0]>73 or f['casa']!=107 and (min(f['a'][0],f['b'][0])>-19 or MAYOR.contains(LineString([f['a'],f['b']]))))]
 rosa=LT.buffer(5.5,single_sided=True).intersection(calle).difference(SINS); rosa=unary_union([g for g in pols(rosa.intersection(Polygon([pmuro(17,1),pmuro(86,1),pmuro(86,-6),pmuro(17,-6)]).buffer(1))) if g.area>3])   # pavimento rosado de Triana
-losas=unary_union([LineString([f['a'],f['b']]).buffer(w,cap_style=2) for f,w in FT]).intersection(calle).difference(aceras.buffer(.05)).difference(unary_union([rosa,SINS]).buffer(.02)).buffer(-.03).buffer(.03)
+losas=unary_union([LineString([f['a'],f['b']]).buffer(w,cap_style=2) for f,w in FT]+[LineString([(58.6,-13.86),(54.29,-15.11),(41.74,-22.57)]).buffer(1.05,cap_style=2,join_style=2)]).intersection(calle).difference(aceras.buffer(.05)).difference(unary_union([rosa,SINS]).buffer(.02)).buffer(-.03).buffer(.03)
 _za={'roja':[],'gris':[]}; _zt=[]
 for j in AJT['aceras']:                              # aceritas pegadas a las paredes, vistas en cada calle
     z_=LineString(j['eje']).buffer(j['media'],cap_style=2); _zt.append(z_); _za[j['color']].append(calle.difference(calle.buffer(-j['ancho'],join_style=2)).intersection(z_))
