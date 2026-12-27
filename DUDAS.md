@@ -334,3 +334,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Tamaño real:** 8,5 veces la miniatura: unos 4,4 m de largo y 2,6 de ancho. Va suelto, sin carrera; sube bordillos y lo paran las paredes. No choca con árboles, farolas ni postes, igual que al pasear. Puede quedarse atravesado en una calle estrecha: la flecha de volver lo pone derecho.
 - **Volante:** 46 puntos de recorrido (antes 54) y respuesta algo más directa.
 - **Sin comprobar:** fluidez y tiempo de preparación del tamaño real en un móvil de verdad.
+
+## Versión 34: tractor verde y más detallado
+- Verde con techo y llantas crema, diseño propio (no la combinación de verde con llantas amarillas de la foto, que es de una marca). Piezas nuevas: capó redondeado, rejillas, motor, contrapesos, cabina equipada, luces, escape calado, guardabarros delanteros, enganche de tres puntos, neumáticos con tacos en espiga.
+- Unos 58.000 triángulos en 54 mallas, unidas por material.

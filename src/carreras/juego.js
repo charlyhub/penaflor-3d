@@ -21,7 +21,7 @@ const plano = (L, w, h, g, m = 6) => { const xs = L.map(p => p[0]), zs = L.map(p
 let hecho = null, pueblo = null                                             // el suelo del ultimo circuito, por si se repite
 export function abre(M) {
   const { S, cam } = M, grupo = new T.Group(), modelo = hazCoche(), fant = hazCoche(); S.add(grupo); grupo.add(modelo.g, modelo.so, fant.g); fant.g.visible = modelo.g.visible = modelo.so.visible = false
-  fant.g.traverse(o => { if (o.material) { o.material = new T.MeshStandardMaterial({ color: '#bfe6ff', roughness: .6, transparent: true, opacity: .3, depthWrite: false }) } })
+  fant.g.traverse(o => { if (o.isInstancedMesh) o.visible = false; if (o.material) { o.material = new T.MeshStandardMaterial({ color: '#bfe6ff', roughness: .6, transparent: true, opacity: .3, depthWrite: false }) } })
   let m = null, c = null, C = null, K = null, deco = null, idx = 0, sig = 1, tV = 0, parc = [], record = null, graba = null, rep = null, cuenta = 0, pasada = 0, u0 = null, vueltas = 0, estado = 'menu'
   let pre = null, efe = null, far = null, cinta = null, ultima = null, repe = null, alto = null, reto = null, espera = 0, tFin = 0; const son = sonido()
   const luces3 = []; S.traverse(o => { if (o.isHemisphereLight || o.isDirectionalLight) luces3.push(o) }); const claridad = () => lim(luces3.reduce((a, l) => a + l.intensity * (l.isHemisphereLight ? .3 : .12), 0), .12, 1), tiempoQue = () => M.activo('nevado') ? 'nieve' : M.activo('mojado') ? 'lluvia' : ''
