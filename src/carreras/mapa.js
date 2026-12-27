@@ -1,11 +1,16 @@
 // Lo que el mapa presta al juego, en metros de three.js: x este, y arriba, z sur
 import { hazSuelo } from './suelo.js'
 export function prestado(M, pista, pretiles = []) {
-  const xs = pista.map(p => p[0]), zs = pista.map(p => p[1]), S = hazSuelo(M.MU, M.H, [Math.min(...xs) - 14, Math.max(...xs) + 14, Math.min(...zs) - 14, Math.max(...zs) + 14], pista), extra = [], ramp = []
+  // sin pista: el pueblo entero, para el tractor a tamano real
+  const xs = pista?.map(p => p[0]), zs = pista?.map(p => p[1]), S = !pista ? hazSuelo(M.MU, M.H, [-150, 250, -160, 220], null, .25) : hazSuelo(M.MU, M.H, [Math.min(...xs) - 14, Math.max(...xs) + 14, Math.min(...zs) - 14, Math.max(...zs) + 14], pista), extra = [], ramp = []
   const porEncima = p => (p.y < 1e2 || m.vuela) && pretiles.some(q => p.y > q.y - .25 && Math.hypot(p.x - q.x, p.z - q.z) < q.r)       // el salto: por encima del pretil no hay pared
   const altoRampa = (x, z, real) => { let y = -1e9; for (const r of ramp) { const dx = x - r.x, dz = z - r.z, u = dx * r.fx + dz * r.fz, l = -dx * r.fz + dz * r.fx; if (u >= 0 && u <= r.largo && Math.abs(l) <= r.ancho / 2) y = Math.max(y, r.y + r.alto * u / r.largo) } return y }
   const suma = (s, x, z) => ramp.length ? Math.max(s, altoRampa(x, z)) : s
-  const muros = (x, y, f) => { for (const s of M.cercaDe(x, y)) f(s); for (const s of extra) f(s) }
+  const muros = (x, y, f, r = 0) => { if (r > .55) { const v = new Set(), e = r - .5; for (const a of [-e, e]) for (const b of [-e, e]) for (const s of M.cercaDe(x + a, y + b)) v.add(s); v.forEach(f) } else for (const s of M.cercaDe(x, y)) f(s); for (const s of extra) f(s) }
+  // un escalon mas alto que la panza del coche para como una pared; si va por el aire y llega por encima, no
+  const RAYOS = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]), bordillo = (p, r) => {
+    const y0 = p.y - .04; let mx = 0, bx = 0, bz = 0; for (const [a, b] of RAYOS) { if (S.real(p.x + a * r, p.z + b * r) < y0) continue; let ant = S.real(p.x, p.z); for (let d = .04; d < r + .039; d += .04) { const e = Math.min(d, r), h = S.real(p.x + a * e, p.z + b * e); if (h > y0 && h - ant > .05) { const q = r - e + .02; if (q > mx) { mx = q; bx = a; bz = b } break } ant = h } }
+    if (mx < .021) return false; mx -= .02; p.x -= bx * mx; p.z -= bz * mx; return true }
   const m = {
     vuela: false, pretiles, suelo: (x, z) => suma(S.real(x, z), x, z), suave: (x, z) => suma(S.suave(x, z), x, z), tierra: S.tierra, ramp,
     dentro: (x, z, y = 1e3) => M.dentro(x, -z) || porEncima({ x, y, z }),
@@ -13,15 +18,16 @@ export function prestado(M, pista, pretiles = []) {
     // saca un punto de dentro de las paredes; devuelve cuanto lo ha movido
     empuja(p, r) {
       const X = p.x, Z = p.z, alto = porEncima(p); for (let v = 0; v < 3; v++) { let toca = false
-        muros(p.x, -p.z, s => { if (alto && s.length < 6) return; const y = -p.z, t = Math.max(0, Math.min(1, ((p.x - s[0]) * s[2] + (y - s[1]) * s[3]) / s[4])), ex = p.x - s[0] - s[2] * t, ey = y - s[1] - s[3] * t, d = Math.hypot(ex, ey); if (d < r && d > 1e-6 && !(s[5] && p.y > s[5](t))) { p.x += ex / d * (r - d); p.z -= ey / d * (r - d); toca = true } })
+        muros(p.x, -p.z, s => { if (alto && s.length < 6) return; const y = -p.z, t = Math.max(0, Math.min(1, ((p.x - s[0]) * s[2] + (y - s[1]) * s[3]) / s[4])), ex = p.x - s[0] - s[2] * t, ey = y - s[1] - s[3] * t, d = Math.hypot(ex, ey); if (d < r && d > 1e-6 && !(s[5] && p.y > s[5](t))) { p.x += ex / d * (r - d); p.z -= ey / d * (r - d); toca = true } }, r)
         for (const [a, b, q] of M.postes) { const ex = p.x - a, ez = p.z + b, d = Math.hypot(ex, ez); if (d < q + r && d > 1e-6) { p.x += ex / d * (q + r - d); p.z += ez / d * (q + r - d); toca = true } }
+        if (r < .5 && p.y < 1e2 && bordillo(p, r)) toca = true
         if (!toca) break }
       return Math.hypot(p.x - X, p.z - Z)
     },
     // paredes que puede haber delante, para los faros
     trozos(x, z, fx, fz, largo) { const v = new Set(); for (let d = 0; d <= largo + 1; d += 3) for (const l of [-.55, 0, .55]) for (const s of M.cercaDe(x + fx * d - fz * l * d, -(z + fz * d + fx * l * d))) v.add(s); for (const s of extra) v.add(s); return v },
     // hasta donde se llega en linea recta sin tocar pared
-    libre(x, z, dx, dz, max, r) { const p = { x, y: 1e3, z }; for (let d = .15; d <= max; d += .15) { p.x = x + dx * d; p.z = z + dz * d; if (m.empuja(p, r) > 1e-4) { let a = d - .15, b = d; for (let k = 0; k < 4; k++) { const e = (a + b) / 2; p.x = x + dx * e; p.z = z + dz * e; m.empuja(p, r) > 1e-4 ? b = e : a = e } return a } } return max },
+    libre(x, z, dx, dz, max, r, bajo) { const p = { x, y: 1e3, z }; for (let d = .15; d <= max; d += .15) { p.x = x + dx * d; p.z = z + dz * d; if (bajo) p.y = m.suave(x + dx * (d - .15), z + dz * (d - .15)) + .1; if (m.empuja(p, r) > 1e-4) { let a = d - .15, b = d; for (let k = 0; k < 4; k++) { const e = (a + b) / 2; p.x = x + dx * e; p.z = z + dz * e; m.empuja(p, r) > 1e-4 ? b = e : a = e } return a } } return max },
     impulso: (x, z) => ramp.find(r => { if (!r.cae) return false; const dx = x - r.x, dz = z - r.z, u = dx * r.fx + dz * r.fz; return u > -.3 && u < r.largo && Math.abs(-dx * r.fz + dz * r.fx) < r.ancho / 2 }),      // la rampa del pretil lanza: nadie se queda corto
     pon(r) { const y = Math.min(S.real(r.x - r.fz * r.ancho / 2, r.z + r.fx * r.ancho / 2), S.real(r.x + r.fz * r.ancho / 2, r.z - r.fx * r.ancho / 2), S.real(r.x, r.z)) + .012; r.y0 = y; r = { ...r, y }; ramp.push(r)
       const q = (u, l) => [r.x + r.fx * u - r.fz * l, -(r.z + r.fz * u + r.fx * l)], w = r.ancho / 2, une = (a, b, alto) => extra.push([a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, alto]); for (const l of [-w, w]) une(q(.25, l), q(r.largo, l), t => r.y + r.alto * (.25 + (r.largo - .25) * t) / r.largo + .045); une(q(r.largo, -w), q(r.largo, w), () => r.y + r.alto - .02)

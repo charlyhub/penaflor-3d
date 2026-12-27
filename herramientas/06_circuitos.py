@@ -14,9 +14,15 @@ M=np.zeros((NY,NX),np.uint8); cv2.fillPoly(M,[np.int32([((x-X0)/P*16,(Y1-y)/P*16
 den=[]
 for a,b in S:
     n=max(1,int(math.dist(a,b)/.1)); den+=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n) for i in range(n+1)]
-den+=[(-28.4+.5*math.cos(i),6.4+.5*math.sin(i)) for i in range(7)]; T=cKDTree(den)
-yy,xx=np.mgrid[0:NY,0:NX]; gx=X0+(xx+.5)*P; gy=Y1-(yy+.5)*P; cl=np.zeros((NY,NX)); q=M>0; cl[q]=T.query(np.c_[gx[q],gy[q]])[0]
-coste=np.where(q&(cl>.6),1+4*np.maximum(0,2.1-cl)**2,np.inf)
+den+=[(-28.4+.5*math.cos(i),6.4+.5*math.sin(i)) for i in range(7)]; TP=cKDTree(den)
+# los bordillos paran al coche: cuentan como pared, y solo se cruzan si no hay otro sitio
+bo=[]
+for r in [q for g in E['bordillo'] for q in g]:
+    for a,b in zip(r,r[1:]+r[:1]):
+        n=max(1,int(math.dist(a,b)/.1)); bo+=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n) for i in range(n+1)]
+TB=cKDTree(bo); T=cKDTree(den+bo)
+yy,xx=np.mgrid[0:NY,0:NX]; gx=X0+(xx+.5)*P; gy=Y1-(yy+.5)*P; cl=np.zeros((NY,NX)); q=M>0; cl[q]=T.query(np.c_[gx[q],gy[q]])[0]; cp=np.zeros((NY,NX)); cp[q]=TP.query(np.c_[gx[q],gy[q]])[0]
+coste=np.where(q&(cp>.6),1+4*np.maximum(0,2.1-cl)**2+np.where(cl<.45,60,0),np.inf)
 coste[[0,-1]]=np.inf; coste[:,[0,-1]]=np.inf
 _j,_i=np.where(cl>1.2); sit=list(zip(_j.tolist(),_i.tolist())); TS=cKDTree(np.c_[X0+(_i+.5)*P,Y1-(_j+.5)*P])      # cada sitio, al hueco libre mas cercano
 suave=cv2.GaussianBlur(cl,(0,0),1.6)

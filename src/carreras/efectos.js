@@ -14,13 +14,16 @@ export function efectos(m) {
   const gp = new T.BufferGeometry(), pp = at(NP, 3), pv = at(NP, 4), pd = at(NP, 4), pc = at(NP, 4); for (let i = 0; i < NP; i++) pd.array[i * 4] = -99; gp.setAttribute('position', pp); gp.setAttribute('v', pv); gp.setAttribute('d', pd); gp.setAttribute('c', pc)
   const puntos = new T.Points(gp, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: 'attribute vec4 v,d,c;uniform float t,pix;varying vec4 k;varying float dur;void main(){float a=t-d.x,u=a/d.y;if(u<0.||u>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}vec3 p=position+v.xyz*(v.w>1.?a:(1.-exp(-2.5*a))/2.5);p.y-=.5*v.w*a*a;vec4 q=modelViewMatrix*vec4(p,1.);k=vec4(c.rgb,c.a*(1.-u)*min(1.,u*12.+.3));dur=v.w>1.?1.:0.;gl_Position=projectionMatrix*q;gl_PointSize=min(pix*.4,pix*(d.z+d.w*a)/max(-q.z,.3));}', fragmentShader: 'uniform float luz;varying vec4 k;varying float dur;void main(){float r=length(gl_PointCoord-.5)*2.;float s=mix(smoothstep(1.,.0,r),smoothstep(1.,.7,r),dur);if(s*k.a<.01)discard;float f=k.a>1.?1.:luz;gl_FragColor=vec4(k.rgb*f,min(1.,k.a)*s);}' })); puntos.frustumCulled = false; puntos.renderOrder = 5; g.add(puntos)
   let ip = 0; const echa = (x, y, z, vx, vy, vz, peso, vida, tam, crece, c, a) => { const i = ip; pp.array.set([x, y, z], i * 3); pv.array.set([vx, vy, vz, peso], i * 4); pd.array.set([t, vida, tam, crece], i * 4); pc.array.set([c[0], c[1], c[2], a], i * 4); for (const q of [pp, pv, pd, pc]) sube(q, i, 1); ip = (ip + 1) % NP }
-  const HUMO = [.86, .85, .83], POLVO = [.62, .5, .35], AGUA = [.72, .77, .8], NIEVE = [.97, .98, 1], ORO = [1, .78, .2], LUMBRE = [1, .5, .12], v = new T.Vector3(); let deb = 0, turno = 0
+  const NEGRO = [.055, .052, .05], HUMO = [.86, .85, .83], POLVO = [.62, .5, .35], AGUA = [.72, .77, .8], NIEVE = [.97, .98, 1], ORO = [1, .78, .2], LUMBRE = [1, .5, .12], v = new T.Vector3(); let deb = 0, turno = 0, negro = 0
   return {
     g, U, cuenta: { goma: 0, humo: 0, polvo: 0, agua: 0, nieve: 0, turbo: 0 },
     estalla(x, y, z, que, n = 10) { const c = que === 'estrella' ? ORO : POLVO; for (let i = 0; i < n; i++) { const a = azar(0, 6.283), f = azar(.6, 1.9); echa(x, y, z, Math.cos(a) * f, azar(.6, 2.4), Math.sin(a) * f, 7, azar(.3, .6), que === 'estrella' ? .035 : .022, 0, c, que === 'estrella' ? 1.5 : .8) } },
+    // humo negro del escape: mucho al arrancar y al pedirle fuerza, un hilo a marcha constante
+    escape(dt, b, c, gas, tope, esc = 1) { const v = Math.max(0, c.vel), pide = gas ? c.echando ? 1 : Math.max(.22, 1 - v / tope * 1.05) : 0; negro = Math.min(negro + dt * (pide ? 6 + 30 * pide : 0), 4); while (negro >= 1) { negro--; const k = esc > 1 ? esc * .75 : 1; this.cuenta.negro = (this.cuenta.negro || 0) + 1; echa(b.x + azar(-.004, .004) * k, b.y, b.z + azar(-.004, .004) * k, c.v.x * .3 + azar(-.07, .07) * k ** .6, (.35 + pide * .5 + azar(0, .2)) * k ** .6, c.v.z * .3 + azar(-.07, .07) * k ** .6, 0, azar(.6, 1) * (esc > 1 ? 1.7 : 1), .028 * k, (.1 + .16 * pide) * k * (esc > 1 ? .6 : 1), NEGRO, .3 + .5 * pide) }
+      if (c.echando) { this.cuenta.turbo++; echa(b.x, b.y + .004, b.z, c.v.x * .9, .5, c.v.z * .9, 0, .09, .045, -.1, LUMBRE, 1.2) } },
     // c, el coche; que hace falta echar y cuanto
-    paso(dt, c, frena, tiempo) {
-      t += dt; if (t > 6000) { t = 0; md.array.fill(-99); md.clearUpdateRanges(); md.needsUpdate = true; for (let i = 0; i < NP; i++) pd.array[i * 4] = -99; pd.clearUpdateRanges(); pd.needsUpdate = true; ult[0] = ult[1] = null } U.t.value = t
+    pasa(dt) { t += dt; if (t > 6000) { t = 0; md.array.fill(-99); md.clearUpdateRanges(); md.needsUpdate = true; for (let i = 0; i < NP; i++) pd.array[i * 4] = -99; pd.clearUpdateRanges(); pd.needsUpdate = true; ult[0] = ult[1] = null } U.t.value = t },
+    paso(dt, c, frena, tiempo) { this.pasa(dt)
       const vel = Math.hypot(c.v.x, c.v.z), fx = c.f.x, fz = c.f.z, cu = this.cuenta; deb = Math.min(deb + dt * 60, 6); const toca = deb >= 1; let n = Math.floor(deb); deb -= n
       for (let k = 0; k < 2; k++) {
         const o = c.ruedas[k + 2]; v.copy(o.l).applyQuaternion(c.q).add(c.p); const tie = m.tierra(v.x, v.z), arrastra = o.toca && vel > 1.6 && (c.derrapa || frena && c.vel > 2.2), y = v.y - .05
@@ -30,7 +33,6 @@ export function efectos(m) {
           else if (c.derrapa && tiempo === '') { cu.humo++; echa(v.x, y + .02, v.z, c.v.x * .12 + azar(-.2, .2), azar(.12, .4), c.v.z * .12 + azar(-.2, .2), 0, azar(.7, 1.2), .13, .6, HUMO, .5) }
           else if (tiempo === 'lluvia' && vel > 2) { cu.agua++; echa(v.x, y, v.z, -fx * vel * .28 + azar(-.4, .4), azar(.6, 1.7), -fz * vel * .28 + azar(-.4, .4), 9.8, azar(.25, .42), .022, 0, AGUA, .95); if (turno % 6 < 2) echa(v.x, y + .02, v.z, c.v.x * .3, azar(.1, .3), c.v.z * .3, 0, .5, .12, .6, AGUA, .3) }
           else if (tiempo === 'nieve' && vel > 2) { cu.nieve++; echa(v.x, y, v.z, -fx * vel * .15 + azar(-.3, .3), azar(.3, 1), -fz * vel * .15 + azar(-.3, .3), 3, azar(.3, .5), .03, .1, NIEVE, .7) } } }
-      if (c.echando && toca) { cu.turbo++; v.set(0, .02, .22).applyQuaternion(c.q).add(c.p); echa(v.x, v.y, v.z, c.v.x * .8 + azar(-.1, .1), azar(0, .15), c.v.z * .8 + azar(-.1, .1), 0, azar(.12, .22), .075, -.2, LUMBRE, 1.2) }
     }, corta() { ult[0] = ult[1] = null }
   }
 }

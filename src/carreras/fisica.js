@@ -76,6 +76,6 @@ export class Coche {
     if (this.saca > 0) { this.saca -= dt; const e = giraA(this.sale - this.rumbo); w.y = lim(e * 10, -7, 7); const s = Math.max(0, Math.cos(e)) * 2.4; v.x = -Math.sin(this.sale) * s; v.z = -Math.cos(this.sale) * s; if (Math.abs(e) < .15 && this.saca < .25) this.saca = 0 }
     o.t += dt; o.t4 += dt; if (Math.hypot(p.x - o.x, p.z - o.z) > .5) { o.x = p.x; o.z = p.z; o.t = 0 } if (Math.hypot(p.x - o.x4, p.z - o.z4) > 2) { o.x4 = p.x; o.z4 = p.z; o.t4 = 0 }
     if (o.t4 > 4) { this.cuenta.vueltas++; this.suceso('vuelve', 1); o.t4 = o.t = 0; const u = this.vuelve?.(); if (u) { const t = this.turbo; this.pon(...u); this.turbo = t } return }
-    if (o.t > .7) { o.t = 0; o.x = p.x; o.z = p.z; let me = -1e9; const g = this.meta?.() ?? this.rumbo; for (let i = 0; i < 24; i++) { const a = g + i * Math.PI / 12, l = m.libre(p.x, p.z, -Math.sin(a), -Math.cos(a), 3, RAD + .03), k = Math.min(l, 1.8) * (1.1 + Math.cos(a - g)); if (k > me) { me = k; this.sale = a } } this.saca = .6; this.cuenta.atascos++; this.suceso('atasco', 1) }
+    if (o.t > .7) { o.t = 0; o.x = p.x; o.z = p.z; let me = -1e9; const g = this.meta?.() ?? this.rumbo; for (let i = 0; i < 24; i++) { const a = g + i * Math.PI / 12, l = m.libre(p.x, p.z, -Math.sin(a), -Math.cos(a), 3, RAD + .03, true), k = Math.min(l, 1.8) * (1.1 + Math.cos(a - g)); if (k > me) { me = k; this.sale = a } } this.saca = .6; this.cuenta.atascos++; this.suceso('atasco', 1) }
   }
 }

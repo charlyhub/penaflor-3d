@@ -326,3 +326,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Retos:** sin publicar no hay enlace que abrir en otro aparato: se manda un código y se pega en «Tengo un reto». Cuando el pueblo tenga dirección, el mismo botón dará un enlace. Un reto retocado a mano puede pasar si sigue siendo una vuelta posible; no hay servidor que lo impida.
 - **Sin comprobar:** cómo suena de verdad (aquí solo se ha medido que hay señal), el botón «Compartir» y la fluidez en un móvil real.
 - La versión 31.1 del volante quedó descartada: ver v0.31.2.
+
+## Versión 33: tractor, aceras y tamaño real
+- **Aceras:** las que quedan más de 34 cm por encima del terreno no contaban como suelo y el coche pasaba por debajo. Corregido. Además un bordillo de más de 6 cm para al coche en miniatura. En 249 embestidas ninguna pasa por debajo; el morro entra como mucho 4 cm.
+- **Circuitos:** vueltos a trazar para ir por la calzada (221, 444 y 1.049 m; antes 220, 424 y 978). Los récords y retos anteriores no valen en ellos.
+- **Tractor:** diseño propio, sin marca ni colores de una marca concreta copiados de la foto que mandó el usuario.
+- **Tamaño real:** 8,5 veces la miniatura: unos 4,4 m de largo y 2,6 de ancho. Va suelto, sin carrera; sube bordillos y lo paran las paredes. No choca con árboles, farolas ni postes, igual que al pasear. Puede quedarse atravesado en una calle estrecha: la flecha de volver lo pone derecho.
+- **Volante:** 46 puntos de recorrido (antes 54) y respuesta algo más directa.
+- **Sin comprobar:** fluidez y tiempo de preparación del tamaño real en un móvil de verdad.
