@@ -110,6 +110,7 @@ addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', 
 lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (!$('panel').hidden) abreTiempo(false); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
 addEventListener('pointermove', e => { if (document.pointerLockElement === lienzo) return mira(e.movementX, e.movementY, .0021); if (arrastre?.id === e.pointerId) { mira(e.clientX - arrastre.x, e.clientY - arrastre.y, .005); arrastre.x = e.clientX; arrastre.y = e.clientY } })
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (arrastre?.id === e.pointerId) arrastre = null })
+if (location.hostname.endsWith('.netlify.app')) document.body.classList.add('cartel')
 const pal = $('palanca'), bola = pal.firstElementChild; let pid = null
 const mueve = e => { const r = pal.getBoundingClientRect(); let x = (e.clientX - r.left - 60) / 48, y = (e.clientY - r.top - 60) / 48; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d } mando.x = x; mando.y = -y; bola.style.transform = `translate(${x * 38}px,${y * 38}px)` }
 pal.addEventListener('pointerdown', e => { pid = e.pointerId; pal.setPointerCapture(pid); mueve(e) }); pal.addEventListener('pointermove', e => { if (e.pointerId === pid) mueve(e) })

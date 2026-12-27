@@ -338,3 +338,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 34: tractor verde y más detallado
 - Verde con techo y llantas crema, diseño propio (no la combinación de verde con llantas amarillas de la foto, que es de una marca). Piezas nuevas: capó redondeado, rejillas, motor, contrapesos, cabina equipada, luces, escape calado, guardabarros delanteros, enganche de tres puntos, neumáticos con tacos en espiga.
 - Unos 58.000 triángulos en 54 mallas, unidas por material.
+
+## Versión 34.1: publicado
+- Publicado el 27-12-2026 en https://penaflor-de-hornija.netlify.app (Netlify, cuenta gratuita del usuario), abierto a cualquiera, a petición suya.
+- Netlify pone un cartel abajo a la derecha que con esa cuenta no se puede quitar. En esa dirección los botones suben para no quedar debajo.
