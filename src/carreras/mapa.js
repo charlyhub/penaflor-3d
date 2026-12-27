@@ -8,6 +8,7 @@ export function prestado(M, caja) {
   const m = {
     suelo: (x, z) => suma(S.real(x, z), x, z), suave: (x, z) => suma(S.suave(x, z), x, z), tierra: S.tierra, ramp,
     dentro: (x, z) => M.dentro(x, -z),
+    detras: (h, x, z, aqui) => h > aqui + .025 && !M.dentro(x, -z),      // terreno de detras de una pared: no es suelo para el coche
     // saca un punto de dentro de las paredes; devuelve cuanto lo ha movido
     empuja(p, r) {
       const X = p.x, Z = p.z; for (let v = 0; v < 3; v++) { let toca = false
@@ -19,7 +20,7 @@ export function prestado(M, caja) {
     // hasta donde se llega en linea recta sin tocar pared
     libre(x, z, dx, dz, max, r) { const p = { x, y: 1e3, z }; for (let d = .15; d <= max; d += .15) { p.x = x + dx * d; p.z = z + dz * d; if (m.empuja(p, r) > 1e-4) return d - .15 } return max },
     pon(r) { const y = Math.min(S.real(r.x - r.fz * r.ancho / 2, r.z + r.fx * r.ancho / 2), S.real(r.x + r.fz * r.ancho / 2, r.z - r.fx * r.ancho / 2), S.real(r.x, r.z)) + .012; r = { ...r, y }; ramp.push(r)
-      const q = (u, l) => [r.x + r.fx * u - r.fz * l, -(r.z + r.fz * u + r.fx * l)], w = r.ancho / 2, une = (a, b, alto) => extra.push([a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, alto]); for (const l of [-w, w]) une(q(.7, l), q(r.largo, l), t => r.y + r.alto * (.7 + (r.largo - .7) * t) / r.largo - .02); une(q(r.largo, -w), q(r.largo, w), () => r.y + r.alto - .02); return r },
+      const q = (u, l) => [r.x + r.fx * u - r.fz * l, -(r.z + r.fz * u + r.fx * l)], w = r.ancho / 2, une = (a, b, alto) => extra.push([a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, alto]); for (const l of [-w, w]) une(q(.25, l), q(r.largo, l), t => r.y + r.alto * (.25 + (r.largo - .25) * t) / r.largo + .045); une(q(r.largo, -w), q(r.largo, w), () => r.y + r.alto - .02); return r },
     quita() { ramp.length = extra.length = 0 },
     agarre: () => M.activo('nevado') ? .55 : M.activo('mojado') ? .78 : 1
   }

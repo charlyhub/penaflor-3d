@@ -12,6 +12,7 @@ export function abre(M) {
   const xs = GUIA.map(p => p[0]), zs = GUIA.map(p => -p[1]); m ??= prestado(M, [Math.min(...xs) - 24, Math.max(...xs) + 24, Math.min(...zs) - 24, Math.max(...zs) + 24])
   const { S, cam } = M, eje = centra(m, GUIA), pista = idaYVuelta(m, eje), grupo = new T.Group(), modelo = hazCoche(), c = new Coche(m); S.add(grupo); grupo.add(modelo.g, modelo.so)
   const cerca = (x, z) => { let k = 0, me = 1e9; for (let i = 0; i < pista.length; i++) { const d = Math.hypot(pista[i][0] - x, pista[i][1] - z); if (d < me) { me = d; k = i } } return k }
+  const cercaE = (x, z) => { let k = 0, me = 1e9; eje.forEach((e, i) => { const d = Math.hypot(e[0] - x, e[1] - z); if (d < me) { me = d; k = i } }); return k }
   const rumboEn = i => { const a = pista[i % pista.length], b = pista[(i + 2) % pista.length]; return Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }
   // ---- rampa de tablones ----
   m.quita(); { const i = eje.findIndex(p => p[0] > 88), a = eje[i], b = eje[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), fx = (b[0] - a[0]) / l, fz = (b[1] - a[1]) / l, r = m.pon({ x: a[0] - fz * .8, z: a[1] + fx * .8, fx, fz, largo: 2.6, ancho: 1.5, alto: .5 }), g = new T.Group(), ma = ['#a9824f', '#9a7443', '#b48d5a'].map(q => new T.MeshStandardMaterial({ color: q, roughness: .85 })), n = 16, an = Math.atan2(r.alto, r.largo), pl = Math.hypot(r.alto, r.largo) / n
@@ -21,21 +22,24 @@ export function abre(M) {
   // ---- mandos ----
   const est = document.createElement('style'); est.textContent = CSS; document.head.append(est); const ui = document.createElement('div'); ui.id = 'cc'; ui.innerHTML = HTML; document.body.append(ui); document.body.classList.add('carrera')
   const $ = q => ui.querySelector(q), tactil = document.body.classList.contains('tactil'), mando = { giro: 0, gas: 0, freno: 0, derrape: false, turbo: false }, tec = new Set(), boton = {}, off = new AbortController(), con = { signal: off.signal }; let dedo = null, gx = 0
-  $('.mq').textContent = tactil ? 'Acelera solo. Gira con el pulgar izquierdo. Con el derecho, mantén «Derrape» mientras giras para cargar el turbo.' : 'Flechas o W A S D para conducir. Espacio, derrapar. Mayúsculas, turbo. C, cámara. R, volver a la pista. P, pausa.'
+  $('.mq').textContent = tactil ? 'Gira con el pulgar izquierdo. Con el derecho, mantén «Acelerar» y deslízalo a «Derrape» en las curvas: sigue acelerando y carga el turbo. «Freno», ya parado, va marcha atrás.' : 'Flechas o W A S D para conducir. Espacio, derrapar. Mayúsculas, turbo. C, cámara. R, volver a la pista. P, pausa.'
   const izq = $('.izq'), bola = $('.guia b'); izq.addEventListener('pointerdown', e => { if (dedo) return; dedo = { id: e.pointerId, x: e.clientX }; izq.setPointerCapture(e.pointerId) }, con)
   izq.addEventListener('pointermove', e => { if (dedo?.id !== e.pointerId) return; let d = e.clientX - dedo.x; if (Math.abs(d) > 52) { dedo.x += d - Math.sign(d) * 52; d = Math.sign(d) * 52 } const a = Math.abs(d) < 4 ? 0 : (Math.abs(d) - 4) / 48; gx = Math.sign(d) * Math.pow(a, 1.25); bola.style.transform = `translateX(${d * .85}px)` }, con)
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) izq.addEventListener(t, e => { if (dedo?.id === e.pointerId) { dedo = null; gx = 0; bola.style.transform = '' } }, con)
-  for (const b of ui.querySelectorAll('.der button')) { const k = b.dataset.m; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); boton[k] = true; b.classList.add('on') }, con); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { boton[k] = false; b.classList.remove('on') }, con) }
-  const suelta = () => { tec.clear(); dedo = null; gx = 0; bola.style.transform = ''; for (const k in boton) boton[k] = false; for (const b of ui.querySelectorAll('.on')) b.classList.remove('on') }
+  // el pulgar derecho puede deslizarse de un boton a otro sin levantarse
+  const der = $('.der'), dedos = new Map(), pon = () => { for (const b of der.children) { const v = [...dedos.values()].includes(b); boton[b.dataset.m] = v; b.classList.toggle('on', v) } }, bajo = e => { let me = null, d0 = 26; for (const b of der.children) { const r = b.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) - r.width / 2; if (d < d0) { d0 = d; me = b } } return me }
+  der.addEventListener('pointerdown', e => { const b = bajo(e); if (!b) return; e.preventDefault(); der.setPointerCapture(e.pointerId); dedos.set(e.pointerId, b); pon() }, con); der.addEventListener('pointermove', e => { if (dedos.has(e.pointerId)) { const b = bajo(e); if (b && b !== dedos.get(e.pointerId)) { dedos.set(e.pointerId, b); pon() } } }, con)
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) der.addEventListener(t, e => { if (dedos.delete(e.pointerId)) pon() }, con)
+  const suelta = () => { tec.clear(); dedos.clear(); dedo = null; gx = 0; bola.style.transform = ''; for (const k in boton) boton[k] = false; for (const b of ui.querySelectorAll('.on')) b.classList.remove('on') }
   addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^(Arrow|Space)/.test(e.code) && !pausa) e.preventDefault(); if (!e.repeat) { if (e.code === 'KeyC') hace('camara'); if (e.code === 'KeyR') hace('volver'); if (e.code === 'KeyP' || e.code === 'Escape') hace(pausa ? 'seguir' : 'pausa') } tec.add(e.code) }, con)
   addEventListener('keyup', e => tec.delete(e.code), con); addEventListener('blur', suelta, con); document.addEventListener('visibilitychange', () => { if (document.hidden && !pausa) hace('pausa') }, con); ui.addEventListener('contextmenu', e => e.preventDefault(), con)
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { hace(b.dataset.a); b.blur() } }, con)
-  const lee = () => { const k = (...a) => a.some(q => tec.has(q)); mando.giro = lim(gx + (k('ArrowRight', 'KeyD') ? 1 : 0) - (k('ArrowLeft', 'KeyA') ? 1 : 0), -1, 1); mando.freno = boton.freno || k('ArrowDown', 'KeyS') ? 1 : 0; mando.gas = !mando.freno && (tactil || k('ArrowUp', 'KeyW')) ? 1 : 0; mando.derrape = !!boton.derrape || k('Space'); mando.turbo = !!boton.turbo || k('ShiftLeft', 'ShiftRight'); if (mando.turbo && !mando.freno) mando.gas = 1 }
+  const lee = () => { const k = (...a) => a.some(q => tec.has(q)); mando.giro = lim(gx + (k('ArrowRight', 'KeyD') ? 1 : 0) - (k('ArrowLeft', 'KeyA') ? 1 : 0), -1, 1); mando.freno = boton.freno || k('ArrowDown', 'KeyS') ? 1 : 0; mando.gas = !mando.freno && (boton.gas || boton.derrape || k('ArrowUp', 'KeyW')) ? 1 : 0; mando.derrape = !!boton.derrape || k('Space'); mando.turbo = !!boton.turbo || k('ShiftLeft', 'ShiftRight'); if (mando.turbo && !mando.freno) mando.gas = 1 }
   const msg = $('.msg'); let tm = 0; const dice = (t, s = .9) => { msg.textContent = t; msg.classList.add('v'); tm = s }
   // ---- marcha ----
   let pausa = false, antes = null, resto = 0, dentro = false, ultimo = 0, robot = null, dirC = 0, distC = 1.7, altC = .8, corta = true, altS = 0, inter = 1, fov = 0
-  const sale = i => { const p = pista[i]; c.pon(p[0], p[1], rumboEn(i)); corta = true }
-  c.vuelve = () => { corta = true; return [pista[ultimo][0], pista[ultimo][1], rumboEn(ultimo)] }; c.meta = () => rumboEn(cerca(c.p.x, c.p.z))
+  const sale = i => { const r = pista[i], p = eje[cercaE(r[0], r[1])]; c.pon(p[0], p[1], rumboEn(i)); corta = true }
+  c.vuelve = () => { corta = true; const e = eje[cercaE(...pista[ultimo])]; return [e[0], e[1], rumboEn(ultimo)] }; c.meta = () => rumboEn(cerca(c.p.x, c.p.z))
   const ponPausa = v => { pausa = v; $('.pausa').hidden = !v; antes = null; suelta(); if (v) $('[data-a=seguir]').focus({ preventScroll: true }) }
   const hace = a => { if (a === 'camara' && !pausa) { dentro = !dentro; corta = true } if (a === 'volver' && !pausa) { const u = c.vuelve(); c.pon(...u) } if (a === 'pausa') ponPausa(true); if (a === 'seguir') ponPausa(false); if (a === 'otra') { sale(3); ultimo = 3; ponPausa(false) } if (a === 'salir') cierra() }
   const fisica = () => {
@@ -45,10 +49,12 @@ export function abre(M) {
   // ---- dibujo: la fisica usa el suelo suavizado, pero las ruedas se apoyan en el de verdad ----
   const p = new T.Vector3(), q = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), obj = new T.Vector3(), eul = new T.Euler(0, 0, 0, 'YXZ'), alt = [0, 0, 0, 0], ant = { x: 0, z: 0, vx: 0, vz: 0 }, vA = new T.Vector3(); let subeV = 0
   const dibuja = dt => {
-    p.lerpVectors(c.pa, c.p, inter); q.slerpQuaternions(c.qa, c.q, inter); const u = v1.set(0, 1, 0).applyQuaternion(q), uy = Math.max(.5, u.y); let su = 0, n = 0
-    const suelos = c.ruedas.map(o => { v2.copy(o.l).applyQuaternion(q).add(p); const s = m.suelo(v2.x, v2.z), d = m.suave(v2.x, v2.z); if (o.toca) { su += s - d; n++ } return [v2.y, s > v2.y + .05 ? v2.y - .1 : s] })
-    subeV += ((n ? su / n : 0) - subeV) * Math.min(1, dt * 22); modelo.g.position.copy(p); modelo.g.position.y += subeV; modelo.g.quaternion.copy(q)
-    suelos.forEach(([y, s], i) => { const caida = (y + subeV - s) / uy, des = -caida + .055; alt[i] = lim(des, -.075, .012) }); modelo.mueve(alt, -c.volante * .5, c.ruedas.map(o => o.gira)); modelo.roj.emissiveIntensity = mando.freno ? 2.2 : .35
+    p.lerpVectors(c.pa, c.p, inter); q.slerpQuaternions(c.qa, c.q, inter); const u = v1.set(0, 1, 0).applyQuaternion(q), uy = Math.max(.5, u.y), gr = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)), ax0 = -Math.sin(gr), az0 = -Math.cos(gr)
+    // altura a la que tiene que ir el eje de cada rueda para que la goma no se meta en el escalon
+    const aqui = Math.min(m.suelo(p.x, p.z), p.y - .03), vale = (s, x, z, y) => s < y + .16 && !m.detras(s, x, z, aqui); let falta = 0; const suelos = c.ruedas.map((o, i) => { v2.copy(o.l).applyQuaternion(q).add(p); let e = -1e9; for (const w of [-.018, .018]) for (const d of [-.05, -.034, -.017, 0, .017, .034, .05]) { const x = v2.x + ax0 * d - az0 * w, z = v2.z + az0 * d + ax0 * w, s0 = m.suelo(x, z), s = m.detras(s0, x, z, aqui) ? aqui : s0; if (s < v2.y + .16) e = Math.max(e, s + Math.sqrt(Math.max(0, .055 * .055 - d * d))) } if (e < -1e8) e = aqui + .055; falta = Math.max(falta, e - v2.y - .022); return [v2.y, e] })
+    for (const d of [-.19, -.1, 0, .1, .18]) for (const w of [-.05, .05]) { v2.set(w, -.03, d).applyQuaternion(q).add(p); const s = m.suelo(v2.x, v2.z); if (vale(s, v2.x, v2.z, v2.y)) falta = Math.max(falta, s + .006 - v2.y) }
+    subeV = Math.max(falta, subeV + (falta - subeV) * Math.min(1, dt * 9)); modelo.g.position.copy(p); modelo.g.position.y += subeV; modelo.g.quaternion.copy(q)
+    suelos.forEach(([y, e], i) => { alt[i] = lim((e - y - subeV) / uy, -.075, .024) }); modelo.mueve(alt, -c.volante * .5, c.ruedas.map(o => o.gira)); modelo.roj.emissiveIntensity = mando.freno ? 2.2 : .35
     const ax = dt ? (c.v.x - vA.x) / dt : 0, az = dt ? (c.v.z - vA.z) / dt : 0; vA.copy(c.v); v2.set(ax, 0, az).applyQuaternion(q.clone().invert()); ant.vx += (-ant.x * 260 - ant.vx * 9 + v2.z * 1.3) * dt; ant.vz += (-ant.z * 260 - ant.vz * 9 + v2.x * 1.3) * dt; ant.x = lim(ant.x + ant.vx * dt, -.7, .7); ant.z = lim(ant.z + ant.vz * dt, -.7, .7); modelo.ant.rotation.set(ant.x, 0, ant.z)
     const s = m.suelo(p.x, p.z), h = Math.max(0, p.y - s - .09), e = .16, nx = m.suave(p.x - e, p.z) - m.suave(p.x + e, p.z), nz = m.suave(p.x, p.z - e) - m.suave(p.x, p.z + e); modelo.so.position.set(p.x, s + .008, p.z); v2.set(nx, 2 * e, nz).normalize(); modelo.so.quaternion.setFromUnitVectors(v1.set(0, 1, 0), v2).multiply(q2.setFromAxisAngle(v1.set(0, 1, 0), c.rumbo)); modelo.so.scale.setScalar(1 + h * .7); modelo.so.material.opacity = .85 / (1 + h * 3)
     camara(dt)
@@ -77,6 +83,6 @@ export function abre(M) {
     dibuja(Math.min(.1, real)); M.tiempo(Math.min(.05, real)); if (!mudo) M.dibuja(p.x, -p.z)
   }
   const cierra = () => { off.abort(); ui.remove(); est.remove(); document.body.classList.remove('carrera'); S.remove(grupo); grupo.traverse(o => { o.geometry?.dispose(); if (o.material && !Array.isArray(o.material)) { o.material.map?.dispose(); o.material.dispose() } }); m.quita(); M.alSalir() }
-  document.activeElement?.blur?.(); sale(3); ultimo = 3; dice(tactil ? 'Gira con el pulgar izquierdo' : 'W o flecha arriba para acelerar', 2.6)
-  return { paso, cierra, prueba: { hazRobot, c, m, pista, eje, mando, hace, robot: f => { robot = f }, vista: () => ({ dentro, dirC, distC }), sale, cam, fisica, estado: () => ({ pausa }) } }
+  document.activeElement?.blur?.(); sale(3); ultimo = 3; dice(tactil ? 'Mantén «Acelerar» para salir' : 'W o flecha arriba para acelerar', 2.6)
+  return { paso, cierra, prueba: { hazRobot, c, m, pista, eje, mando, hace, robot: f => { robot = f }, vista: () => ({ dentro, dirC, distC }), sale, cam, fisica, modelo, alt, sube: () => subeV, estado: () => ({ pausa }) } }
 }

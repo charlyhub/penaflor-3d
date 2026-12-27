@@ -1,9 +1,10 @@
 // Fisica del coche: solido con cuatro muelles, a paso fijo. No dibuja ni sabe de pantallas
 import { Quaternion as Q, Vector3 as V } from 'three'
-export const DT = 1 / 120, RUEDA = .055, EJE = .15, VIA = .125, TOPE = 50 / 3.6
+export const DT = 1 / 120, RUEDA = .055, EJE = .15, VIA = .125, TOPE = 35 / 3.6, CRUCERO = 27 / 3.6      // sin turbo se queda en 27 km/h; con turbo llega a 35
 const MASA = 3, G = 9.81, MU = 2, REPOSO = .105, K = 380, C = 17, IN = { x: .054, y: .065, z: .02 }, RAD = .155
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
 const tau = new V(), fz = new V(), d = new V(), n = new V(), N = new V(), A = new V(), F = new V(), S = new V(), t1 = new V(), t2 = new V(), dq = new Q(), iq = new Q()
+export const vira = (v, agarre) => Math.min(v * 1.9, 3.6 - .13 * v, MU * G * agarre * 1.02 / Math.max(1.4, v))        // lo mas que gira a cada velocidad
 export class Coche {
   constructor(m) { this.m = m; this.p = new V(); this.v = new V(); this.w = new V(); this.q = new Q(); this.f = new V(); this.r = new V(); this.u = new V(); this.pa = new V(); this.qa = new Q()
     this.ruedas = [[-VIA, -EJE], [VIA, -EJE], [-VIA, EJE], [VIA, EJE]].map(([x, z]) => ({ l: new V(x, 0, z), c: 0, toca: false, h: 0, x: 0, z: 0, gira: 0 })); this.sucesos = []; this.bueno = new V(); this.cuenta = { saltos: 0, clavados: 0, golpes: 0, vuelcos: 0, atascos: 0, vueltas: 0 }; this.pon(0, 0, 0) }
@@ -15,9 +16,9 @@ export class Coche {
     const { p, v, w, q, f, r, u, m } = this, dt = DT; this.pa.copy(p); this.qa.copy(q); this.ejes()
     const giro = lim(M.giro || 0, -1, 1); this.volante += lim(giro - this.volante, -7 * dt, 7 * dt)
     // ---- muelles ----
-    fz.set(0, -MASA * G, 0); tau.set(0, 0, 0); N.set(0, 0, 0); let toca = 0, hunde = 0, blando = 0
+    fz.set(0, -MASA * G, 0); tau.set(0, 0, 0); N.set(0, 0, 0); let toca = 0, hunde = 0, blando = 0; const aqui = m.suave(p.x, p.z)
     for (const o of this.ruedas) {
-      A.copy(o.l).applyQuaternion(q); d.copy(A).add(p); let h = m.suave(d.x, d.z); if (h > d.y + .05) h = Math.min(o.h, d.y - REPOSO + .02); else o.h = h         // el terreno alto de detras de un muro no es suelo
+      A.copy(o.l).applyQuaternion(q); d.copy(A).add(p); let h = m.suave(d.x, d.z); if (m.detras(h, d.x, d.z, aqui)) h = aqui; if (h > d.y + .05) h = Math.min(o.h, d.y - REPOSO + .02); else o.h = h         // el terreno alto de detras de un muro no es suelo
       const L = (d.y - h) / Math.max(.45, u.y), c = REPOSO - L, dc = (c - o.c) / dt; o.c = Math.max(-.06, c); o.toca = c > 0 && u.y > .3; if (!o.toca) continue
       toca++; const e = .1; n.set(m.suave(d.x - e, d.z) - m.suave(d.x + e, d.z), 2 * e, m.suave(d.x, d.z - e) - m.suave(d.x, d.z + e)); const k = Math.hypot(n.x, n.z), mx = 2 * e * .85; if (k > mx) { n.x *= mx / k; n.z *= mx / k } n.normalize(); N.add(n); if (m.tierra(d.x, d.z)) blando += .25
       const fu = lim(K * c + C * lim(dc, -1.4, 1.1), 0, MASA * G * 1.5); fz.addScaledVector(n, fu); tau.add(t1.copy(A).cross(t2.set(n.x * .3, n.y, n.z * .3).multiplyScalar(fu))); hunde = Math.max(hunde, h + .034 - d.y)
@@ -32,18 +33,18 @@ export class Coche {
     this.echando = !!M.turbo && this.turbo > 0 && (M.gas || 0) > 0; if (this.echando) this.turbo = Math.max(0, this.turbo - dt * .45)
     if (parte > 0) {
       let vf = vf0, vs = vs0, wy; const gas = M.gas || 0, freno = M.freno || 0
-      let a = gas && !freno ? gas * 10 * Math.max(0, 1 - Math.pow(Math.max(0, vf) / TOPE, 2.2)) + (this.echando && vf < TOPE ? 9 * Math.min(1, (TOPE - vf) / 1.5) : 0) : 0; a = Math.min(a, mu * G * .9)
-      const roce = .35 + .02 * vf * vf * .5 + blando * 1.1 + (gas ? 0 : 1.6); if (gas) a -= Math.min(roce, 1.2) * Math.min(1, vf / 3) * .5
-      if (freno) a = vf > .15 ? -13 * freno * agarre : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
-      if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 3)
-      if (!this.derrapa && M.derrape && Math.abs(giro) > .25 && vf > 3 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
+      let a = gas && !freno ? gas * 5 * Math.max(0, 1 - Math.pow(Math.max(0, vf) / CRUCERO, 3)) + (this.echando && vf < TOPE ? 5.5 * Math.min(1, (TOPE - vf) / 1.5) : 0) : 0; a = Math.min(a, mu * G * .9)
+      const roce = .35 + .02 * vf * vf * .5 + blando * 1.1 + (gas ? 0 : 1.6); if (gas) a -= blando * .4 * Math.min(1, vf / 3)
+      if (freno) a = vf > .15 ? -9 * freno * agarre : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
+      if (!this.echando && vf > CRUCERO) a = Math.min(a, -(vf - CRUCERO) * 1.4 - .3); if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 4)
+      if (!this.derrapa && M.derrape && Math.abs(giro) > .25 && vf > 2.6 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
       if (this.derrapa && (!M.derrape || vp < 2.4 || freno)) this.derrapa = 0
       if (this.derrapa) {                                  // el volante abre o cierra la curva
         const s = this.derrapa, ab = lim(this.volante * s, -1, 1); this.tDer += dt; const al = mu * G * (.56 + .4 * ab), wv = Math.min(2.9, al / Math.max(3, vp)) * s, beta = .5 + .24 * ab, tv = Math.atan2(-v.x, -v.z), err = giraA(tv - s * beta - this.rumbo)
-        const nv = vp + (a * .8 - 1.5 - Math.max(0, vp - 7.5) * 1.1) * dt, co = Math.cos(-wv * dt), se = Math.sin(-wv * dt), vx = v.x, vz = v.z, e = vp > .1 ? nv / vp : 1; t1.set((vx * co + vz * se) * e, v.y, (-vx * se + vz * co) * e); vf = null; d.copy(t1).sub(v).divideScalar(dt); v.x += (t1.x - vx) * parte; v.z += (t1.z - vz) * parte
-        wy = -wv + lim(err * 7, -5, 5); this.turbo = Math.min(1, this.turbo + dt * .22 * Math.min(1, vp / 7))
+        const nv = vp + (a * .8 - 1.5 - Math.max(0, vp - 6) * 1.1) * dt, co = Math.cos(-wv * dt), se = Math.sin(-wv * dt), vx = v.x, vz = v.z, e = vp > .1 ? nv / vp : 1; t1.set((vx * co + vz * se) * e, v.y, (-vx * se + vz * co) * e); vf = null; d.copy(t1).sub(v).divideScalar(dt); v.x += (t1.x - vx) * parte; v.z += (t1.z - vz) * parte
+        wy = -wv + lim(err * 7, -5, 5); this.turbo = Math.min(1, this.turbo + dt * .22 * Math.min(1, vp / 5.5))
       } else {
-        const wm = mu * G * 1.05 / Math.max(1.4, Math.abs(vf)); wy = -this.volante * Math.sign(vf) * Math.min(Math.abs(vf) * 2.1, wm, 4.6)                // todo el recorrido del volante sirve: a mas velocidad, gira menos
+        wy = -this.volante * Math.sign(vf) * vira(Math.abs(vf), agarre)                // todo el recorrido del volante sirve: a mas velocidad, gira menos
         const cae = lim(-vs * Math.min(1, 16 * dt), -mu * G * dt, mu * G * dt); d.copy(F).multiplyScalar(a).addScaledVector(S, cae / dt); v.addScaledVector(F, a * dt * parte).addScaledVector(S, cae * parte)
       }
       d.addScaledVector(N, -d.dot(N)); const da = d.length(); if (da > 24) d.multiplyScalar(24 / da); tau.add(t1.copy(N).multiplyScalar(-.042).cross(t2.copy(d).multiplyScalar(MASA * parte)))                 // se sienta, hunde el morro y se inclina

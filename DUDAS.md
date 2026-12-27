@@ -298,5 +298,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Todo el juego está en src/carreras. En src/main.js hay un bloque marcado CARRERAS, una línea en bucle() y un permiso en pinta() para que mueva la cámara.
 - El paseo es un solo archivo, así que el juego va dentro y no se descarga aparte. Se pone en marcha solo al pulsar «Coche». Si se publica en una web se puede separar.
 - A ras de suelo se ve en algún punto una rendija clara entre la pared y la calle. Es del mapa, no del juego; sin arreglar.
-- Con 0,35 s de retraso, el conductor de prueba completa la vuelta, pero con golpes, y a veces hay que devolverlo a la pista.
 - Por comprobar con una persona y un móvil: si divierte, si gira demasiado o poco, si la vista de dentro marea y si va fluido.
+
+## Versión 30.1: coche más lento, con acelerador
+- Petición tras probarlo: iba demasiado rápido, se metía en los bordillos y tenía que poder acelerar y salir parado. Esto manda sobre lo que decía el encargo (50 km/h y acelerar solo).
+- Ahora: 27 km/h de normal y 35 con turbo. Los tiempos por vuelta del encargo (25, 47 y 80 s) habrá que recalcularlos en la fase 2.
+- Si el coche queda casi de canto contra una pared, una rueda puede entrar un momento en el bordillo (unas 3 imágenes de cada mil en la prueba más dura).
