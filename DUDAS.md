@@ -4,7 +4,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 ## Decisiones tomadas por defecto (se pueden cambiar)
 - Zona: todo el casco.
-- Para quién: solo el dueño del proyecto. No se publica nada.
+- Para quién: el dueño del proyecto y sus vecinos. Publicado a petición suya desde el 27-12-2026.
 - Calle de prueba (fase 2): plaza de Santa María, alrededor de la iglesia (71), y una calle que salga de ella.
 
 ## Del plano (fase 1)
