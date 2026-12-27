@@ -79,7 +79,7 @@ function mover(dx, dy) {
 }
 // ---- andar, correr o bici ----
 const MODOS = [{ v: 2.3, acel: 14, freno: 16 }, { v: 5, acel: 9, freno: 11 }, { v: 8.3, acel: 3.2, freno: 3.4 }, { v: 5, acel: 9, freno: 7 }]
-let modo = 0, vel = new T.Vector2(), alto = 1.62, inclina = 0
+let modo = 0, vel = new T.Vector2(), alto = 1.62, inclina = 0, manilla = 0; const CERO = new T.Vector2()
 const manillar = new T.Group(); cam.add(manillar); manillar.position.set(0, .15, -.12); S.add(cam); manillar.visible = false
 { const cromo = new T.MeshStandardMaterial({ color: '#b9bcc0', roughness: .35, metalness: .5 }), goma = new T.MeshStandardMaterial({ color: '#23201e', roughness: .9 }), rojo = new T.MeshStandardMaterial({ color: '#8a2f22', roughness: .5 })
   const tubo = (p, r, m) => manillar.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))), 24, r, 8), m))
@@ -207,12 +207,14 @@ function bucle(t, mudo) {
       let w = Math.max(-1, Math.min(1, k('Space', 'KeyE') - k('KeyQ', 'KeyC') + mando.z)); if (w) dron.meta = null; else if (dron.meta !== null) { const e = dron.meta - dron.z; if (e < .15) dron.meta = null; else w = Math.min(1, e / 5 + .06) }
       dron.vz += (w * (w < 0 ? 6 : 8) - dron.vz) * Math.min(1, dt * (w ? 4 : 9)); if (Math.abs(dron.vz) < .01) dron.vz = 0; const x = dron.x, y = dron.y; vuela(dron, vel.x * dt, vel.y * dt, dron.vz * dt, H); vel.set((dron.x - x) / dt, (dron.y - y) / dt); pos.set(dron.x, dron.y); inclina += (-(vel.x * c + vel.y * s) / 18 * .07 - inclina) * Math.min(1, dt * 4)
     } else {
+    // en bici las flechas de los lados giran el manillar; con el raton tambien se gira
+    if (modo === 2) { const tecla = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), va = vel.length(); rap = dt * (tecla * manilla < 0 ? 10 : tecla ? 3.2 : 6); manilla += Math.max(-rap, Math.min(rap, tecla - manilla)); const w = -manilla * Math.min(.9 + va * .22, 1.75 - va * .07) * dt; giro += w; vel.rotateAround(CERO, w); f = Math.max(-1, Math.min(1, k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y)); l = mando.x } else manilla = 0
     const M = MODOS[modo === 0 && k('ShiftLeft', 'ShiftRight') ? 1 : modo], s = Math.sin(giro), c = Math.cos(giro); if (modo === 2) { l *= .35; if (f < 0) f *= .25 }
     const qx = (-s * f + c * l) * M.v - vel.x, qy = (c * f + s * l) * M.v - vel.y, q = Math.hypot(qx, qy), paso = (d > .05 ? M.acel : M.freno) * dt, r = q > paso ? paso / q : 1
     vel.x += qx * r; vel.y += qy * r
     if (Math.hypot(vel.x, vel.y) > .02) { const x = pos.x, y = pos.y; mover(vel.x * dt, vel.y * dt); vel.set((pos.x - x) / dt, (pos.y - y) / dt) }   // al chocar se pierde velocidad
     const va = vel.length(), meta = modo === 2 ? 1.55 : 1.62; alto += (meta - alto) * Math.min(1, dt * (alto > 2.5 ? 3 : 6))
-    if (modo === 2) { const lado = (vel.x * c + vel.y * s) / 8.3; inclina += (-lado * .12 - inclina) * Math.min(1, dt * 5); manillar.position.y = .15 + Math.sin(t * .021) * .0015 * va / 8 } else inclina += -inclina * Math.min(1, dt * 8)
+    if (modo === 2) { const lado = (vel.x * c + vel.y * s) / 8.3; manillar.rotation.y = -manilla * .22; inclina += (-lado * .12 - manilla * va / 8.3 * .11 - inclina) * Math.min(1, dt * 5); manillar.position.y = .15 + Math.sin(t * .021) * .0015 * va / 8 } else inclina += -inclina * Math.min(1, dt * 8)
     }
   }
   amb.paso(dt)

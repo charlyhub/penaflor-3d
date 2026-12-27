@@ -355,3 +355,4 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los datos del mundo se guardan más apretados (2,5 MB → 1,2 MB). Al construir se comprueban los 3.065.788 valores uno a uno: si alguno no sale igual, no se construye.
 - `publicar/` ya no es un archivo suelto: es una página de 10 KB y una carpeta `a` con el programa, los datos y las texturas. Hay que subir la carpeta entera, y no se abre con doble clic. Para abrir en el ordenador sigue estando `paseo.html`.
 - Los archivos de `publicar/a` llevan en el nombre una marca que cambia con el contenido. Al actualizar pueden quedar en el ordenador los de versiones anteriores: no molestan.
+- **v0.36.1:** en bici, con teclado, izquierda y derecha giran el manillar (el ratón sigue girando). En el móvil no cambia nada.

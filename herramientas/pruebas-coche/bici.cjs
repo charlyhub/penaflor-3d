@@ -1,0 +1,8 @@
+require('./car.cjs')(async p=>{const r=await p.evaluate(async()=>{const o=[];const T=__p.teclas,g=()=>{let c;__p.S.traverse(q=>{if(q.isPerspectiveCamera&&!c)c=q});return c.rotation.y};window.bucleN=(seg)=>null;return 0});
+// reloj real de la pagina
+await p.evaluate(()=>{});const est=()=>p.evaluate(()=>{let c;__p.S.traverse(q=>{if(q.isPerspectiveCamera&&!c)c=q});__p.pinta();return {x:+__p.pos.x.toFixed(1),y:+__p.pos.y.toFixed(1),g:+c.rotation.y.toFixed(2),z:+c.rotation.z.toFixed(3)}});
+const corre=async(n,keys,s)=>{await p.evaluate(([n,keys,s])=>{const t0=__p.teclas.add.bind(__p.teclas);for(const k of keys)t0(k);__p.teclas.clear=()=>{};const add=__p.teclas.add;__p.teclas.add=function(q){return q==='KeyW'&&!keys.includes('KeyW')?this:Set.prototype.add.call(this,q)};__p.simula(n,s);delete __p.teclas.clear;delete __p.teclas.add;__p.teclas.clear()},[n,keys,s]);return est()};
+await p.evaluate(()=>{__p.llevame(-10,90);__p.gira(0,0)});for(const [x,y] of [[-33.5,-1.2]])await p.evaluate(([x,y])=>{__p.pos.set(x,y);__p.gira(0,0)},[x,y]);
+console.log('inicio',await est());for(const [q,k,s] of [['derecha quieto',['ArrowRight'],.5],['izquierda quieto',['KeyA'],.5],['pedalea recto',['KeyW'],1]])console.log(q,await corre(2,k,s));
+await p.evaluate(()=>{__p.pos.set(-33.5,-1.2);__p.gira(0,0)});console.log('pedalea y gira a la derecha',await corre(2,['KeyW','ArrowRight'],1));await p.screenshot({path:'/tmp/bici.png',timeout:90000});await p.evaluate(()=>{__p.pos.set(-33.5,-1.2);__p.gira(0,0)});console.log('pedalea y gira a la izquierda',await corre(2,['ArrowUp','KeyA'],1));
+await p.evaluate(()=>{__p.pos.set(-33.5,-1.2);__p.gira(0,0)});console.log('andando con D: de lado, sin girar',await corre(0,['KeyD'],.5))},false)
