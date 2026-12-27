@@ -304,3 +304,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Petición tras probarlo: iba demasiado rápido, se metía en los bordillos y tenía que poder acelerar y salir parado. Esto manda sobre lo que decía el encargo (50 km/h y acelerar solo).
 - Ahora: 27 km/h de normal y 35 con turbo. Los tiempos por vuelta del encargo (25, 47 y 80 s) habrá que recalcularlos en la fase 2.
 - Si el coche queda casi de canto contra una pared, una rueda puede entrar un momento en el bordillo (unas 3 imágenes de cada mil en la prueba más dura).
+
+## Versión 31: circuitos y tiempos del coche (fase 2)
+- Circuitos: La vuelta a la iglesia (220 m), El salto de Triana (424 m) y La vuelta grande (978 m). Los sitios los elegí yo; se cambian en datos/circuitos.json y se recalculan con herramientas/06_circuitos.py.
+- Los tiempos del encargo (25, 47 y 80 s) eran para 50 km/h. A 27 km/h, el conductor de prueba tarda 30, 63 y 137 s.
+- La bajada de los recuestos no entra: abajo no hay por dónde volver a subir al pueblo sin cambiar el mapa.
+- El salto de Triana pasa por encima del pretil de piedra, junto a las escaleras, no por los escalones: miden 1,4 m de ancho y tienen barandilla.
+- Los récords se guardan en cada aparato. En la vista previa de la aplicación de Claude es posible que no se conserven.
+- Si se cambia un circuito y sus metros coinciden con los de antes, el récord viejo se quedaría: hay que cambiarle también el nombre.
+- src/carreras/trazados.js ya no se usa (era de la fase 1); se puede borrar.

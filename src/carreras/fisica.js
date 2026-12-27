@@ -14,7 +14,7 @@ export class Coche {
   suceso(q, v) { if (this.sucesos.length < 40) this.sucesos.push([q, v]) }
   paso(M) {
     const { p, v, w, q, f, r, u, m } = this, dt = DT; this.pa.copy(p); this.qa.copy(q); this.ejes()
-    const giro = lim(M.giro || 0, -1, 1); this.volante += lim(giro - this.volante, -7 * dt, 7 * dt)
+    const giro = lim(M.giro || 0, -1, 1); this.volante += (giro - this.volante) * (1 - Math.exp(-dt * 10))                // la direccion entra y sale redonda
     // ---- muelles ----
     fz.set(0, -MASA * G, 0); tau.set(0, 0, 0); N.set(0, 0, 0); let toca = 0, hunde = 0, blando = 0; const aqui = m.suave(p.x, p.z)
     for (const o of this.ruedas) {
@@ -36,19 +36,21 @@ export class Coche {
       let a = gas && !freno ? gas * 5 * Math.max(0, 1 - Math.pow(Math.max(0, vf) / CRUCERO, 3)) + (this.echando && vf < TOPE ? 5.5 * Math.min(1, (TOPE - vf) / 1.5) : 0) : 0; a = Math.min(a, mu * G * .9)
       const roce = .35 + .02 * vf * vf * .5 + blando * 1.1 + (gas ? 0 : 1.6); if (gas) a -= blando * .4 * Math.min(1, vf / 3)
       if (freno) a = vf > .15 ? -9 * freno * agarre : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
-      if (!this.echando && vf > CRUCERO) a = Math.min(a, -(vf - CRUCERO) * 1.4 - .3); if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 4)
+      const lanza = gas && !freno && m.impulso?.(p.x, p.z); if (lanza && vf < 8) a = 15
+      else if (!this.echando && vf > CRUCERO) a = Math.min(a, -(vf - CRUCERO) * 1.4 - .3); if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 4)
       if (!this.derrapa && M.derrape && Math.abs(giro) > .25 && vf > 2.6 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
       if (this.derrapa && (!M.derrape || vp < 2.4 || freno)) this.derrapa = 0
       if (this.derrapa) {                                  // el volante abre o cierra la curva
-        const s = this.derrapa, ab = lim(this.volante * s, -1, 1); this.tDer += dt; const al = mu * G * (.56 + .4 * ab), wv = Math.min(2.9, al / Math.max(3, vp)) * s, beta = .5 + .24 * ab, tv = Math.atan2(-v.x, -v.z), err = giraA(tv - s * beta - this.rumbo)
+        const s = this.derrapa, ab = lim(this.volante * s, -1, 1); this.tDer += dt; const al = mu * G * (.56 + .4 * ab), wv = Math.min(2.9, al / Math.max(3, vp)) * s, beta = (.5 + .24 * ab) * Math.min(1, .25 + this.tDer / .4), tv = Math.atan2(-v.x, -v.z), err = giraA(tv - s * beta - this.rumbo)
         const nv = vp + (a * .8 - 1.5 - Math.max(0, vp - 6) * 1.1) * dt, co = Math.cos(-wv * dt), se = Math.sin(-wv * dt), vx = v.x, vz = v.z, e = vp > .1 ? nv / vp : 1; t1.set((vx * co + vz * se) * e, v.y, (-vx * se + vz * co) * e); vf = null; d.copy(t1).sub(v).divideScalar(dt); v.x += (t1.x - vx) * parte; v.z += (t1.z - vz) * parte
-        wy = -wv + lim(err * 7, -5, 5); this.turbo = Math.min(1, this.turbo + dt * .22 * Math.min(1, vp / 5.5))
+        wy = -wv + lim(err * 6, -3.6, 3.6); this.turbo = Math.min(1, this.turbo + dt * .22 * Math.min(1, vp / 5.5))
       } else {
         wy = -this.volante * Math.sign(vf) * vira(Math.abs(vf), agarre)                // todo el recorrido del volante sirve: a mas velocidad, gira menos
         const cae = lim(-vs * Math.min(1, 16 * dt), -mu * G * dt, mu * G * dt); d.copy(F).multiplyScalar(a).addScaledVector(S, cae / dt); v.addScaledVector(F, a * dt * parte).addScaledVector(S, cae * parte)
       }
+      if (lanza) { const vl = -v.x * lanza.fz + v.z * lanza.fx, k = vl * Math.min(1, 9 * dt); v.x += lanza.fz * k; v.z -= lanza.fx * k; wy = wy * .35 + lim(giraA(Math.atan2(-lanza.fx, -lanza.fz) - this.rumbo) * 6, -3, 3) }                // y endereza hacia el salto
       d.addScaledVector(N, -d.dot(N)); const da = d.length(); if (da > 24) d.multiplyScalar(24 / da); tau.add(t1.copy(N).multiplyScalar(-.042).cross(t2.copy(d).multiplyScalar(MASA * parte)))                 // se sienta, hunde el morro y se inclina
-      const wu = w.dot(N); w.addScaledVector(N, (wy - wu) * Math.min(1, 13 * dt) * parte)
+      const wu = w.dot(N); w.addScaledVector(N, (wy - wu) * Math.min(1, 10 * dt) * parte)
     } else {                                             // en el aire: algo de mando y tiende a caer plano
       this.derrapa = 0; const h = m.suave(p.x + v.x * .15, p.z + v.z * .15), e = .25; n.set(m.suave(p.x - e, p.z) - m.suave(p.x + e, p.z), 2 * e, m.suave(p.x, p.z - e) - m.suave(p.x, p.z + e)).normalize(); if (p.y - h > 3) n.set(0, 1, 0)
       w.addScaledVector(t1.crossVectors(u, n), 34 * dt).multiplyScalar(1 - 5 * dt).addScaledVector(u, -giro * 9 * dt).addScaledVector(r, (M.turbo ? .8 : 0) - (M.freno ? 5 * dt : 0) - (M.turbo ? .8 : 0))
@@ -62,7 +64,7 @@ export class Coche {
     this.ejes(); let choca = 0, cx = 0, cz = 0; for (const s of [1, -1]) { t1.set(p.x + f.x * EJE * s, p.y, p.z + f.z * EJE * s); const ax = t1.x, az = t1.z; if (m.empuja(t1, RAD) > 1e-6) { const x = t1.x - ax, z = t1.z - az, l = Math.hypot(x, z); p.x += x; p.z += z; cx += x / l; cz += z / l; choca += s } }
     if (cx || cz) { const l = Math.hypot(cx, cz); if (l > .05) { cx /= l; cz /= l; const vn = v.x * cx + v.z * cz; if (vn < 0) { const va = Math.hypot(v.x, v.z), tx = v.x - cx * vn, tz = v.z - cz * vn, ro = Math.max(0, 1 - .3 * -vn / Math.max(va, .1)); v.x = tx * ro - cx * vn * .16; v.z = tz * ro - cz * vn * .16; const lado = Math.sign(f.x * tz - f.z * tx) || 1, frente = -(f.x * cx + f.z * cz); if (frente > .02 && choca >= 0) w.y = lim(w.y - lado * Math.min(3.2, 14 * -vn * dt + -vn * .28), -6, 6); if (-vn > .9 && this.golpe <= 0) { this.cuenta.golpes++; this.suceso('golpe', -vn); this.golpe = .15 } if (-vn > 2) this.derrapa = 0 } } }
     this.golpe -= dt
-    if (!(cx || cz || (this.turno = (this.turno || 0) + 1) % 6 === 0)) { /* lejos de paredes no hace falta mirarlo a cada paso */ } else if (!m.dentro(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; v.x *= -.2; v.z *= -.2 } else this.bueno.copy(p)
+    if (!(cx || cz || (this.turno = (this.turno || 0) + 1) % 6 === 0)) { /* lejos de paredes no hace falta mirarlo a cada paso */ } else if (!m.dentro(p.x, p.z, p.y)) { p.x = this.bueno.x; p.z = this.bueno.z; v.x *= -.2; v.z *= -.2 } else this.bueno.copy(p)
     // ---- por si acaba patas arriba ----
     if (u.y < .35) { this.tumbado += dt; if (this.tumbado > .6) { this.cuenta.vuelcos++; const g = this.rumbo; q.setFromAxisAngle(t1.set(0, 1, 0), g); w.set(0, 0, 0); p.y = m.suave(p.x, p.z) + .2; this.tumbado = 0 } } else this.tumbado = 0
     const sue = m.suave(p.x, p.z); if (p.y < sue + .03 && sue < p.y + .3) { p.y = sue + .03; if (v.y < 0) v.y = 0 }

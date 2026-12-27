@@ -1,24 +1,33 @@
-// Coche teledirigido. Fase 1: el coche y la calle Mayor
+// Coche teledirigido. Fase 2: circuitos, tiempos, puertas y fantasma
 import * as T from 'three'
 import { prestado } from './mapa.js'
 import { Coche, DT, TOPE } from './fisica.js'
 import { hazCoche } from './coche.js'
-import { GUIA, centra, idaYVuelta } from './trazados.js'
+import { preparaPista, decora } from './circuito.js'
+import { Fantasma, leeRecord, guardaRecord } from './tiempos.js'
+import CIRCUITOS from './circuitos.json'
 import { CSS, HTML } from './estilo.js'
 import { robot as hazRobot } from './robot.js'
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
-let m = null                                                 // el suelo se prepara una sola vez
+const reloj = t => { const c = Math.round(t * 100); return Math.floor(c / 6000) + ':' + String(Math.floor(c / 100) % 60).padStart(2, '0') + ',' + String(c % 100).padStart(2, '0') }, dif = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2).replace('.', ',')
+const plano = (L, w, h, g, m = 6) => { const xs = L.map(p => p[0]), zs = L.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), k = Math.min((w - 2 * m) / (x1 - x0), (h - 2 * m) / (z1 - z0)), a = (w - (x1 - x0) * k) / 2 - x0 * k, b = (h - (z1 - z0) * k) / 2 - z0 * k; if (g) { g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k + a, p[1] * k + b)); g.closePath() } return (x, z) => [x * k + a, z * k + b] }
+let hecho = null                                             // el suelo del ultimo circuito, por si se repite
 export function abre(M) {
-  const xs = GUIA.map(p => p[0]), zs = GUIA.map(p => -p[1]); m ??= prestado(M, [Math.min(...xs) - 24, Math.max(...xs) + 24, Math.min(...zs) - 24, Math.max(...zs) + 24])
-  const { S, cam } = M, eje = centra(m, GUIA), pista = idaYVuelta(m, eje), grupo = new T.Group(), modelo = hazCoche(), c = new Coche(m); S.add(grupo); grupo.add(modelo.g, modelo.so)
-  const cerca = (x, z) => { let k = 0, me = 1e9; for (let i = 0; i < pista.length; i++) { const d = Math.hypot(pista[i][0] - x, pista[i][1] - z); if (d < me) { me = d; k = i } } return k }
-  const cercaE = (x, z) => { let k = 0, me = 1e9; eje.forEach((e, i) => { const d = Math.hypot(e[0] - x, e[1] - z); if (d < me) { me = d; k = i } }); return k }
-  const rumboEn = i => { const a = pista[i % pista.length], b = pista[(i + 2) % pista.length]; return Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }
-  // ---- rampa de tablones ----
-  m.quita(); { const i = eje.findIndex(p => p[0] > 88), a = eje[i], b = eje[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), fx = (b[0] - a[0]) / l, fz = (b[1] - a[1]) / l, r = m.pon({ x: a[0] - fz * .8, z: a[1] + fx * .8, fx, fz, largo: 2.6, ancho: 1.5, alto: .5 }), g = new T.Group(), ma = ['#a9824f', '#9a7443', '#b48d5a'].map(q => new T.MeshStandardMaterial({ color: q, roughness: .85 })), n = 16, an = Math.atan2(r.alto, r.largo), pl = Math.hypot(r.alto, r.largo) / n
-    for (let k = 0; k < n; k++) { const t = new T.Mesh(new T.BoxGeometry(r.ancho, .024, pl - .008), ma[k * 7 % 3]); t.position.set(0, (k + .5) / n * r.alto - .014, -(k + .5) / n * r.largo); t.rotation.x = an; g.add(t) }
-    for (const s of [-1, 1]) { for (const u of [.45, .72, .98]) { const h = r.alto * u - .03, t = new T.Mesh(new T.BoxGeometry(.05, h + .1, .05), ma[1]); t.position.set(s * (r.ancho / 2 - .05), h / 2 - .05, -u * r.largo); g.add(t) } const t = new T.Mesh(new T.BoxGeometry(.03, .06, Math.hypot(r.alto, r.largo) - .3), ma[1]); t.position.set(s * (r.ancho / 2 - .02), r.alto / 2 - .055, -r.largo / 2 - .1); t.rotation.x = an; g.add(t) }
-    const br = new T.Mesh(new T.BoxGeometry(r.ancho, .07, .012), new T.MeshStandardMaterial({ color: '#f0ead9', roughness: .6 })); br.position.set(0, r.alto - .06, -r.largo - .008); g.add(br); g.position.set(r.x, r.y, r.z); g.rotation.y = Math.atan2(-fx, -fz); grupo.add(g) }
+  const { S, cam } = M, grupo = new T.Group(), modelo = hazCoche(), fant = hazCoche(); S.add(grupo); grupo.add(modelo.g, modelo.so, fant.g); fant.g.visible = modelo.g.visible = modelo.so.visible = false
+  fant.g.traverse(o => { if (o.material) { o.material = new T.MeshStandardMaterial({ color: '#bfe6ff', roughness: .6, transparent: true, opacity: .3, depthWrite: false }) } })
+  let m = null, c = null, C = null, K = null, deco = null, idx = 0, sig = 1, tV = 0, parc = [], record = null, graba = null, rep = null, cuenta = 0, pasada = 0, u0 = null, vueltas = 0, estado = 'menu'
+  const quita = () => { if (!deco) return; grupo.remove(deco.g); deco.g.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose() } }); deco = null; m.quita() }
+  const carga = id => { quita(); C = CIRCUITOS.find(q => q.id === id); K = preparaPista(C); if (hecho?.id !== id) hecho = { id, m: prestado(M, C.p, C.pretiles) }; m = hecho.m; m.quita(); deco = decora(m, C, K); grupo.add(deco.g); c = new Coche(m); c.vuelve = () => { corta = true; const q = deco.puertas[pasada]; return [q.x, q.z, Math.atan2(-q.fx, -q.fz)] }; c.meta = () => rumboEn(idx); modelo.g.visible = modelo.so.visible = true; pintaPlano(); empieza() }
+  const rumboEn = i => { const d = K.dir[((i % K.n) + K.n) % K.n]; return Math.atan2(-d[0], -d[1]) }
+  // ---- vuelta: salida, puertas en orden y meta ----
+  const nueva = () => { sig = 1; tV = 0; parc = []; graba = new Fantasma(); deco.marca(1) }
+  const empieza = () => { const i = K.n - 3; record = leeRecord(C); rep = record?.g ? new Fantasma(record.g) : null; idx = i; pasada = 0; vueltas = 0; u0 = null; nueva(); c.pon(C.p[i][0], C.p[i][1], rumboEn(i)); corta = true; cuenta = 3; estado = 'cuenta'; td = 0; reD.classList.remove('v'); msg.classList.remove('v'); ya = 0; ponMejor(); dibCuenta() }
+  const sigue = () => { let me = 1e9, k = idx; const mira = j => { const p = C.p[((j % K.n) + K.n) % K.n], d = Math.hypot(p[0] - c.p.x, p[1] - c.p.z); if (d < me) { me = d; k = ((j % K.n) + K.n) % K.n } }; for (let j = -5; j <= 8; j++) mira(idx + j); if (me > 5) { const v = me; for (let j = 0; j < K.n; j++) mira(j); if (me > v - 2) return } idx = k }
+  const puertas = () => {
+    const x = c.p.x, z = c.p.z, u = deco.puertas.map(q => (x - q.x) * q.fx + (z - q.z) * q.fz); if (u0) for (let k = 0; k < u.length; k++) { if (!(u0[k] < 0 && u[k] >= 0 && u[k] < 1)) continue; const q = deco.puertas[k], l = Math.abs(-(x - q.x) * q.fz + (z - q.z) * q.fx); if (l > q.w || Math.abs(c.p.y - m.suelo(q.x, q.z)) > 2) continue
+      if (k === sig) { pasada = k; if (k === 0) { llega(); break } parc[k] = tV; const r = record?.p?.[k]; if (r) parcial(tV - r); sig = (k + 1) % u.length; deco.marca(sig) }
+      else if (k === 0 && tV > 8) { dice('Vuelta sin validar: faltan puertas', 2.2); nueva(); pasada = 0 } else if (k !== pasada && k !== 0 && (k > sig || sig === 0)) dice('Te has saltado una puerta. Pulsa Volver', 1.8) } u0 = u }
+  const llega = () => { vueltas++; const t = tV, mejor = !record || t < record.t, d = record ? t - record.t : null; parc[0] = t; if (mejor) { graba.fin(); record = { t, p: parc.slice(), g: graba.texto() }; guardaRecord(C, record); rep = new Fantasma(record.g) } dice(mejor ? '¡Mejor vuelta! ' + reloj(t) : reloj(t) + '  ' + dif(d), 3); ponMejor(); nueva() }
   // ---- mandos ----
   const est = document.createElement('style'); est.textContent = CSS; document.head.append(est); const ui = document.createElement('div'); ui.id = 'cc'; ui.innerHTML = HTML; document.body.append(ui); document.body.classList.add('carrera')
   const $ = q => ui.querySelector(q), tactil = document.body.classList.contains('tactil'), mando = { giro: 0, gas: 0, freno: 0, derrape: false, turbo: false }, tec = new Set(), boton = {}, off = new AbortController(), con = { signal: off.signal }; let dedo = null, gx = 0
@@ -31,21 +40,34 @@ export function abre(M) {
   der.addEventListener('pointerdown', e => { const b = bajo(e); if (!b) return; e.preventDefault(); der.setPointerCapture(e.pointerId); dedos.set(e.pointerId, b); pon() }, con); der.addEventListener('pointermove', e => { if (dedos.has(e.pointerId)) { const b = bajo(e); if (b && b !== dedos.get(e.pointerId)) { dedos.set(e.pointerId, b); pon() } } }, con)
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) der.addEventListener(t, e => { if (dedos.delete(e.pointerId)) pon() }, con)
   const suelta = () => { tec.clear(); dedos.clear(); dedo = null; gx = 0; bola.style.transform = ''; for (const k in boton) boton[k] = false; for (const b of ui.querySelectorAll('.on')) b.classList.remove('on') }
-  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^(Arrow|Space)/.test(e.code) && !pausa) e.preventDefault(); if (!e.repeat) { if (e.code === 'KeyC') hace('camara'); if (e.code === 'KeyR') hace('volver'); if (e.code === 'KeyP' || e.code === 'Escape') hace(pausa ? 'seguir' : 'pausa') } tec.add(e.code) }, con)
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^(Arrow|Space)/.test(e.code) && !pausa && estado !== 'menu') e.preventDefault(); if (!e.repeat) { if (e.code === 'KeyC') hace('camara'); if (e.code === 'KeyR') hace('volver'); if (e.code === 'KeyP' || e.code === 'Escape') hace(estado === 'menu' ? e.code === 'Escape' ? 'salir' : '' : pausa ? 'seguir' : 'pausa') } tec.add(e.code) }, con)
   addEventListener('keyup', e => tec.delete(e.code), con); addEventListener('blur', suelta, con); document.addEventListener('visibilitychange', () => { if (document.hidden && !pausa) hace('pausa') }, con); ui.addEventListener('contextmenu', e => e.preventDefault(), con)
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { hace(b.dataset.a); b.blur() } }, con)
   const lee = () => { const k = (...a) => a.some(q => tec.has(q)); mando.giro = lim(gx + (k('ArrowRight', 'KeyD') ? 1 : 0) - (k('ArrowLeft', 'KeyA') ? 1 : 0), -1, 1); mando.freno = boton.freno || k('ArrowDown', 'KeyS') ? 1 : 0; mando.gas = !mando.freno && (boton.gas || boton.derrape || k('ArrowUp', 'KeyW')) ? 1 : 0; mando.derrape = !!boton.derrape || k('Space'); mando.turbo = !!boton.turbo || k('ShiftLeft', 'ShiftRight'); if (mando.turbo && !mando.freno) mando.gas = 1 }
   const msg = $('.msg'); let tm = 0; const dice = (t, s = .9) => { msg.textContent = t; msg.classList.add('v'); tm = s }
+  // ---- marcador ----
+  const reT = $('.reloj b'), reM = $('.reloj i'), reD = $('.dif'), gi = $('.giro'), giF = $('.giro svg'), giT = $('.giro span'), lie = $('.plano'), lg = lie.getContext('2d'), luces = $('.luces'); let base = null, aPx = null, td = 0
+  const ponMejor = () => { reM.textContent = record ? 'Mejor ' + reloj(record.t) : 'Sin tiempo todavía' }, parcial = d => { reD.textContent = dif(d); reD.className = 'dif v ' + (d < .005 ? 'bien' : 'mal'); td = 1.8 }
+  const pintaPlano = () => { base = document.createElement('canvas'); base.width = lie.width; base.height = lie.height; const g = base.getContext('2d'); g.lineJoin = 'round'; for (const [w, q] of [[13, '#2b2620cc'], [6, '#f6efe2']]) { g.lineWidth = w; g.strokeStyle = q; aPx = plano(C.p, base.width, base.height, g, 14); g.stroke() } const [x, y] = aPx(...C.p[0]); g.fillStyle = '#d8321f'; g.fillRect(x - 7, y - 7, 14, 14) }
+  const dibCuenta = () => { luces.hidden = false; luces.textContent = cuenta > 0 ? Math.ceil(cuenta) : '¡Ya!' }
+  const marcador = real => {
+    reT.textContent = reloj(tV); if (td > 0 && (td -= real) <= 0) reD.classList.remove('v')
+    lg.clearRect(0, 0, lie.width, lie.height); lg.drawImage(base, 0, 0); const pt = (x, z, r, q) => { const [a, b] = aPx(x, z); lg.beginPath(); lg.arc(a, b, r, 0, 6.29); lg.fillStyle = '#2b2620'; lg.fill(); lg.beginPath(); lg.arc(a, b, r - 2.5, 0, 6.29); lg.fillStyle = q; lg.fill() }; const q = deco.puertas[sig]; pt(q.x, q.z, 8, '#ff8a1f'); if (fant.g.visible) pt(fant.g.position.x, fant.g.position.z, 8, '#bfe6ff'); pt(p.x, p.z, 11, '#e2571e')
+    let G = null, d = 0; for (const e of K.giros) if (idx <= e.fin && idx >= e.i) { G = e; d = 0; break } if (!G) { let me = 1e9; for (const e of K.giros) { const l = (K.S[e.i] - K.S[idx] + K.L) % K.L; if (l < me) { me = l; G = e } } d = me } gi.hidden = !G || d > 70; if (G) { giF.style.transform = `rotate(${lim(G.a, -2.6, 2.6)}rad)`; giT.textContent = d < 2 ? 'Ahora' : Math.round(d / 5) * 5 + ' m' }
+  }
+  // ---- menu ----
+  const menu = $('.menu'), abreMenu = () => { estado = 'menu'; pausa = false; $('.pausa').hidden = true; menu.hidden = false; ui.classList.add('eligiendo'); suelta(); const L = $('.lista'); L.replaceChildren(...CIRCUITOS.map(q => { const b = document.createElement('button'), v = document.createElement('canvas'), t = document.createElement('span'), r = leeRecord(q); v.width = v.height = 132; const g = v.getContext('2d'); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#8a3f26'; const f = plano(q.p, 132, 132, g, 10); g.stroke(); const [x, y] = f(...q.p[0]); g.fillStyle = '#2b2620'; g.fillRect(x - 6, y - 6, 12, 12); t.innerHTML = '<b></b><i></i><em></em>'; t.children[0].textContent = q.nombre; t.children[1].textContent = q.metros + ' m · ' + q.lema; t.children[2].textContent = r ? 'Tu mejor vuelta: ' + reloj(r.t) : 'Sin tiempo todavía'; b.append(v, t); b.onclick = () => { t.children[2].textContent = 'Preparando…'; setTimeout(() => { menu.hidden = true; ui.classList.remove('eligiendo'); carga(q.id); antes = null }, 60) }; return b })) }
   // ---- marcha ----
-  let pausa = false, antes = null, resto = 0, dentro = false, ultimo = 0, robot = null, dirC = 0, distC = 1.7, altC = .8, corta = true, altS = 0, inter = 1, fov = 0
-  const sale = i => { const r = pista[i], p = eje[cercaE(r[0], r[1])]; c.pon(p[0], p[1], rumboEn(i)); corta = true }
-  c.vuelve = () => { corta = true; const e = eje[cercaE(...pista[ultimo])]; return [e[0], e[1], rumboEn(ultimo)] }; c.meta = () => rumboEn(cerca(c.p.x, c.p.z))
-  const ponPausa = v => { pausa = v; $('.pausa').hidden = !v; antes = null; suelta(); if (v) $('[data-a=seguir]').focus({ preventScroll: true }) }
-  const hace = a => { if (a === 'camara' && !pausa) { dentro = !dentro; corta = true } if (a === 'volver' && !pausa) { const u = c.vuelve(); c.pon(...u) } if (a === 'pausa') ponPausa(true); if (a === 'seguir') ponPausa(false); if (a === 'otra') { sale(3); ultimo = 3; ponPausa(false) } if (a === 'salir') cierra() }
+  let pausa = false, antes = null, resto = 0, dentro = false, robot = null, dirC = 0, distC = 1.7, altC = .8, corta = true, altS = 0, inter = 1, fov = 0
+  let dirV = 0
+  const ponPausa = v => { if (estado === 'menu') return; pausa = v; $('.pausa').hidden = !v; antes = null; suelta(); if (v) $('[data-a=seguir]').focus({ preventScroll: true }) }
+  const hace = a => { if (a === 'salir') return cierra(); if (a === 'circuitos') return abreMenu(); if (estado === 'menu') return; if (a === 'camara' && !pausa) { dentro = !dentro; corta = true } if (a === 'volver' && !pausa && estado === 'corre') { c.pon(...c.vuelve()); idx = deco.puertas[pasada].i; u0 = null } if (a === 'pausa') ponPausa(true); if (a === 'seguir') ponPausa(false); if (a === 'otra') { empieza(); ponPausa(false) } }
+  const quieto = { giro: 0, gas: 0, freno: 0, derrape: false, turbo: false }; let pc = 0
   const fisica = () => {
-    if (robot) robot(mando, c); c.paso(mando); const i = cerca2(); if (c.toca !== 0 && c.vel > 2 && c.u.y > .9) ultimo = i
-    for (const [q, v] of c.sucesos.splice(0)) { if (q === 'clavado' && v > .3) dice('¡Clavado! +turbo'); if (q === 'vuelve') dice('A la pista') }
-  }; let pc = 0; const cerca2 = () => { if (++pc % 12) return ultimo; const i = cerca(c.p.x, c.p.z), a = giraA(rumboEn(i) - c.rumbo); if (Math.abs(a) < 1.2 && Math.hypot(pista[i][0] - c.p.x, pista[i][1] - c.p.z) < 1.6) return i; return ultimo }
+    if (estado === 'cuenta') { cuenta -= DT; c.paso(quieto); if (cuenta <= 0) { estado = 'corre'; ya = .8 } return }
+    if (robot) robot(mando, c); c.paso(mando); tV += DT; graba.apunta(tV, c); if (++pc % 6 === 0) sigue(); puertas()
+    for (const [q, v] of c.sucesos.splice(0)) { if (q === 'clavado' && v > .3) dice('¡Clavado! +turbo'); if (q === 'vuelve') { dice('A la última puerta'); u0 = null } }
+  }; let ya = 0
   // ---- dibujo: la fisica usa el suelo suavizado, pero las ruedas se apoyan en el de verdad ----
   const p = new T.Vector3(), q = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), obj = new T.Vector3(), eul = new T.Euler(0, 0, 0, 'YXZ'), alt = [0, 0, 0, 0], ant = { x: 0, z: 0, vx: 0, vz: 0 }, vA = new T.Vector3(); let subeV = 0
   const dibuja = dt => {
@@ -67,22 +89,23 @@ export function abre(M) {
       const t = m.libre(p.x, p.z, Math.sin(g), Math.cos(g), .3, .07); if (t < .2) { cam.position.x = p.x + Math.sin(g) * t; cam.position.z = p.z + Math.cos(g) * t }
     } else {
       veTecho(true); const vh = Math.hypot(c.v.x, c.v.z), rv = Math.atan2(-c.v.x, -c.v.z), dv = vh > 1.5 && c.vel > 0 ? giraA(rv - g) : 0, meta = g + dv * (c.derrapa ? .85 : .4)              // al derrapar mira por donde va, y se ve el costado
-      dirC = corta ? meta : dirC + lim(giraA(meta - dirC) * Math.min(1, dt * 5.5), -3.4 * dt, 3.4 * dt)
-      const quiere = 1.75 + rapido * .35, sx = Math.sin(dirC), sz = Math.cos(dirC); let l = m.libre(p.x, p.z, sx, sz, quiere + .3, .2) - .1; l = lim(l, .6, quiere)            // se acerca antes de llegar a la pared
-      distC += (l - distC) * (corta ? 1 : Math.min(1, dt * (l < distC ? 11 : 2.2))); distC = Math.min(distC, l + .12); const sube = .95 + (quiere - distC) * .42
-      altS += (p.y - altS) * (corta ? 1 : Math.min(1, dt * 9)); altC += (sube - altC) * (corta ? 1 : Math.min(1, dt * 5)); cam.position.set(p.x + sx * distC, altS + altC, p.z + sz * distC); cam.position.y = Math.max(cam.position.y, m.suelo(cam.position.x, cam.position.z) + .4)
+      if (corta) { dirC = meta; dirV = 0 } else { const w = 6.2, n = Math.max(1, Math.ceil(dt * 90)), h = dt / n; for (let k = 0; k < n; k++) { dirV += (giraA(meta - dirC) * w * w - 2 * w * (dirV - c.w.y * .7)) * h; dirV = lim(dirV, -4.2, 4.2); dirC += dirV * h } }                  // muelle: entra y sale del giro sin tirones
+      const quiere = 1.75 + rapido * .35, sx = Math.sin(dirC), sz = Math.cos(dirC); const pr = m.pretiles.find(q => Math.hypot(p.x - q.x, p.z - q.z) < 4.5 && p.y > q.y - .35); m.vuela = !!pr; let l = m.libre(p.x, p.z, sx, sz, quiere + .3, .2) - .1; m.vuela = false; l = lim(l, .6, quiere)            // se acerca antes de llegar a la pared
+      distC += (l - distC) * (corta ? 1 : Math.min(1, dt * (l < distC ? 9 : 2))); distC = Math.min(distC, l + .22); const sube = .95 + (quiere - distC) * .42
+      altS += (p.y - altS) * (corta ? 1 : Math.min(1, dt * 9)); altC += (sube - altC) * (corta ? 1 : Math.min(1, dt * 5)); cam.position.set(p.x + sx * distC, altS + altC, p.z + sz * distC); cam.position.y = Math.max(cam.position.y, m.suelo(cam.position.x, cam.position.z) + .4); for (const q of m.pretiles) if (pr === q && Math.hypot(cam.position.x - q.x, cam.position.z - q.z) < 1.6) cam.position.y = Math.max(cam.position.y, q.y + .4)
       const ad = .75 * lim((distC - .45) / .9, 0, 1); obj.set(p.x - sx * ad, altS + .13 - (.75 - ad) * .3, p.z - sz * ad); v1.subVectors(obj, cam.position); cam.rotation.set(Math.atan2(v1.y, Math.hypot(v1.x, v1.z)), Math.atan2(-v1.x, -v1.z), 0)
     }
     const f = (innerWidth < innerHeight ? 74 : 60) + rapido * 5 + (c.echando ? 7 : 0); fov += (f - fov) * (corta ? 1 : Math.min(1, dt * 5)); if (Math.abs(cam.fov - fov) > .02) { cam.fov = fov; cam.updateProjectionMatrix() } corta = false
   }
   const nv = $('.vel b'), nt = $('.vel u'), bt = $('.tu'); let vv = -1
   const paso = (t, mudo) => {
-    if (antes === null) { antes = t; if (!mudo) { inter = 1; dibuja(0); M.dibuja(p.x, -p.z) } return } const real = (t - antes) / 1000; antes = t; if (real > 1.2 && !pausa) { ponPausa(true); return } if (pausa) { M.tiempo(Math.min(.05, real)); if (!mudo) M.dibuja(p.x, -p.z); return }        // el reloj es el de verdad, vaya como vaya el movil
-    if (!robot) lee(); resto += real; while (resto >= DT) { resto -= DT; fisica() } inter = resto / DT; if (tm > 0 && (tm -= real) <= 0) msg.classList.remove('v')
+    const real = antes === null ? 0 : (t - antes) / 1000; antes = t; if (estado === 'menu') { M.tiempo(Math.min(.05, real)); if (!mudo) M.dibuja(...M.sitio); return }
+    if (real > 1.2 && !pausa) { ponPausa(true); return } if (pausa) { M.tiempo(Math.min(.05, real)); if (!mudo) M.dibuja(p.x, -p.z); return }        // el reloj es el de verdad, vaya como vaya el movil
+    if (!robot) lee(); resto += real; while (resto >= DT) { resto -= DT; fisica() } inter = resto / DT; if (tm > 0 && (tm -= real) <= 0) msg.classList.remove('v'); if (estado === 'cuenta') dibCuenta(); else if (ya > 0) { ya -= real; dibCuenta(); if (ya <= 0) luces.hidden = true }
     const k = Math.round(Math.max(0, Math.hypot(c.v.x, c.v.z)) * 3.6); if (k !== vv) nv.textContent = vv = k; nt.style.transform = `scaleX(${c.turbo.toFixed(3)})`; bt.dataset.n = c.turbo > .03 ? 1 : 0
-    dibuja(Math.min(.1, real)); M.tiempo(Math.min(.05, real)); if (!mudo) M.dibuja(p.x, -p.z)
+    fant.g.visible = !!rep && estado === 'corre' && rep.en(tV, fant.g) && Math.hypot(fant.g.position.x - c.p.x, fant.g.position.z - c.p.z) > .5; deco.onda(t / 1000); dibuja(Math.min(.1, real)); if (!mudo) { marcador(real); M.tiempo(Math.min(.05, real)); M.dibuja(p.x, -p.z) }
   }
-  const cierra = () => { off.abort(); ui.remove(); est.remove(); document.body.classList.remove('carrera'); S.remove(grupo); grupo.traverse(o => { o.geometry?.dispose(); if (o.material && !Array.isArray(o.material)) { o.material.map?.dispose(); o.material.dispose() } }); m.quita(); M.alSalir() }
-  document.activeElement?.blur?.(); sale(3); ultimo = 3; dice(tactil ? 'Mantén «Acelerar» para salir' : 'W o flecha arriba para acelerar', 2.6)
-  return { paso, cierra, prueba: { hazRobot, c, m, pista, eje, mando, hace, robot: f => { robot = f }, vista: () => ({ dentro, dirC, distC }), sale, cam, fisica, modelo, alt, sube: () => subeV, estado: () => ({ pausa }) } }
+  const cierra = () => { off.abort(); ui.remove(); est.remove(); document.body.classList.remove('carrera'); quita(); S.remove(grupo); grupo.traverse(o => { o.geometry?.dispose(); if (o.material && !Array.isArray(o.material)) { o.material.map?.dispose(); o.material.dispose() } }); M.alSalir() }
+  document.activeElement?.blur?.(); abreMenu()
+  return { paso, cierra, prueba: { CIRCUITOS, carga: id => { menu.hidden = true; ui.classList.remove('eligiendo'); carga(id); antes = null }, corre: () => { cuenta = 0; estado = 'corre'; luces.hidden = true }, hazRobot, get c() { return c }, get m() { return m }, get K() { return K }, get pista() { return C.p }, get deco() { return deco }, mando, hace, robot: f => { robot = f }, vista: () => ({ dentro, dirC, distC }), cam, fisica, modelo, alt, sube: () => subeV, estado: () => ({ pausa, estado, sig, pasada, tV, vueltas, record, idx, fantasma: fant.g.visible }) } }
 }

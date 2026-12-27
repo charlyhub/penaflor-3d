@@ -220,7 +220,7 @@ function bucle(t, mudo) {
 let carrera = null; { const b = document.createElement('button'); b.id = 'coche'; b.textContent = 'Coche'; b.style.marginTop = '8px'; $('tiempo').append(b)
   b.onclick = async () => { if (carrera || !activo) return; b.disabled = true; b.textContent = 'Preparando…'; await new Promise(r => setTimeout(r, 40)); const { abre } = await import('./carreras/juego.js'); abreTiempo(false); document.exitPointerLock?.(); teclas.clear(); vel.set(0, 0); mando.x = mando.y = mando.z = 0
     const g = [pos.x, pos.y, giro, incl, alto, inclina, modo, cam.near, manillar.visible]; activo = false; modo = 0; cam.near = .1; manillar.visible = false
-    carrera = abre({ S, cam, MU, H, dentro, cercaDe, postes: [[CX, CY, .22]], activo: q => q === (clima === 'nieve' ? 'nevado' : clima === 'lluvia' ? 'mojado' : ''), hora: () => hora, tiempo: d => amb.paso(d), dibuja: (x, y) => { pos.set(x, y); pinta(true) },
+    carrera = abre({ sitio: [pos.x, pos.y], S, cam, MU, H, dentro, cercaDe, postes: [[CX, CY, .22]], activo: q => q === (clima === 'nieve' ? 'nevado' : clima === 'lluvia' ? 'mojado' : ''), hora: () => hora, tiempo: d => amb.paso(d), dibuja: (x, y) => { pos.set(x, y); pinta(true) },
       alSalir: () => { carrera = null; if (window.__p) __p.carrera = null; pos.set(g[0], g[1]); [, , giro, incl, alto, inclina, modo] = g; cam.near = g[7]; manillar.visible = g[8]; talla(); activo = true; pinta() } }); b.disabled = false; b.textContent = 'Coche'; if (window.__p) __p.carrera = carrera } }
 // <<< CARRERAS
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {

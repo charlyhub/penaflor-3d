@@ -1,8 +1,9 @@
 // Suelo para el coche: casillas de 20 cm sacadas de lo que se ve dibujado (calzada, aceras, bordillos y escalones)
 const P = .2, TIERRA = new Set(['tierra', 'terrizo', 'campo', 'campo_lejos', 'lejos', 'cesped', 'arena', 'camino'])
-export function hazSuelo(MU, H, [x0, x1, z0, z1]) {
+export function hazSuelo(MU, H, [x0, x1, z0, z1], pista) {
   const nx = Math.ceil((x1 - x0) / P) + 1, nz = Math.ceil((z1 - z0) / P) + 1, base = new Float32Array(nx * nz), G = new Float32Array(nx * nz), t = new Uint8Array(nx * nz)
-  for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) base[k] = G[k] = H(x0 + i * P, -(z0 + j * P))
+  const F = 12, cu = 2, mx = Math.ceil((x1 - x0) / cu) + 1, mz = Math.ceil((z1 - z0) / cu) + 1, cer = new Uint8Array(mx * mz); for (const [px, pz] of pista) { const a = Math.floor((px - x0) / cu), b = Math.floor((pz - z0) / cu), r = F / cu; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r) { const u = a + i, v = b + j; if (u >= 0 && v >= 0 && u < mx && v < mz) cer[v * mx + u] = 1 } }
+  const vale = new Uint8Array(nx * nz); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) if (cer[Math.floor(j * P / cu) * mx + Math.floor(i * P / cu)]) { vale[k] = 1; base[k] = G[k] = H(x0 + i * P, -(z0 + j * P)) } else base[k] = G[k] = NaN
   MU.updateMatrixWorld(true)
   // primera vuelta: se apuntan los triangulos tumbados de la zona; la segunda solo mira esos
   const c = new Float64Array(9), listos = []; let D = 1
@@ -21,12 +22,12 @@ export function hazSuelo(MU, H, [x0, x1, z0, z1]) {
     }
   })
   const recorre = (f, margen) => { for (let t = 0; t < listos.length; t += 10) { for (let k = 0; k < 9; k++) c[k] = listos[t + k]; reparte(f, margen, listos[t + 9]) } }
-  recorre((i, j, blando) => { const y = alto(i, j), k = j * nx + i; if (y !== null && y > base[k] - .06 && y < base[k] + .34 && y >= G[k] - .015) { if (y > G[k]) G[k] = y; t[k] = blando } }, 0)      // lo que queda mas alto no es suelo
+  recorre((i, j, blando) => { const y = alto(i, j), k = j * nx + i; if (vale[k] && y !== null && y > base[k] - .06 && y < base[k] + .34 && y >= G[k] - .015) { if (y > G[k]) G[k] = y; t[k] = blando } }, 0)      // lo que queda mas alto no es suelo
   // donde hay un escalon se mira de 4 en 4 cm: el bordillo es vertical, como se ve
-  const SUB = 5, hay = new Int32Array(nx * nz); let ns = 0; for (let j = 1; j < nz - 2; j++) for (let i = 1; i < nx - 2; i++) { let a = 1e9, b = -1e9; for (let v = -1; v < 3; v++) for (let u = -1; u < 3; u++) { const k = (j + v) * nx + i + u, e = G[k] - base[k]; if (e < a) a = e; if (e > b) b = e } if (b - a > .025) hay[j * nx + i] = ++ns }
+  const SUB = 5, hay = new Int32Array(nx * nz); let ns = 0; for (let j = 1; j < nz - 2; j++) for (let i = 1; i < nx - 2; i++) { const k0 = j * nx + i; if (!vale[k0]) continue; let a = 1e9, b = -1e9; for (let v = -1; v < 3; v++) for (let u = -1; u < 3; u++) { const k = (j + v) * nx + i + u, e = G[k] - base[k]; if (e < a) a = e; if (e > b) b = e } if (vale[k0] && b - a > .025) hay[j * nx + i] = ++ns }
   const fino = new Float32Array(ns * SUB * SUB).fill(-1e9); recorre((i, j) => { const k = j * nx + i, h = hay[k]; if (!h) return; for (let v = 0; v < SUB; v++) for (let u = 0; u < SUB; u++) { const y = alto(i + (u + .5) / SUB, j + (v + .5) / SUB), q = (h - 1) * SUB * SUB + v * SUB + u; if (y !== null && y > base[k] - .1 && y < base[k] + .34 && y > fino[q]) fino[q] = y } }, 1)
   let S = G; for (let v = 0; v < 1; v++) { const M = new Float32Array(S); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; M[k] = (S[k] * 4 + (S[k - 1] + S[k + 1] + S[k - nx] + S[k + nx]) * 2 + S[k - nx - 1] + S[k - nx + 1] + S[k + nx - 1] + S[k + nx + 1]) / 16 } S = M }
-  const lee = (Q, x, z) => { let u = (x - x0) / P, v = (z - z0) / P; const i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > nx - 2 || j > nz - 2) return H(x, -z); u -= i; v -= j; const k = j * nx + i; return (Q[k] * (1 - u) + Q[k + 1] * u) * (1 - v) + (Q[k + nx] * (1 - u) + Q[k + nx + 1] * u) * v }
+  const lee = (Q, x, z) => { const y = lee0(Q, x, z); return y === y ? y : H(x, -z) }, lee0 = (Q, x, z) => { let u = (x - x0) / P, v = (z - z0) / P; const i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > nx - 2 || j > nz - 2) return H(x, -z); u -= i; v -= j; const k = j * nx + i; return (Q[k] * (1 - u) + Q[k + 1] * u) * (1 - v) + (Q[k + nx] * (1 - u) + Q[k + nx + 1] * u) * v }
   const real = (x, z) => { const u = (x - x0) / P, v = (z - z0) / P, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > nx - 2 || j > nz - 2) return H(x, -z); const h = hay[j * nx + i]; if (h) { const y = fino[(h - 1) * SUB * SUB + Math.floor((v - j) * SUB) * SUB + Math.floor((u - i) * SUB)]; if (y > -1e8) return y } return lee(G, x, z) }
   return { real, suave: (x, z) => lee(S, x, z), tierra: (x, z) => { const i = Math.round((x - x0) / P), j = Math.round((z - z0) / P); return i >= 0 && j >= 0 && i < nx && j < nz && t[j * nx + i] === 1 } }
 }
