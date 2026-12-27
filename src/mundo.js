@@ -73,6 +73,7 @@ function pared(f) {
   for (const z of f.lineas || []) { let q = [[0, m.L]]; for (const [, a, b, c, e, o = {}] of H) if (c < z && e > z) q = q.flatMap(([x, y]) => [[x, a - (o.m || 0)], [b + (o.m || 0), y]].filter(r => r[1] - r[0] > .02 && (r[0] >= x && r[1] <= y))).concat(q.filter(([x, y]) => b <= x || a >= y)); for (const [x, y] of q) caja(m, 'liso', x, y, z - .01, z + .01, 0, .004, '#cbbfae') }
   if (f.esquinas) for (let z = 0, i = 0; z < f.t[0][1] - .3; z += .42, i++) { const l = i % 2 ? .75 : .45; caja(m, f.esquinas, 0, l, z, z + .4, 0, .025); caja(m, f.esquinas, m.L - l, m.L, z, z + .4, 0, .025) }
   for (const [, u0, u1, z0, z1, d, mt] of f.piezas || []) caja(m, mt, u0, u1, z0, z1, 0, d, mt === 'madera' ? '#6b5a48' : '#ffffff')
+  if (f.canalon) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), h = u => f.t[0][1] + (f.t.at(-1)[1] - f.t[0][1]) * u / L; caja(m, 'liso', 0, L, h(0) - .13, h(0) - .01, .0, .13, f.canalon); barra('metal', P(0, h(0) - .02, .13), P(L, h(L) - .02, .13), .018, f.canalon, 6) }
   for (const [u, c] of f.bajantes || []) { const h = Math.min(f.t[0][1], f.t.at(-1)[1]); barra('metal', P(u, 0, .07), P(u, h - .05, .07), .045, c, 8) }
   for (const [ih, h] of H.entries()) {
     const [tipo, u0, u1, z0, z1, o = {}] = h, w = u1 - u0, c = contorno(h), R = o.hondo || (mat.startsWith('piedra') || o.mm === 'sillar' ? .27 : F)
@@ -118,6 +119,10 @@ function pared(f) {
     } else if (tipo === 'garaje') {
       const tope = o.celosia ? z1 - o.celosia : z1; caja(m, 'chapa', u0, u1, z0, tope, I, I + .04, co); for (const u of [u0, (u0 + u1) / 2 - .02, u1 - .05]) caja(m, 'metal', u, u + .05, z0, z1, I + .04, I + .07, co)
       if (o.celosia) { cuad('vidrio', [P(u0, tope, I), P(u1, tope, I), P(u1, z1, I), P(u0, z1, I)], m.N, [[0, 0], [1, 0], [1, 1], [0, 1]], '#3a4348'); reja(m, u0, u1, tope, z1, I + .04, .2) }
+    } else if (tipo === 'corredero') {                      // porton de chapa por fuera de la pared: dos hojas con bastidor y su guia
+      const c = (u0 + u1) / 2, cl = new T.Color(co).multiplyScalar(1.12).getStyle(), os = new T.Color(co).multiplyScalar(.72).getStyle(); caja(m, 'liso', u0, u1, z0, z1, .015, .05, co)
+      for (const [a, b] of [[u0, c - .012], [c + .012, u1]]) { for (const q of [a, b - .06]) caja(m, 'liso', q, q + .06, z0, z1, .05, .075, cl); for (const h of [z0, z0 + (z1 - z0) * .46, z1 - .07]) caja(m, 'liso', a, b, h, h + .07, .05, .075, cl); caja(m, 'liso', (a + b) / 2 - .012, (a + b) / 2 + .012, z0, z1, .05, .062, os) }
+      caja(m, 'metal', u0 - .06, u1 + .06, z1 - .01, z1 + .05, .01, .1, os); for (const u of [u0 + .3, c - .3, c + .3, u1 - .3]) caja(m, 'metal', u - .035, u + .035, z1 - .03, z1 + .08, .1, .12, '#5c6163'); caja(m, 'metal', c - .13, c - .09, z0 + 1, z0 + 1.2, .075, .11, '#3f4446')
     } else if (tipo === 'porton') { caja(m, 'madera', u0, u1, z0, z1, I, I + .05, co); for (const t of [.16, .5, .84]) caja(m, 'madera', u0, u1, z0 + (z1 - z0) * t - .05, z0 + (z1 - z0) * t + .05, I + .05, I + .08, co) }
     else if (tipo === 'arco' && o.lisa) relleno([c], t => tri('chapa', t.map(q => P(q[0], q[1], I)), m.N, t, o.c))
     else if (tipo === 'arco') { relleno([c], t => tri('madera', t.map(q => P(q[0], q[1], I)), m.N, t, '#4a3f38')); reja(m, u0 + .02, u1 - .02, z0, z1 - w / 2, I + .08, .11); for (let i = 1; i < 12; i++) { const u = u0 + w * i / 12, a = u - (u0 + u1) / 2; barra('metal', P(u, z1 - w / 2, I + .08), P(u, z1 - w / 2 + Math.sqrt(w * w / 4 - a * a), I + .08), .008, HIERRO, 4) } }

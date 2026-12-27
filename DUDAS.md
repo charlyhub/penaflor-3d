@@ -357,3 +357,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los archivos de `publicar/a` llevan en el nombre una marca que cambia con el contenido. Al actualizar pueden quedar en el ordenador los de versiones anteriores: no molestan.
 - **v0.36.1:** en bici, con teclado, izquierda y derecha giran el manillar (el ratón sigue girando). En el móvil no cambia nada.
 - **v0.36.2:** la 0.36.1 dejaba la bici bloqueada; corregido y probado.
+
+## Versión 37: pared de las casas 149 y 150 (foto del usuario)
+- Sacado de la foto: las dos casas forman una sola pared blanca de 17,6 m, con el mismo alero (2,55 m), zócalo bajo de piedra, sin acera, canalón blanco, portón de chapa de dos hojas (2,95 m, en la 150) y un ventanuco alto (en la 149). La casa 151, de al lado, es algo más baja (2,35 m). Medidas calculadas por perspectiva: pueden bailar un 10 %.
+- **El mural no está puesto.** Es la obra de un artista y no se copia. Ocupa unos 8 m de largo por 1,1 de alto y empieza justo donde empieza la 149.
