@@ -1,3 +1,4 @@
+import { pintaMural } from './mural.js'
 import * as T from 'three'
 import { escala } from './materiales.js'
 // Todo se junta por material: pocas piezas, movimiento fluido.
@@ -47,6 +48,9 @@ function contorno(h) {                                      // contorno del huec
   const p = [[u0, z0], [u1, z0]], n = tipo === 'arco' ? 14 : 8
   for (let i = 0; i <= n; i++) { const t = Math.PI * i / n; p.push([(u0 + u1) / 2 + Math.cos(t) * w / 2, z1 - alto + Math.sin(t) * alto]) }
   return p
+}
+function mural(g, f) {                                      // pintado sobre la pared, a ras
+  const m = marco(f.a, f.b, f.n), [u0, u1, z0, z1] = f.mural, tx = new T.CanvasTexture(pintaMural()); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const w = new T.Mesh(new T.PlaneGeometry(u1 - u0, z1 - z0), new T.MeshStandardMaterial({ map: tx, roughness: .95, alphaTest: .5 })); w.position.copy(m.P((u0 + u1) / 2, (z0 + z1) / 2 + (f.h || 0), .008)); w.rotation.y = Math.atan2(m.N.x, m.N.z); w.receiveShadow = true; g.add(w)
 }
 function pared(f) {
   const m = marco(f.a, f.b, f.n), P0 = m.P, B = f.hm ?? -.3; if (f.h) m.P = (u, z, d) => P0(u, z + f.h, d); const P = m.P, H = f.huecos || [], F = .2, mat = f.mat
@@ -762,7 +766,7 @@ export function mundo(E, mats, H) {
     for (const w of c.muros) { const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = V((w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l, 0), p = t => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], z0 = c.base || w.z; for (let i = 0; i + 1 < w.t.length; i++) { const [t0, h0] = w.t[i], [t1, h1] = w.t[i + 1]; cuad(c.muro, [V(...p(t0), z0), V(...p(t1), z0), V(...p(t1), h1), V(...p(t0), h0)], n, [[t0 * l, z0], [t1 * l, z0], [t1 * l, h1], [t0 * l, h0]], c.color) } if (c.zoc && w.s !== null && l > .3) caja(marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), c.zoc[1], 0, l, w.z, w.s + c.zoc[0], 0, .04, c.zoc[2]) }
     if (c.teja) tejado(c)
   }
-  E.paredes.forEach(f => { pared(f); for (const [u, z] of f.faroles || []) farol(f, u, z) }); iglesia(E); ayuntamiento(H); polideportivo(g, E.poli, H); aleros(E, g)
+  E.paredes.forEach(f => { pared(f); if (f.mural) mural(g, f); for (const [u, z] of f.faroles || []) farol(f, u, z) }); iglesia(E); ayuntamiento(H); polideportivo(g, E.poli, H); aleros(E, g)
   for (const [ax, ay, bx, by, za, zb, h] of E.tapias) {
     const l = Math.hypot(bx - ax, by - ay), m = marco([ax, ay], [bx, by], [(by - ay) / l, -(bx - ax) / l]), up = new T.Vector3(0, 1, 0), P = m.P, d = .15, uz = [[0, za], [l, zb]]
     for (const s of [-1, 1]) cuad('piedra', [P(0, za - .8, d * s), P(l, zb - .8, d * s), P(l, zb + h, d * s), P(0, za + h, d * s)], m.N.clone().multiplyScalar(s), [[0, za - .8], [l, zb - .8], [l, zb + h], [0, za + h]])

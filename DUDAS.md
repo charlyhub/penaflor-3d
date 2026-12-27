@@ -360,7 +360,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 ## Versión 37: pared de las casas 149 y 150 (foto del usuario)
 - Sacado de la foto: las dos casas forman una sola pared blanca de 17,6 m, con el mismo alero (2,55 m), zócalo bajo de piedra, sin acera, canalón blanco, portón de chapa de dos hojas (2,95 m, en la 150) y un ventanuco alto (en la 149). La casa 151, de al lado, es algo más baja (2,35 m). Medidas calculadas por perspectiva: pueden bailar un 10 %.
-- **El mural no está puesto.** Es la obra de un artista y no se copia. Ocupa unos 8 m de largo por 1,1 de alto y empieza justo donde empieza la 149.
+- **El mural de verdad no está puesto.** Es obra de una peña del pueblo (falta saber cuál) y no se copia. En su sitio hay **otro, inventado para este paseo**: un paisaje con el pueblo en su loma, una encina, ovejas, chopos y amapolas. Ocupa lo mismo, unos 8 m de largo por 1,1 de alto.
 
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
