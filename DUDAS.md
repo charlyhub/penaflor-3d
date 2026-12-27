@@ -317,3 +317,4 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 31.1: volante más amplio
 - El volante del móvil tiene 88 píxeles de recorrido por lado (antes 52) y es progresivo: a medio camino gira un tercio. Con teclado, un toque corto gira poco y mantener la tecla gira cada vez más (medio segundo hasta el tope).
 - Ajuste hecho con pruebas; el punto justo solo se puede decidir con un móvil de verdad.
+- **v0.31.2, volante del coche:** la version 0.31.1 (recorrido largo) resultaba muy dificil de manejar. Ahora es el mismo circulo que la palanca de andar, con 54 puntos de recorrido y la respuesta de la version 0.31.0. Sin comprobar en un movil de verdad.
