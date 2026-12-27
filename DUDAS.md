@@ -349,3 +349,4 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Balanceo:** solo es dibujo; no cambia los tiempos. Unos 7-8 grados como mucho.
 - **Sectores:** 4 en La iglesia y Triana, 5 en el grande, con banderines colgados de pared a pared. Son del juego y desaparecen al salir.
 - Un conductor muy lento de reflejos (0,35 s) no siempre termina el circuito grande.
+- **v0.35.1:** mapa de carrera a la derecha (arriba en el móvil, abajo en el ordenador); el volante vuelve a su sitio. «Acelerar» en verde y «Freno» en rojo. Con el móvil tumbado los pedales van en fila.
