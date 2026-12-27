@@ -208,7 +208,7 @@ function bucle(t, mudo) {
       dron.vz += (w * (w < 0 ? 6 : 8) - dron.vz) * Math.min(1, dt * (w ? 4 : 9)); if (Math.abs(dron.vz) < .01) dron.vz = 0; const x = dron.x, y = dron.y; vuela(dron, vel.x * dt, vel.y * dt, dron.vz * dt, H); vel.set((dron.x - x) / dt, (dron.y - y) / dt); pos.set(dron.x, dron.y); inclina += (-(vel.x * c + vel.y * s) / 18 * .07 - inclina) * Math.min(1, dt * 4)
     } else {
     // en bici las flechas de los lados giran el manillar; con el raton tambien se gira
-    if (modo === 2) { const tecla = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), va = vel.length(); rap = dt * (tecla * manilla < 0 ? 10 : tecla ? 3.2 : 6); manilla += Math.max(-rap, Math.min(rap, tecla - manilla)); const w = -manilla * Math.min(.9 + va * .22, 1.75 - va * .07) * dt; giro += w; vel.rotateAround(CERO, w); f = Math.max(-1, Math.min(1, k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y)); l = mando.x } else manilla = 0
+    if (modo === 2) { const tecla = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), va = vel.length(), rap = dt * (tecla * manilla < 0 ? 10 : tecla ? 3.2 : 6); manilla += Math.max(-rap, Math.min(rap, tecla - manilla)); const w = -manilla * Math.min(.9 + va * .22, 1.75 - va * .07) * dt; giro += w; vel.rotateAround(CERO, w); f = Math.max(-1, Math.min(1, k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y)); l = mando.x } else manilla = 0
     const M = MODOS[modo === 0 && k('ShiftLeft', 'ShiftRight') ? 1 : modo], s = Math.sin(giro), c = Math.cos(giro); if (modo === 2) { l *= .35; if (f < 0) f *= .25 }
     const qx = (-s * f + c * l) * M.v - vel.x, qy = (c * f + s * l) * M.v - vel.y, q = Math.hypot(qx, qy), paso = (d > .05 ? M.acel : M.freno) * dt, r = q > paso ? paso / q : 1
     vel.x += qx * r; vel.y += qy * r
