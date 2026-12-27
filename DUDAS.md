@@ -313,3 +313,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los récords se guardan en cada aparato. En la vista previa de la aplicación de Claude es posible que no se conserven.
 - Si se cambia un circuito y sus metros coinciden con los de antes, el récord viejo se quedaría: hay que cambiarle también el nombre.
 - src/carreras/trazados.js ya no se usa (era de la fase 1); se puede borrar.
+
+## Versión 31.1: volante más amplio
+- El volante del móvil tiene 88 píxeles de recorrido por lado (antes 52) y es progresivo: a medio camino gira un tercio. Con teclado, un toque corto gira poco y mantener la tecla gira cada vez más (medio segundo hasta el tope).
+- Ajuste hecho con pruebas; el punto justo solo se puede decidir con un móvil de verdad.

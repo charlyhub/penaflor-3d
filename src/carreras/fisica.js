@@ -38,7 +38,7 @@ export class Coche {
       if (freno) a = vf > .15 ? -9 * freno * agarre : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
       const lanza = gas && !freno && m.impulso?.(p.x, p.z); if (lanza && vf < 8) a = 15
       else if (!this.echando && vf > CRUCERO) a = Math.min(a, -(vf - CRUCERO) * 1.4 - .3); if (vf > TOPE) a = Math.min(a, -(vf - TOPE) * 4)
-      if (!this.derrapa && M.derrape && Math.abs(giro) > .25 && vf > 2.6 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
+      if (!this.derrapa && M.derrape && Math.abs(giro) > .18 && vf > 2.6 && toca > 2) { this.derrapa = Math.sign(giro); this.tDer = 0; this.suceso('derrapa', vf) }
       if (this.derrapa && (!M.derrape || vp < 2.4 || freno)) this.derrapa = 0
       if (this.derrapa) {                                  // el volante abre o cierra la curva
         const s = this.derrapa, ab = lim(this.volante * s, -1, 1); this.tDer += dt; const al = mu * G * (.56 + .4 * ab), wv = Math.min(2.9, al / Math.max(3, vp)) * s, beta = (.5 + .24 * ab) * Math.min(1, .25 + this.tDer / .4), tv = Math.atan2(-v.x, -v.z), err = giraA(tv - s * beta - this.rumbo)

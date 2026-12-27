@@ -8,7 +8,7 @@ body.carrera>#mira,body.carrera>#arriba,body.carrera>#mapa,body.carrera>#modos,b
 #cc .vel{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));text-shadow:0 1px 3px #000b;line-height:1;pointer-events:none;font-variant-numeric:tabular-nums}
 #cc .vel b{font-size:38px;font-weight:700;letter-spacing:-1px}#cc .vel i{display:block;width:104px;height:9px;margin-top:8px;border-radius:5px;background:#2b2620aa;border:1.5px solid #fff9;overflow:hidden}#cc .vel i u{display:block;height:100%;background:#ffb11f;transform-origin:left}
 #cc .izq{position:absolute;left:0;bottom:0;width:50%;height:46%}
-#cc .guia{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(54px,calc(env(safe-area-inset-bottom) + 34px));width:142px;height:62px;border-radius:31px;background:#2b262055;border:1.5px solid #fff7;pointer-events:none}
+#cc .guia{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(54px,calc(env(safe-area-inset-bottom) + 34px));width:168px;height:62px;border-radius:31px;background:#2b262055;border:1.5px solid #fff7;pointer-events:none}
 #cc .guia b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fffc}
 #cc .guia svg{position:absolute;top:19px;width:20px;height:20px;opacity:.85}#cc .guia svg:first-child{left:9px}#cc .guia svg:nth-child(2){right:9px}
 #cc .der{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(30px,calc(env(safe-area-inset-bottom) + 14px));width:190px;height:218px}
