@@ -6,6 +6,7 @@ import { mundo } from './mundo.js'
 import { ambiente } from './ambiente.js'
 import { levanta, minimo, vuela, LIMITE } from './dron.js'
 import PENAS from '../datos/penas.json'
+import { ZONAS, hazMapa, rotulos, lineas, enMedio } from './mapa.js'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
 const E = await desempaca(await escena())
 const REL = E.relieve.d, RN = E.relieve.n
@@ -92,8 +93,13 @@ const despega = () => { levanta(MU); dron.x = pos.x; dron.y = pos.y; dron.z = al
   if (minimo(pos.x, pos.y, H) > dron.z + 1.6) busca: for (let r = 1; r < 30; r += 1) for (let i = 0; i < r * 6; i++) { const a = pos.x + r * Math.cos(i / r * 1.0472), b = pos.y + r * Math.sin(i / r * 1.0472); if (minimo(a, b, H) < dron.z + .8) { dron.x = a; dron.y = b; break busca } }      // bajo un tejado sale antes al descubierto
   dron.z = Math.max(dron.z, minimo(dron.x, dron.y, H)); dron.meta = Math.max(dron.z, H(dron.x, dron.y) + 24); pos.set(dron.x, dron.y); vel.set(0, 0); incl = -.32; return true }
 const aterriza = () => { if (!llevame(dron.x, dron.y) && !llevame(dron.x, dron.y, 420, 3)) { aviso('Aquí no se puede aterrizar. Acércate al pueblo'); return false } alto = dron.z - H(pos.x, pos.y); mando.z = 0; return true }
-const ponModo = n => { if (n === 3 && modo !== 3) { if (!MU) return; despega() } else if (n !== 3 && modo === 3 && !aterriza()) return; modo = n; cam.near = n === 3 ? .5 : .1; cam.updateProjectionMatrix(); $('altura').hidden = n !== 3 || !tactil; manillar.visible = n === 2; for (const b of $('modos').children) b.setAttribute('aria-pressed', String(+b.dataset.m === n)) }
-$('modos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ponModo(+b.dataset.m); b.blur() } })
+const NOMBRES = ['Andar', 'Correr', 'Bici', 'Dron', 'Tractor'], ICONOS = ['andar', 'correr', 'bici', 'dron', 'tractor'], icono = (b, n) => b.querySelector('use').setAttribute('href', '#i-' + n)
+const ponModo = n => { if (n === modo) return; if (n === 4) return subeAlTractor(); if (modo === 4) { bajaDelTractor(n); return } if (n === 3 && modo !== 3) { if (!MU) return; despega() } else if (n !== 3 && modo === 3 && !aterriza()) return; modo = n; cam.near = n === 3 ? .5 : .1; cam.updateProjectionMatrix(); $('altura').hidden = n !== 3 || !tactil; manillar.visible = n === 2; dimeModo() }
+const dimeModo = () => { for (const b of $('modos').children) b.setAttribute('aria-pressed', String(+b.dataset.m === modo)); icono($('vermodos'), ICONOS[modo]); $('vermodos').querySelector('span').textContent = NOMBRES[modo] }
+$('modos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { menus(); ponModo(+b.dataset.m); b.blur() } })
+// ---- desplegables de la derecha: se abre uno cada vez ----
+const MENUS = [['vermodos', 'modos'], ['vertiempo', 'panel'], ['verjuegos', 'juegos']], menus = (q = '') => { for (const [b, m] of MENUS) { const v = m === q; $(m).hidden = !v; $(b).setAttribute('aria-expanded', String(v)) } if (q) { document.exitPointerLock?.(); teclas.clear(); carrera?.suelta() } }
+for (const [b, m] of MENUS) $(b).onclick = e => { menus($(m).hidden ? m : ''); e.currentTarget.blur() }
 const casaEn = (x, y) => { let mejor = [null, 1.2]; for (const c of E.casas) for (const p of c.g) { const r = p[0]; let d = false, m = 1e9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [ax, ay] = r[j], [bx, by] = r[i]; if (ay > y !== by > y && x < ax + (bx - ax) * (y - ay) / (by - ay)) d = !d; const l = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)); m = Math.min(m, Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t)) } if (d) m = 0; if (m < mejor[1]) mejor = [c.n, m] } return mejor[0] }
 const vista = () => { cam.position.set(pos.x, modo === 3 ? dron.z : alto + H(pos.x, pos.y), -pos.y); cam.rotation.set(incl, giro, inclina) }
 // al volar se ve todo a la vez: los arboles lejanos llevan menos hojas
@@ -106,21 +112,21 @@ const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidt
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(modo === 3 ? -1.55 : -1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
 const captura = () => { try { const p = lienzo.requestPointerLock?.(); p?.catch?.(() => {}) } catch { /* sin captura: se mira arrastrando */ } }
-addEventListener('keydown', e => { if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (grande) { if (e.key === 'Escape' || e.code === 'KeyM') ponGrande(false); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow') || (e.code === 'Space' && activo)) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[1234]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
+addEventListener('keydown', e => { if (e.key === 'Escape' && (grande || !$('nota').hidden || MENUS.some(q => !$(q[1]).hidden))) e.preventDefault(); if (!$('nota').hidden) { if (e.key === 'Escape') cerrar(); return } if (e.key === 'Escape') menus(); if (grande) { if (e.key === 'Escape' || e.code === 'KeyM') ponGrande(false); return } if (e.code === 'KeyT' && activo && !e.repeat) return abreTiempo($('panel').hidden); if (e.target === $('hora')) { if (e.key === 'Escape') abreTiempo(false); return } if (e.code.startsWith('Arrow') || (e.code === 'Space' && activo)) e.preventDefault(); teclas.add(e.code); if (activo && /^(Digit|Numpad)[12345]$/.test(e.code)) ponModo(+e.code.slice(-1) - 1); if (e.code === 'KeyM' && activo && !e.repeat) ponMapa(!mapaSi); if (e.code === 'KeyN' && activo) { e.preventDefault(); senalar() } })
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => teclas.clear())
-lienzo.addEventListener('pointerdown', e => { if (!activo) return; if (!$('panel').hidden) abreTiempo(false); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
+lienzo.addEventListener('pointerdown', e => { if (!activo) return; menus(); if (e.pointerType === 'mouse') captura(); arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY } })
 addEventListener('pointermove', e => { if (document.pointerLockElement === lienzo) return mira(e.movementX, e.movementY, .0021); if (arrastre?.id === e.pointerId) { mira(e.clientX - arrastre.x, e.clientY - arrastre.y, .005); arrastre.x = e.clientX; arrastre.y = e.clientY } })
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (arrastre?.id === e.pointerId) arrastre = null })
 if (location.hostname.endsWith('.netlify.app')) document.body.classList.add('cartel')
 const pal = $('palanca'), bola = pal.firstElementChild; let pid = null
 const mueve = e => { const r = pal.getBoundingClientRect(); let x = (e.clientX - r.left - 60) / 48, y = (e.clientY - r.top - 60) / 48; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d } mando.x = x; mando.y = -y; bola.style.transform = `translate(${x * 38}px,${y * 38}px)` }
-pal.addEventListener('pointerdown', e => { pid = e.pointerId; pal.setPointerCapture(pid); mueve(e) }); pal.addEventListener('pointermove', e => { if (e.pointerId === pid) mueve(e) })
+pal.addEventListener('pointerdown', e => { menus(); pid = e.pointerId; pal.setPointerCapture(pid); mueve(e) }); pal.addEventListener('pointermove', e => { if (e.pointerId === pid) mueve(e) })
 for (const t of ['pointerup', 'pointercancel']) pal.addEventListener(t, () => { pid = null; mando.x = mando.y = 0; bola.style.transform = '' })
 for (const b of $('altura').children) { const q = +b.dataset.z; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); mando.z = q }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { if (mando.z === q) mando.z = 0 }); b.addEventListener('contextmenu', e => e.preventDefault()) }
 // ---- señalar ----
 let apunte = null; const rayo = new T.Raycaster()
 function senalar() {
-  document.exitPointerLock?.(); teclas.clear(); pinta(); const img = lienzo.toDataURL('image/jpeg', .82); rayo.setFromCamera(new T.Vector2(), cam); const q = rayo.intersectObjects(S.children, true).find(o => o.distance < 400), p = q ? [q.point.x, -q.point.z, q.point.y].map(v => +v.toFixed(2)) : null, casa = p ? casaEn(p[0], p[1]) : null
+  document.exitPointerLock?.(); teclas.clear(); pinta(); const img = lienzo.toDataURL('image/jpeg', .82); rayo.setFromCamera(new T.Vector2(), cam); const q = rayo.intersectObject(MU, true).find(o => o.distance < 400), p = q ? [q.point.x, -q.point.z, q.point.y].map(v => +v.toFixed(2)) : null, casa = p ? casaEn(p[0], p[1]) : null
   apunte = { casa, punto: p, desde: { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), giro: +giro.toFixed(3), incl: +incl.toFixed(3), ...(modo === 3 && { alturaDron: +dron.z.toFixed(2) }) }, captura: img }
   const calle = calleEn(p?.[0] ?? pos.x, p?.[1] ?? pos.y) || calleEn(pos.x, pos.y); apunte.calle = calle
   $('casa').value = casa ?? ''; $('queCasa').textContent = (casa ? 'Es ' + (casa === 71 ? 'la iglesia' : 'la casa a la que miras') + (calle ? ', junto a ' + calle : '') + '. ' : 'No estabas mirando a ninguna casa. ') + 'No es el número de la calle, es el que usa este paseo. Si quieres avisar de otra, cancela y mírala de frente.'
@@ -139,13 +145,12 @@ $('nota').firstElementChild.onsubmit = async e => {
   $('paso1').hidden = true; $('paso2').hidden = false; $('abrecorreo').focus()
 }
 $('copia').onclick = async () => { const c = $('entero'); try { await navigator.clipboard.writeText(c.value); aviso('Aviso copiado') } catch { c.hidden = false; c.focus(); c.select() } }
-$('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('arriba').hidden = $('modos').hidden = $('tiempo').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
+$('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('botones').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
 let antes = 0
 // ---- hora y tiempo ----
 const reloj = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0'); let hora = 16, clima = 'despejado'
-const ponTiempo = (h, c, ya) => { hora = h; clima = c; amb.fija(h, c, ya); const x = $('hora'), n = { despejado: 'Despejado', lluvia: 'Lluvia', nieve: 'Nieve' }[c]; x.value = h; x.setAttribute('aria-valuetext', reloj(h)); $('vertiempo').textContent = reloj(h) + ' · ' + n; $('laHora').textContent = reloj(h); for (const b of $('climas').children) b.setAttribute('aria-pressed', String(b.dataset.c === c)) }
-const abreTiempo = v => { $('panel').hidden = !v; $('vertiempo').setAttribute('aria-expanded', String(v)); if (v) { document.exitPointerLock?.(); teclas.clear() } else document.activeElement?.blur?.() }
-$('vertiempo').onclick = e => { abreTiempo($('panel').hidden); e.currentTarget.blur() }
+const ponTiempo = (h, c, ya) => { hora = h; clima = c; amb.fija(h, c, ya); const x = $('hora'), n = { despejado: 'Despejado', lluvia: 'Lluvia', nieve: 'Nieve' }[c]; x.value = h; x.setAttribute('aria-valuetext', reloj(h)); icono($('vertiempo'), c === 'despejado' ? h > 6.8 && h < 20.5 ? 'sol' : 'luna' : c); $('vertiempo').title = reloj(h) + ', ' + n.toLowerCase(); $('laHora').textContent = reloj(h); for (const b of $('climas').children) b.setAttribute('aria-pressed', String(b.dataset.c === c)) }
+const abreTiempo = v => { menus(v ? 'panel' : ''); if (!v) document.activeElement?.blur?.() }
 { let espera = 0; $('hora').oninput = () => { if (!espera) espera = requestAnimationFrame(() => { espera = 0; ponTiempo(+$('hora').value, clima) }) } }
 $('climas').onclick = e => { const b = e.target.closest('button'); if (b) { ponTiempo(hora, b.dataset.c); b.blur() } }
 // ---- nombre de la calle, en pequeno, abajo a la derecha ----
@@ -159,31 +164,15 @@ function rotula(t) {                                         // espera un moment
 }
 // ---- mapa del pueblo a un lado, con el norte arriba ----
 const mapa = $('mapa'), hoja = $('hoja'), flecha = mapa.querySelector('svg'); let mapaSi = true, grande = false, zona = 0; try { mapaSi = localStorage.getItem('mapa') !== 'no' } catch { /* sin memoria: sale puesto */ }
-const ZONAS = [[-150, 372, -218, 150], [-160, 240, 60, 512], [-160, 1120, -170, 820]], hazMapa = (n, aum = 1) => { const letra = aum[1] || 0; if (letra) aum = aum[0]; const [x0, x1, y0, y1] = ZONAS[n]      // el pueblo; al bajar los recuestos, la ladera hasta la piscina; y todo, al salir por las carreteras
-  const k = [1.36, 1.7, .68][n] * aum, w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h
-  g.fillStyle = '#efe6d2'; g.globalAlpha = letra ? 1 : .62; g.beginPath(); g.roundRect(0, 0, w, h, 16); g.fill(); g.globalAlpha = 1
-  const traza = r => r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * k, (y1 - y) * k)), llena = (r, col) => { g.beginPath(); traza(r); g.closePath(); g.fillStyle = col; g.fill() }
-  g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 16); g.clip()
-  if (n) { for (const z of E.bajada.z) for (const p of z) llena(p[0], '#b79a6a'); llena(E.bajada.piscina.recinto, '#8aa36b'); llena(E.bajada.piscina.vaso, '#3fa6c4') }
-  for (const c of E.casas) { g.beginPath(); for (const p of c.g) for (const r of p) { traza(r); g.closePath() } g.fillStyle = c.n === 71 ? '#8a3f26' : '#5b5348'; g.fill('evenodd') }
-  if (letra) rotulos(g, x0, y1, k, letra)
-  g.restore(); return { x0, x1, y0, y1, c }
-}, MAPAS = [0, 1, 2].map(n => hazMapa(n)), GRANDES = {}
-function rotulos(g, x0, y1, k, tam) {                             // nombres de las calles, tumbados segun va cada una
-  const G = {}; for (let j = 0, i = 0, q = 0; q < rotulo.length; q++) { if (rotulo[q]) (G[rotulo[q]] ??= []).push([NO.x + (i + .5) * NO.p, NO.y - (j + .5) * NO.p]); if (++i === NO.nx) { i = 0; j++ } }
-  const puestos = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'
-  for (const [id, P] of Object.entries(G).sort((a, b) => b[1].length - a[1].length)) {
-    const t = NO.n[id - 1].replace(/^Calle |^Travesía |^Avenida /, m => m[0] === 'C' ? '' : m.slice(0, 3) + '. '); let mx = 0, my = 0; for (const p of P) { mx += p[0] / P.length; my += p[1] / P.length }
-    let a = 0, b = 0, c = 0; for (const p of P) { const u = p[0] - mx, v = p[1] - my; a += u * u; b += v * v; c += u * v } let an = Math.atan2(2 * c, a - b) / 2; if (/^Plaza|^Bajada/.test(t)) an = 0
-    const m = P.reduce((q, p) => Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(q[0] - mx, q[1] - my) ? p : q), X = (m[0] - x0) * k, Y = (y1 - m[1]) * k; g.font = `600 ${tam}px system-ui,sans-serif`; const w = g.measureText(t).width
-    const pt = []; for (let u = -w / 2; u <= w / 2; u += tam * .8) { const e = Math.abs(an) > 1.5708 ? an : -an; pt.push([X + Math.cos(e) * u, Y + Math.sin(e) * u]) } if (puestos.some(q => pt.some(p => Math.hypot(q[0] - p[0], q[1] - p[1]) < tam * 1.05))) continue; puestos.push(...pt); g.save(); g.translate(X, Y); g.rotate(Math.abs(an) > 1.5708 ? an : -an); g.lineWidth = tam * .3; g.strokeStyle = '#fdf9f0'; g.strokeText(t, 0, 0); g.fillStyle = '#7a2f1b'; g.fillText(t, 0, 0); g.restore()
-  }
-}
-let MA = null, PM = null
-const pintaMapa = q => { if (q === PM) return; PM = q; const c = hoja.firstElementChild; c.width = q.c.width; c.height = q.c.height; c.getContext('2d').drawImage(q.c, 0, 0) }
-const ponFlecha = () => { if (grande) { const an = hoja.firstElementChild.clientWidth, dp = Math.min(devicePixelRatio, 2.5), ca = zona + '|' + an; if (an) MA = GRANDES[ca] ??= hazMapa(zona, [an * dp / (ZONAS[zona][1] - ZONAS[zona][0]) / [1.36, 1.7, .68][zona], 11.5 * dp]) } const lejos = pos.x > (MA === MAPAS[2] ? 345 : 365) || pos.y > (MA === MAPAS[2] ? 490 : 508), q = MAPAS[lejos ? 2 : pos.y > (MA === MAPAS[1] ? 118 : 138) ? 1 : 0]; pintaMapa(grande ? MA : MA = q)
-  const r = hoja.firstElementChild; flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * r.clientWidth}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * r.clientHeight}px) rotate(${-giro}rad)` }
-const ponMapa = v => { if (grande) ponGrande(false); mapaSi = v; mapa.hidden = !v; $('vermapa').setAttribute('aria-pressed', String(v)); if (v) ponFlecha(); try { localStorage.setItem('mapa', v ? 'si' : 'no') } catch { /* sin memoria */ } }
+const GRANDES = {}, BASES = []; let MA = null, fuera = false
+const base = n => BASES[n] ??= hazMapa(E, n ? [-300, 1260, -310, 960] : [-235, 455, -300, 235], Math.min(devicePixelRatio, 2.5) * (n ? .42 : .85))      // la miniatura sigue a quien anda; en las carreteras se aleja
+let ultimo = ''
+const ponFlecha = () => { const c = hoja.firstElementChild, W = c.clientWidth, A = c.clientHeight; if (!W) return
+  if (grande) { const dp = Math.min(devicePixelRatio, 2.5), ca = zona + '|' + W; if (!GRANDES[ca]) { MA = GRANDES[ca] = hazMapa(E, ZONAS[zona], W * dp / (ZONAS[zona][1] - ZONAS[zona][0]), 11.5 * dp); rotulos(MA, 11.5 * dp, NO.n, calleEn) } MA = GRANDES[ca]
+    if (ultimo !== ca) { ultimo = ca; c.width = MA.c.width; c.height = MA.c.height; c.getContext('2d').drawImage(MA.c, 0, 0) } flecha.style.transform = `translate(${(pos.x - MA.x0) / (MA.x1 - MA.x0) * W}px,${(MA.y1 - pos.y) / (MA.y1 - MA.y0) * A}px) rotate(${-giro}rad)`; return }
+  const m = fuera ? 12 : 0; fuera = pos.x > 352 - m || pos.y > 135 - m || pos.x < -145 + m * .3; const b = base(+fuera), dp = Math.min(devicePixelRatio, 2.5), w = Math.round(W * dp), h = Math.round(A * dp), x = Math.round(b.X(pos.x) - w / 2), y = Math.round(b.Y(pos.y) - h / 2), ca = [fuera, x, y, w].join()
+  if (ca !== ultimo) { ultimo = ca; if (c.width !== w || c.height !== h) { c.width = w; c.height = h } const g = c.getContext('2d'); g.fillStyle = '#d3e2bd'; g.fillRect(0, 0, w, h); g.drawImage(b.c, -x, -y) } flecha.style.transform = `translate(${W / 2}px,${A / 2}px) rotate(${-giro}rad)` }
+const ponMapa = v => { if (grande) ponGrande(false); mapaSi = v; mapa.hidden = !v; $('vermapa').hidden = v || !activo; document.body.classList.toggle('sinmapa', !v); if (v) ponFlecha(); try { localStorage.setItem('mapa', v ? 'si' : 'no') } catch { /* sin memoria */ } }
 // ---- mapa grande: se toca, se elige un sitio y vuelve a su tamano ----
 const ajustaMapa = () => {
   const c = hoja.firstElementChild; if (!grande) { mapa.style.width = c.style.width = hoja.style.maxHeight = ''; return }
@@ -191,16 +180,19 @@ const ajustaMapa = () => {
   mapa.style.width = Math.min(W, an) + 'px'; c.style.width = an + 'px'; c.style.aspectRatio = p; hoja.style.maxHeight = A + 'px'; ponFlecha()
   hoja.scrollLeft = (pos.x - z[0]) / (z[1] - z[0]) * an - hoja.clientWidth / 2; hoja.scrollTop = (z[3] - pos.y) / (z[3] - z[2]) * an / p - hoja.clientHeight / 2
 }
-const ponGrande = v => { grande = v; mapa.classList.toggle('grande', v); $('velo').hidden = $('barramapa').hidden = !v; mapa.setAttribute('aria-expanded', String(v)); teclas.clear(); vel.set(0, 0); if (v) { document.exitPointerLock?.(); if (!$('panel').hidden) abreTiempo(false); zona = pos.x > 365 || pos.y > 508 ? 2 : pos.y > 138 ? 1 : 0; ponZona(zona) } else { MA = null; hoja.firstElementChild.style.aspectRatio = ''; ajustaMapa(); ponFlecha() } }
+const ponGrande = v => { grande = v; mapa.classList.toggle('grande', v); $('velo').hidden = $('barramapa').hidden = !v; mapa.setAttribute('aria-expanded', String(v)); teclas.clear(); vel.set(0, 0); if (v) { document.exitPointerLock?.(); menus(); zona = pos.x > 365 || pos.y > 508 ? 2 : pos.y > 138 ? 1 : 0; ponZona(zona) } else { hoja.firstElementChild.style.aspectRatio = ''; ajustaMapa(); ponFlecha() } }
 const ponZona = z => { zona = z; $('otrazona').textContent = z ? 'Ver solo el pueblo' : 'Ver los alrededores'; ajustaMapa() }
+const LINEAS = lineas(E), libreEn = (a, b, r = modo === 4 ? .85 : RAD + .1) => dentro(a, b) && Math.hypot(a - CX, b - CY) > .9 && cercaDe(a, b).every(([ax, ay, ux, uy, l]) => { const t = Math.max(0, Math.min(1, ((a - ax) * ux + (b - ay) * uy) / l)); return Math.hypot(a - ax - ux * t, b - ay - uy * t) >= r })
+const vistaLibre = (x, y, r) => { let d = 0; while (d < 90 && libreEn(x + Math.cos(r) * (d + .5), y + Math.sin(r) * (d + .5), .15)) d += .5; return d }
+function aLaCalle(x, y) { const q = enMedio(LINEAS, x, y, vistaLibre, (a, b) => libreEn(a, b)); if (!q) return modo !== 4 && llevame(x, y); pos.set(q.x, q.y); vel.set(0, 0); inclina = 0; incl = .05; giro = q.rumbo - Math.PI / 2; if (modo === 4) carrera?.lleva(q.x, -q.y, giro); return true }      // en medio de la calle mas cercana y mirando a lo largo, hacia donde mas se ve
 function llevame(x, y, lejos = 45, salto = .6) {                                     // al sitio mas cercano por donde se pueda andar
   const libre = (a, b) => { if (!dentro(a, b)) return false; for (const [ax, ay, ux, uy, l] of cercaDe(a, b)) { const t = Math.max(0, Math.min(1, ((a - ax) * ux + (b - ay) * uy) / l)); if (Math.hypot(a - ax - ux * t, b - ay - uy * t) < RAD + .25) return false } return Math.hypot(a - CX, b - CY) > .9 }
   for (let r = 0; r < lejos; r += salto) { const n = Math.max(1, Math.round(r * 6.2832 / (salto * 1.5))); for (let i = 0; i < n; i++) { const a = x + r * Math.cos(i / n * 6.2832), b = y + r * Math.sin(i / n * 6.2832); if (libre(a, b)) { pos.set(a, b); vel.set(0, 0); inclina = 0; incl = .05; return true } } } return false
 }
-mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramapa')) return; if (!grande) return ponGrande(true); const r = hoja.firstElementChild.getBoundingClientRect(), z = ZONAS[zona], x = z[0] + (e.clientX - r.left) / r.width * (z[1] - z[0]), y = z[3] - (e.clientY - r.top) / r.height * (z[3] - z[2]); if (modo === 3) { dron.x = Math.max(LIMITE.x0, Math.min(LIMITE.x1, x)); dron.y = Math.max(LIMITE.y0, Math.min(LIMITE.y1, y)); dron.z = Math.max(dron.z, minimo(dron.x, dron.y, H)); pos.set(dron.x, dron.y); ponGrande(false) } else if (llevame(x, y)) ponGrande(false); else aviso('Ahí no se puede llegar andando. Prueba más cerca de una calle') })
+mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramapa')) return; if (!grande) return ponGrande(true); const r = hoja.firstElementChild.getBoundingClientRect(), z = ZONAS[zona], x = z[0] + (e.clientX - r.left) / r.width * (z[1] - z[0]), y = z[3] - (e.clientY - r.top) / r.height * (z[3] - z[2]); if (modo === 3) { dron.x = Math.max(LIMITE.x0, Math.min(LIMITE.x1, x)); dron.y = Math.max(LIMITE.y0, Math.min(LIMITE.y1, y)); dron.z = Math.max(dron.z, minimo(dron.x, dron.y, H)); pos.set(dron.x, dron.y); ponGrande(false) } else if (aLaCalle(x, y)) ponGrande(false); else aviso('Ahí no se puede llegar andando. Prueba más cerca de una calle') })
 mapa.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !grande && activo) { e.preventDefault(); ponGrande(true) } })
 $('velo').onclick = $('cierramapa').onclick = () => ponGrande(false); $('otrazona').onclick = () => ponZona(zona ? 0 : 2); addEventListener('resize', ajustaMapa)
-$('vermapa').onclick = e => { ponMapa(!mapaSi); e.currentTarget.blur() }
+$('vermapa').onclick = e => { ponMapa(true); e.currentTarget.blur() }; $('quitamapa').onclick = () => ponMapa(false)
 $('penas').textContent = PENAS.nombres.join(' · ')
 function bucle(t, mudo) {
   if (carrera) { antes = t; return carrera.paso(t, mudo === true) }      // CARRERAS
@@ -227,16 +219,21 @@ function bucle(t, mudo) {
   amb.paso(dt)
   if (mudo !== true) pinta()
 }
-// >>> CARRERAS: enganche del coche teledirigido (src/carreras). Para quitarlo, borra este bloque y la linea marcada de bucle()
-let carrera = null; { const b = document.createElement('button'); b.id = 'coche'; b.textContent = 'Coche'; b.style.marginTop = '8px'; $('tiempo').append(b)
-  b.onclick = async () => { if (carrera || !activo) return; b.disabled = true; b.textContent = 'Preparando…'; await new Promise(r => setTimeout(r, 40)); const { abre } = await import('./carreras/juego.js'); abreTiempo(false); document.exitPointerLock?.(); teclas.clear(); vel.set(0, 0); mando.x = mando.y = mando.z = 0
-    const g = [pos.x, pos.y, giro, incl, alto, inclina, modo, cam.near, manillar.visible]; activo = false; modo = 0; cam.near = .1; manillar.visible = false
-    carrera = abre({ R, reto: location.hash.startsWith('#reto=') && !b.dataset.leido ? location.hash : '', sitio: [pos.x, pos.y], S, cam, MU, H, dentro, cercaDe, postes: [[CX, CY, .22]], activo: q => q === (clima === 'nieve' ? 'nevado' : clima === 'lluvia' ? 'mojado' : ''), hora: () => hora, tiempo: d => amb.paso(d), dibuja: (x, y) => { pos.set(x, y); pinta(true) },
-      alSalir: () => { carrera = null; if (window.__p) __p.carrera = null; pos.set(g[0], g[1]); [, , giro, incl, alto, inclina, modo] = g; cam.near = g[7]; manillar.visible = g[8]; talla(); activo = true; pinta() } }); b.dataset.leido = 1; b.disabled = false; b.textContent = 'Coche'; if (window.__p) __p.carrera = carrera }
+// >>> CARRERAS: enganche del tractor (src/carreras): las carreras en miniatura, en Juegos, y el tractor grande, en la forma de moverse. Para quitarlo, borra este bloque, la linea marcada de bucle() y los dos botones
+let carrera = null, abriendo = false
+const monta = async grande => { const { abre } = await import('./carreras/juego.js'); menus(); document.exitPointerLock?.(); teclas.clear(); vel.set(0, 0); mando.x = mando.y = mando.z = 0
+  const g = [pos.x, pos.y, giro, incl, alto, inclina, modo, cam.near, manillar.visible], b = $('coche'); activo = grande; modo = grande ? 4 : 0; cam.near = .1; manillar.visible = false; $('altura').hidden = true
+  carrera = abre({ R, grande: grande && [pos.x, -pos.y, giro], centro: (x, z) => { const q = enMedio(LINEAS, x, -z, vistaLibre, (a, b) => libreEn(a, b, .85), 90); return q && [q.x, -q.y, q.rumbo - Math.PI / 2] }, reto: !grande && location.hash.startsWith('#reto=') && !b.dataset.leido ? location.hash : '', sitio: [pos.x, pos.y], S, cam, MU, H, dentro, cercaDe, postes: [[CX, CY, .22]], activo: q => q === (clima === 'nieve' ? 'nevado' : clima === 'lluvia' ? 'mojado' : ''), hora: () => hora, tiempo: d => amb.paso(d), dibuja: (x, y, r) => { pos.set(x, y); if (r !== undefined) { giro = r; rotula(antes); if (mapaSi || grande) ponFlecha() } pinta(true) },
+    alSalir: () => { carrera = null; if (window.__p) __p.carrera = null; if (grande) { modo = 0; alto = 2.4; incl = 0; inclina = 0; llevame(pos.x, pos.y); if (tactil) pal.style.display = 'block' } else { pos.set(g[0], g[1]); [, , giro, incl, alto, inclina, modo] = g; cam.near = g[7]; manillar.visible = g[8]; $('altura').hidden = modo !== 3 || !tactil } talla(); activo = true; dimeModo(); pinta() } }); if (!grande) b.dataset.leido = 1; if (window.__p) __p.carrera = carrera; dimeModo() }
+const alla = async (f, t) => { if (abriendo) return; abriendo = true; aviso(t, 6000); await new Promise(r => setTimeout(r, 40)); try { await f() } finally { abriendo = false; $('aviso').style.display = 'none' } }
+const subeAlTractor = () => { if (!MU || !activo || carrera) return; if (modo === 3 && !aterriza()) return; const antesM = modo; modo = 4; const ok = aLaCalle(pos.x, pos.y); modo = antesM === 3 ? 0 : antesM; if (!ok) { dimeModo(); return aviso('Por aquí no cabe el tractor. Acércate a una calle') } alla(() => monta(true), 'Preparando el tractor…') }
+const bajaDelTractor = n => { carrera?.cierra(); if (n) ponModo(n) }
+{ const b = document.createElement('button'); b.id = 'coche'; b.innerHTML = '<svg class="i"><use href="#i-tractor"/></svg><span>Carreras de tractores<small>Uno teledirigido, tres circuitos por las calles</small></span>'; $('juegos').append(b)
+  b.onclick = () => { if (abriendo || (carrera && modo !== 4) || !activo) return; if (modo === 4) bajaDelTractor(0); alla(() => monta(false), 'Preparando las carreras…') }
   if (location.hash.startsWith('#reto=')) $('entrar').addEventListener('click', () => setTimeout(() => b.click(), 300)) }
 // <<< CARRERAS
 preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
   S.add(MU = mundo(E, m, H)); amb.monta(MU, m, E, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, true); if (n) n() } } }
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, aLaCalle, LINEAS, vistaLibre, mira: () => [giro, incl], dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg, ve) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, !ve); if (n) n() } } }
   $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
 }).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })

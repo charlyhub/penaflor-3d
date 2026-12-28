@@ -1,5 +1,5 @@
 export const CSS = `
-body.carrera>#mira,body.carrera>#arriba,body.carrera>#mapa,body.carrera>#modos,body.carrera>#tiempo,body.carrera>#palanca,body.carrera>#altura,body.carrera>#calle{display:none!important}
+body.carrera>#mira,body.carrera>#botones,body.carrera>#vermapa,body.carrera>#mapa,body.carrera>#palanca,body.carrera>#altura,body.carrera>#calle,body.tractor>#mira,body.tractor>#palanca,body.tractor>#altura{display:none!important}
 #cc{position:fixed;inset:0;z-index:2;touch-action:none;color:#fff;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:600 15px system-ui,sans-serif}
 #cc button{touch-action:none}
 #cc .top{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px}
@@ -7,6 +7,7 @@ body.carrera>#mira,body.carrera>#arriba,body.carrera>#mapa,body.carrera>#modos,b
 #cc svg{width:25px;height:25px;margin:auto;display:block;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #cc .vel{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));text-shadow:0 1px 3px #000b;line-height:1;pointer-events:none;font-variant-numeric:tabular-nums}
 #cc .vel b{font-size:38px;font-weight:700;letter-spacing:-1px}#cc .vel i{display:block;width:104px;height:9px;margin-top:8px;border-radius:5px;background:#2b2620aa;border:1.5px solid #fff9;overflow:hidden}#cc .vel i u{display:block;height:100%;background:#ffb11f;transform-origin:left}
+#cc.suelto .top{right:auto;left:var(--m);top:calc(var(--t) + var(--mw) + 12px)}#cc.suelto .vel{left:calc(var(--m) + 4px);top:calc(var(--t) + var(--mw) + 74px)}#cc.suelto .vel b{font-size:30px}#cc.suelto.parado{z-index:6}@media(max-height:480px){#cc.suelto .vel{left:calc(var(--m) + 180px);top:calc(var(--t) + var(--mw) + 22px)}}#cc.suelto .top [data-a=sonido],#cc.suelto .tam,#cc.suelto [data-a=circuitos],#cc.suelto [data-a=tamano]{display:none!important}
 #cc .izq{position:absolute;left:0;bottom:0;width:50%;height:46%}
 #cc .guia{position:absolute;left:max(26px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom));width:120px;height:120px;box-sizing:border-box;border-radius:50%;background:#fff4;border:2px solid #fff9;pointer-events:none}
 #cc .guia b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}

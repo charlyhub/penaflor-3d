@@ -384,6 +384,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Al abrirse, la página publicada pregunta qué versión hay (`version.txt`). Si la suya es vieja se recarga sola una vez; a quien ya está paseando le sale un botón «Hay una versión nueva. Actualizar», y en plena carrera no se le molesta.
 - Quien tenga guardada una versión anterior a la 41 no lleva todavía esta comprobación: le vale con recargar una vez, o esperar unos 10 minutos y volver a entrar.
 
+## Versión 42: mapa nuevo y pantalla ordenada
+- **Mapa:** calles en blanco, casas en tono arena, iglesia, ermita, polideportivo y piscina señalados. La forma y la línea central de las calles las saca `herramientas/07_mapa.py` de la escena y las guarda en `datos/mapa.json`: hay que volver a pasarlo si cambian calles o casas.
+- La miniatura va arriba a la izquierda, sigue a quien se mueve y lleva una flecha con el sentido. A su lado, el nombre de la calle.
+- **Al tocar el mapa** se va al centro de la calle más cercana, mirando a lo largo y hacia el lado más despejado. Con el dron se sigue volando al punto tocado. Donde no hay línea central (campo a más de 45 m de una calle) avisa.
+- **Botones a la derecha:** cómo te mueves (andar, correr, bici, tractor, dron), Ambiente (hora y tiempo), Juegos (carreras de tractores) y Avisar. Teclas del 1 al 5: andar, correr, bici, dron, tractor.
+- El tractor grande usa la física que ya tenía el juego a tamaño real. No entra donde no cabe.
+- El nombre «Trav. José Antonio» cae sobre un tramo pequeño: la avenida y la travesía de José Antonio siguen sin comprobar con las placas.
+- **Sin comprobar:** móvil de verdad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
