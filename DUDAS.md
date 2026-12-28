@@ -429,6 +429,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Medido.** Superficie repetida en todo el pueblo: antes unos 3.500 m²; ahora unos 150, casi todos tapados dentro de los muros. Se comprueba con `herramientas/pruebas-coche/pega.cjs`.
 - **Queda.** Trocitos sueltos de menos de un metro en encuentros de tejados y remates.
 
+## Versión 49: contador de visitas
+
+- La página publicada cuenta visitas con GoatCounter (cuenta `penaflor3d`), sin cookies. Se ven en https://penaflor3d.goatcounter.com. El archivo `paseo.html` no cuenta.
+- Para quitarlo, borrar `VISITAS` en `vite.config.js`. Para no contarse uno mismo: abrir una vez la web acabada en `#toggle-goatcounter`.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
