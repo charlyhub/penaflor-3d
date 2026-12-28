@@ -742,7 +742,10 @@ function salvador(g, H) {
     relleno([A[3]], q => tri('liso', q.map(p => N.P(p[0], p[1], .03)), N.N, q, '#2b2723')); for (let k = -8; k <= 8; k++) { const x = u + k * .11, t = Math.abs(k) * .11 / .95, zt = Z + 1.75 + 1.16 * Math.sqrt(Math.max(0, 1 - t * t)) - .08; barra('metal', N.P(x, Z + .1, .06), N.P(x, Math.min(zt, Z + 2.35), .06), .014, '#2a2826', 4) } for (const h of [.25, 1.2, 2.2]) caja(N, 'metal', u - .93, u + .93, Z + h, Z + h + .06, .04, .075, '#2a2826') }
   for (const [a, b, z0, z1] of [[.8, 1.5, 2, 2.6], [4.1, 4.5, 1.3, 1.9], [11.3, 11.45, 3.8, 4.9]]) { if (b - a > .2) caja(N, 'sillar', a - .16, b + .16, Z + z0 - .16, Z + z1 + .16, 0, .03, '#d8d8d6'); caja(N, 'vidrio', a, b, Z + z0, Z + z1, .03, .04, '#1f1c1a') }
 }
-export function mundo(E, mats, H) {
+// avisa(paso, casa, hechas, total): se levanta por partes, dejando pintar la pantalla de carga entre medias
+const respira = () => new Promise(r => setTimeout(r))
+export async function mundo(E, mats, H, avisa = () => {}) {
+  let reloj = performance.now(); const pausa = async () => { if (performance.now() - reloj > 28) { await respira(); reloj = performance.now() } }, cuenta = new Set(), nCasas = new Set(E.cuerpos.map(c => c.casa)).size, nPar = new Set(E.paredes.map(f => f.casa)).size
   matMata = mats.hojas
   const g = new T.Group(), arriba = new T.Vector3(0, 1, 0)
   const gi = .355, giro = q => [q[0] * Math.cos(gi) + q[1] * Math.sin(gi), q[1] * Math.cos(gi) - q[0] * Math.sin(gi)]
@@ -768,10 +771,12 @@ export function mundo(E, mats, H) {
     } }
   for (const e of E.esquinas) { const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); cuad(e.mat, [V(...e.a, e.z), V(...e.b, e.z), V(...e.b, e.t), V(...e.a, e.t)], V((e.b[1] - e.a[1]) / l, -(e.b[0] - e.a[0]) / l, 0), [[0, e.z], [l, e.z], [l, e.t], [0, e.t]]) }
   for (const c of E.cuerpos) {
+    cuenta.add(c.casa); avisa('casa', c.casa, cuenta.size, nCasas); await pausa()
     for (const w of c.muros) { const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = V((w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l, 0), p = t => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], z0 = c.base || w.z; for (let i = 0; i + 1 < w.t.length; i++) { const [t0, h0] = w.t[i], [t1, h1] = w.t[i + 1]; cuad(c.muro, [V(...p(t0), z0), V(...p(t1), z0), V(...p(t1), h1), V(...p(t0), h0)], n, [[t0 * l, z0], [t1 * l, z0], [t1 * l, h1], [t0 * l, h0]], c.color) } if (c.zoc && w.s !== null && l > .3) caja(marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), c.zoc[1], 0, l, w.z, w.s + c.zoc[0], 0, .04, c.zoc[2]) }
     if (c.teja) tejado(c)
   }
-  E.paredes.forEach(f => { pared(f); if (f.mural) mural(g, f); for (const [u, z] of f.faroles || []) farol(f, u, z) }); iglesia(E); ayuntamiento(H); polideportivo(g, E.poli, H); aleros(E, g)
+  cuenta.clear(); for (const f of E.paredes) { cuenta.add(f.casa); avisa('fachada', f.casa, cuenta.size, nPar); await pausa(); pared(f); if (f.mural) mural(g, f); for (const [u, z] of f.faroles || []) farol(f, u, z) }
+  avisa('sitios'); await respira(); iglesia(E); ayuntamiento(H); polideportivo(g, E.poli, H); await respira(); aleros(E, g); await respira()
   for (const [ax, ay, bx, by, za, zb, h] of E.tapias) {
     const l = Math.hypot(bx - ax, by - ay), m = marco([ax, ay], [bx, by], [(by - ay) / l, -(bx - ax) / l]), up = new T.Vector3(0, 1, 0), P = m.P, d = .15, uz = [[0, za], [l, zb]]
     for (const s of [-1, 1]) cuad('piedra', [P(0, za - .8, d * s), P(l, zb - .8, d * s), P(l, zb + h, d * s), P(0, za + h, d * s)], m.N.clone().multiplyScalar(s), [[0, za - .8], [l, zb - .8], [l, zb + h], [0, za + h]])
@@ -801,7 +806,7 @@ export function mundo(E, mats, H) {
   for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : mt === 'metal' ? '#8e9190' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : mt === 'metal' ? .055 : .13, c, mt === 'cemento' ? 4 : 8); farola(x, y, z + h - 1.4, [a, b]) }
   for (const [x, y, h, a, b, poste] of E.luces.forja_suelta) { const z = H(x + a * .5, y + b * .5), k = poste ? .1 : 0; if (poste) barra('madera', V(x, y, z - .3), V(x, y, z + poste), .11, '#8a7055', 8); farol({ a: [x + a * k - b, y + b * k + a], b: [x + a * k + b, y + b * k - a], n: [a, b] }, 1, z + h) }
   bar(g, E.mob.bar, H)
-  salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
+  avisa('campo'); await respira(); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; me.userData.mat = k; b.computeBoundingSphere(); g.add(me) }
   lotes = {}; g.userData.luces = luces; luces = []
   return g

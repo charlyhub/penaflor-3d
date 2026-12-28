@@ -1,3 +1,4 @@
+import { portada } from './portada.js'      // la primera: dibuja el plano antes de esperar a los datos
 import * as T from 'three'
 import escena from 'virtual:escena'
 import { desempaca } from './paquete.js'
@@ -8,7 +9,7 @@ import { levanta, minimo, vuela, LIMITE } from './dron.js'
 import PENAS from '../datos/penas.json'
 import { ZONAS, hazMapa, rotulos, lineas, enMedio } from './mapa.js'
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
-const E = await desempaca(await escena())
+const E = await desempaca(await escena()), POR = portada(E); carga.paso('Preparando las texturas', .5); await new Promise(r => setTimeout(r))
 const REL = E.relieve.d, RN = E.relieve.n
 const Hg = (x, y) => { let u = (x - E.relieve.x) / 5, v = (E.relieve.y - y) / 5; const i = Math.max(0, Math.min(RN - 2, Math.floor(u))), j = Math.max(0, Math.min(RN - 2, Math.floor(v))); u = Math.max(0, Math.min(1, u - i)); v = Math.max(0, Math.min(1, v - j)); const k = j * RN + i; return ((REL[k] * (1 - u) + REL[k + 1] * u) * (1 - v) + (REL[k + RN] * (1 - u) + REL[k + RN + 1] * u) * v) / 100 }
 const FN = E.fino, FI = (() => { const d = FN.d, o = new Int32Array(d.length); for (let j = 0, k = 0; j < FN.ny; j++) for (let i = 0, s = 0; i < FN.nx; i++, k++) o[k] = s += d[k]; return o })()   // cuadricula de 1 m con las calles llanas a lo ancho
@@ -34,7 +35,7 @@ const H = (x, y) => {
 const $ = i => document.getElementById(i), tactil = matchMedia('(pointer:coarse)').matches
 document.body.classList.toggle('tactil', tactil)
 const aviso = (t, ms = 3500) => { $('aviso').textContent = t; $('aviso').style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => $('aviso').style.display = 'none', ms) }
-let R; try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }) } catch { $('entrar').textContent = 'Este navegador no puede mostrar 3D'; throw new Error('Sin WebGL') }
+let R; try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }) } catch { carga.falla('Este navegador no puede mostrar 3D'); throw new Error('Sin WebGL') }
 R.setPixelRatio(Math.min(devicePixelRatio, tactil ? 1.5 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .95; document.body.prepend(R.domElement)
 const S = new T.Scene(), cam = new T.PerspectiveCamera(68, 1, .1, 2600); cam.rotation.order = 'YXZ'; S.fog = new T.Fog('#c9d5dc', 180, 1500)
 const sol = new T.DirectionalLight('#fff5e6', 3.5), hemi = new T.HemisphereLight('#e3e8ee', '#c0b096', 2.1); sol.target.position.set(80, 0, 35)
@@ -145,7 +146,7 @@ $('nota').firstElementChild.onsubmit = async e => {
   $('paso1').hidden = true; $('paso2').hidden = false; $('abrecorreo').focus()
 }
 $('copia').onclick = async () => { const c = $('entero'); try { await navigator.clipboard.writeText(c.value); aviso('Aviso copiado') } catch { c.hidden = false; c.focus(); c.select() } }
-$('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('botones').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
+$('entrar').onclick = () => { if (!MU) return; $('inicio').hidden = true; document.body.classList.remove('espera'); POR.fuera(); vel.set(0, 0); activo = true; $('botones').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
 let antes = 0
 // ---- hora y tiempo ----
 const reloj = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0'); let hora = 16, clima = 'despejado'
@@ -193,10 +194,11 @@ mapa.addEventListener('click', e => { if (!activo || e.target.closest('#barramap
 mapa.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !grande && activo) { e.preventDefault(); ponGrande(true) } })
 $('velo').onclick = $('cierramapa').onclick = () => ponGrande(false); $('otrazona').onclick = () => ponZona(zona ? 0 : 2); addEventListener('resize', ajustaMapa)
 $('vermapa').onclick = e => { ponMapa(true); e.currentTarget.blur() }; $('quitamapa').onclick = () => ponMapa(false)
-$('penas').textContent = PENAS.nombres.join(' · ')
+let girando = false                                       // mientras no se pulsa «Empezar», la vista da la vuelta despacio (un giro al minuto)
 function bucle(t, mudo) {
   if (carrera) { antes = t; return carrera.paso(t, mudo === true) }      // CARRERAS
   const dt = Math.max(.001, Math.min(.05, (t - antes) / 1000)); antes = t
+  if (girando && !activo) { giro = (giro + dt * .105) % 6.28319; incl += (.07 - incl) * Math.min(1, dt); if (!document.hidden) pinta(); return }
   if (activo && $('nota').hidden && !grande) {
     rotula(t); if (mapaSi) ponFlecha()
     const k = (a, b) => (teclas.has(a) || teclas.has(b) ? 1 : 0); let f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + mando.y, l = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + mando.x; const d = Math.hypot(f, l)
@@ -232,8 +234,9 @@ const bajaDelTractor = n => { carrera?.cierra(); if (n) ponModo(n) }
   b.onclick = () => { if (abriendo || (carrera && modo !== 4) || !activo) return; if (modo === 4) bajaDelTractor(0); alla(() => monta(false), 'Preparando las carreras…') }
   if (location.hash.startsWith('#reto=')) $('entrar').addEventListener('click', () => setTimeout(() => b.click(), 300)) }
 // <<< CARRERAS
-preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(m => {
-  S.add(MU = mundo(E, m, H)); amb.monta(MU, m, E, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
-  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, aLaCalle, LINEAS, vistaLibre, mira: () => [giro, incl], dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg, ve) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, !ve); if (n) n() } } }
-  $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; R.setAnimationLoop(bucle)
-}).catch(e => { console.error(e); $('entrar').textContent = 'No se ha podido cargar' })
+preparar(Math.min(8, R.capabilities.getMaxAnisotropy())).then(async m => {
+  const g = await mundo(E, m, H, POR.avisa); carga.paso('Encendiendo la luz del día', .95); await new Promise(r => setTimeout(r, 60))
+  S.add(MU = g); amb.monta(MU, m, E, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; vista(); R.render(S, cam); pinta()
+  if (import.meta.env.DEV || location.hash === '#prueba') window.__p = { S, gira360: v => { girando = v }, ver: (x, y, g, i = 0) => { pos.set(x, y); giro = g; incl = i; pinta() }, aire: (x, y, z, a, b) => { cam.position.set(x, z, -y); cielo.position.copy(cam.position); cam.rotation.set(b, a, 0); amb.antes(cam); R.render(S, cam) }, tiempo: (h, c, s = 0) => { ponTiempo(h, c, true); if (s) amb.paso(s) }, H, modo: ponModo, simula: (n, seg) => { ponModo(n); vel.set(0, 0); teclas.add('KeyW'); activo = true; const a = pos.clone(); let t = antes; for (let i = 0; i < seg * 60; i++) bucle(t += 1000 / 60, true); teclas.clear(); return +(pos.distanceTo(a)).toFixed(2) }, info: () => ({ ...R.info.render }), mover: (x, y) => { mover(x, y); return [pos.x, pos.y] }, parar: () => R.setAnimationLoop(null), llevame, aLaCalle, LINEAS, vistaLibre, mira: () => [giro, incl], dentro, pos, calleEn, dron, minimo: (x, y) => minimo(x, y, H), teclas, pinta, gira: (g, i) => { giro = g; incl = i }, pasos: (n, seg, ve) => { let t = antes; for (let i = 0; i < seg * 60; i++) { bucle(t += 1000 / 60, !ve); if (n) n() } } }
+  girando = location.hash !== '#prueba' && !matchMedia('(prefers-reduced-motion:reduce)').matches; R.setAnimationLoop(bucle); POR.lista()
+}).catch(e => { console.error(e); carga.falla('No se ha podido cargar. Recarga la página') })

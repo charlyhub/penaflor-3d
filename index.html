@@ -7,8 +7,8 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd8;font:16px/1.45 system-ui,sans-serif;color:#2b2620;-webkit-user-select:none;user-select:none}
 canvas{display:block;touch-action:none;position:fixed;inset:0}
 #mira{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
-#inicio,#nota{position:fixed;inset:0;display:grid;place-items:center;background:#2b262066;padding:20px;z-index:5}
-#inicio>div,#nota form{background:#f6efe2;padding:24px;border-radius:10px;max-width:430px;width:100%;max-height:100%;overflow:auto}
+#nota{position:fixed;inset:0;display:grid;place-items:center;background:#2b262066;padding:20px;z-index:5}
+#nota form{background:#f6efe2;padding:24px;border-radius:10px;max-width:430px;width:100%;max-height:100%;overflow:auto}
 h1{font:600 27px/1.15 Georgia,serif;margin:0 0 8px}p{margin:0 0 12px}.fino{font-size:13px;color:#6a6053}
 button{font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:7px;background:#8a3f26;color:#fff;cursor:pointer}
 button:focus-visible,textarea:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
@@ -39,6 +39,19 @@ textarea{width:100%;height:96px;font:16px system-ui;padding:9px;border:1px solid
 #nota label{display:block;font-weight:600;margin-bottom:4px}#nota input{width:100%;min-height:44px;font:16px system-ui;padding:9px;border:1px solid #a99c86;border-radius:6px;background:#fff;color:#2b2620;margin-bottom:6px;user-select:text;-webkit-user-select:text}#nota ol{margin:0 0 12px;padding-left:22px}#nota #entero{margin:12px 0 0;height:130px}#correo{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
 .boton{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:10px 18px;border-radius:7px;background:#8a3f26;color:#fff;text-decoration:none}.boton.b{background:#ded3bf;color:#2b2620}.boton:focus-visible,#nota input:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
 #nueva{position:fixed;left:50%;bottom:calc(max(30px,env(safe-area-inset-bottom)) + 140px);transform:translateX(-50%);z-index:4;width:max-content;max-width:88vw;font-size:15px;box-shadow:0 1px 5px #0005}
+#inicio{position:fixed;inset:0;z-index:5;color:#fff;background:#141d1b;transition:background 1.2s}#inicio.listo{background:linear-gradient(#141d1bb0,#141d1bd9)}#inicio.breve{background:linear-gradient(#141d1b66,#141d1b00 26%,#141d1b00 52%,#141d1be6)}
+#planta{position:absolute;inset:0 0 auto;width:100%;height:31%;transition:opacity .9s}#inicio.listo #planta{opacity:0}
+.ini{position:absolute;inset:0;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+.ini header{margin-top:30vh}#inicio.listo header{margin-top:auto}.ini h1{font:700 clamp(29px,8.4vw,42px)/1.05 system-ui,sans-serif;letter-spacing:-.025em;margin:0 0 8px}.ini header p{font-size:17px;color:#dfe6e1;margin:0 0 16px;max-width:36ch}#inicio.listo .ini{text-shadow:0 1px 5px #0009}
+#info{overflow:auto;min-height:0;flex:0 1 auto;-webkit-overflow-scrolling:touch}#inicio.breve #info{display:none}
+.puedes{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 14px}.puedes li{display:flex;gap:10px;font-size:13.5px;line-height:1.3;color:#c9d3cd}.puedes li:last-child{grid-column:1/-1}.puedes b{display:block;color:#fff;font-size:15px}.puedes .i{color:#ffd78a;width:24px;height:24px}
+.ayuda{border-left:3px solid #ffd78a;padding:1px 0 1px 14px;margin:0 0 16px}.ayuda h2{font:700 17px/1.2 system-ui,sans-serif;margin:0 0 5px}.ayuda p{font-size:15px;line-height:1.4;color:#dfe6e1;margin:0 0 10px}#info .fino{color:#a9b7b0;font-size:12.5px;margin:0 0 10px}#info .boton{background:#ffffff1f;gap:8px;min-height:44px;padding:8px 15px;font-size:15px;margin:0 0 10px;text-shadow:none}#info summary{cursor:pointer;font-weight:600;padding:10px 0}#info details p{font-size:14.5px;color:#dfe6e1}
+.ini footer{padding-top:14px;flex:none;margin-top:auto}#inicio.listo footer{margin-top:0}#carga p{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:15px;font-variant-numeric:tabular-nums}#cargaP{white-space:nowrap}#cargaB{height:6px;border-radius:3px;background:#ffffff24;overflow:hidden}#cargaB i{display:block;height:100%;border-radius:3px;background:#ffd78a;transform:scaleX(0);transform-origin:0 0;transition:transform .2s linear}#carga.mal #cargaB{display:none}#carga.mal{color:#ffc3a8}
+#entrar{width:100%;min-height:56px;font-size:19px;border-radius:14px;background:#ffd78a;color:#1c2422}#masinfo{width:100%;background:none;color:#fff;font-size:15px;text-shadow:0 1px 5px #000}
+body.espera>#mira{display:none}
+@media(max-height:560px),(min-width:900px){#planta{inset:0 auto 0 0;width:50%;height:100%}.ini{margin:0 0 0 auto;width:50%;max-width:560px}.ini header{margin-top:0}#inicio.listo header{margin-top:auto}}
+@media(min-width:900px){.ini{padding:6vh 5vw 6vh 2vw;justify-content:center;width:52%;max-width:680px}.ini footer{margin-top:0}#inicio.listo header{margin-top:0}.ini h1{font-size:46px}#inicio.breve .ini{margin:0 auto;max-width:560px;justify-content:flex-end;text-align:center;padding:6vh 2vw}#inicio.breve header p{margin-inline:auto}}
+@media(max-height:560px){.ini h1{font-size:27px}.ini header p{font-size:15px;margin-bottom:10px}#inicio.breve .ini{width:100%;max-width:none;flex-flow:row wrap;align-content:flex-end;align-items:flex-end;gap:0 24px}#inicio.breve header{flex:1}#inicio.breve footer{width:300px}#entrar{min-height:48px}}
 .fila{display:flex;gap:10px;flex-wrap:wrap}[hidden]{display:none!important}
 .tactil .raton,body:not(.tactil) .dedo{display:none}
 /* publicado en Netlify gratis: su cartel ocupa abajo a la derecha, y los botones suben para no pisarlo */
@@ -74,15 +87,23 @@ body.cartel #altura{bottom:calc(max(30px,env(safe-area-inset-bottom)) + 74px)}bo
 <div id="calle" aria-label="Calle por la que vas"></div>
 <div id="aviso" role="status"></div>
 <button id="nueva" hidden>Hay una versión nueva. Actualizar</button>
-<div id="inicio"><div>
-<h1>Peñaflor de Hornija</h1>
-<p>El pueblo entero y sus alrededores. Desde el final de la calle Hospital sale la bajada por los recuestos hasta la piscina; desde allí se vuelve por la carretera que sube junto al pinar. El parque del Cristo, frente a la ermita, ya tiene los juegos, la cancha, la fuente y la báscula. También se puede salir por la carretera de Wamba y llegar hasta la nave de cereales. Bajo la Ronda de Sanchuelo está el paseo con las puertas de las bodegas. Faltan por hacer las demás bodegas.</p>
-<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2, 3, 4 y 5 eliges andar, correr, bici, dron o tractor; con Mayúsculas vas más deprisa mientras la pulsas. En bici, las flechas de los lados giran el manillar. Con el dron, la barra espaciadora o la E suben y la Q o la C bajan. Con M quitas o pones el mapa, con T cambias la hora y el tiempo, y con N avisas de algo que esté mal en la casa a la que miras. Esc suelta el ratón: entonces puedes pulsar el mapa para ir a otra calle, y los botones de arriba.</p>
-<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Toca el mapa para ampliarlo y elegir a qué calle ir. Arriba, el primer botón cambia cómo te mueves: andar, correr, bici, tractor o dron. «Ambiente» cambia la hora, la lluvia o la nieve; en «Juegos» están las carreras de tractores; y con «Avisar» mandas un correo si algo está mal: antes mira de frente a la casa.</p>
-<button id="entrar" disabled>Preparando la calle…</button>
-<details style="margin-top:14px"><summary>Las peñas del pueblo</summary><p id="penas"></p></details>
-<p class="fino" style="margin:12px 0 0">Recreación con errores posibles. Edificios, parcelas y calles: Dirección General del Catastro. Relieve y foto aérea: PNOA, CC-BY 4.0 scne.es. Texturas propias.</p>
-</div></div>
+<div id="inicio"><canvas id="planta" aria-hidden="true"></canvas><div class="ini">
+<header><h1>Peñaflor de Hornija</h1><p>El pueblo entero en 3D, levantado casa a casa para pasear por él.</p></header>
+<div id="info">
+<ul class="puedes"><li><svg class="i" aria-hidden="true"><use href="#i-andar"/></svg><span><b>Recorre las calles</b>andando, corriendo o en bici</span></li><li><svg class="i" aria-hidden="true"><use href="#i-dron"/></svg><span><b>Vuela con el dron</b>y mira los tejados</span></li><li><svg class="i" aria-hidden="true"><use href="#i-tractor"/></svg><span><b>Conduce un tractor</b>o echa carreras</span></li><li><svg class="i" aria-hidden="true"><use href="#i-mapa"/></svg><span><b>Toca el mapa</b>y ve a cualquier calle</span></li><li><svg class="i" aria-hidden="true"><use href="#i-luna"/></svg><span><b>Hazlo de noche</b>con lluvia o con nieve</span></li></ul>
+<section class="ayuda"><h2>Ayúdame a mejorarlo</h2><p>¿Tu casa no es así? ¿Falta tu peña? Mándame fotos por correo y lo corrijo. Mejor sin personas ni matrículas.</p><a class="boton" id="mandafotos" href="mailto:penaflor3d@gmail.com?subject=Pe%C3%B1aflor%203D%3A%20fotos&amp;body=Qu%C3%A9%20es%20(una%20casa%2C%20una%20pe%C3%B1a%2C%20una%20calle)%3A%20%0D%0AD%C3%B3nde%20est%C3%A1%3A%20%0D%0AQu%C3%A9%20falta%20o%20est%C3%A1%20mal%3A%20%0D%0A%0D%0A(A%C3%B1ade%20aqu%C3%AD%20las%20fotos%2C%20con%20el%20clip)%0D%0A"><svg class="i" aria-hidden="true"><use href="#i-avisar"/></svg>Enviar fotos</a><p class="fino">penaflor3d@gmail.com. También puedes avisar desde el paseo, delante de la casa, con el botón «Avisar».</p></section>
+<details><summary>Cómo se maneja</summary><p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con Mayúsculas vas más deprisa. Con 1, 2, 3, 4 y 5 eliges andar, correr, bici, dron o tractor. En bici, las flechas de los lados giran el manillar. Con el dron, la barra espaciadora o la E suben y la Q o la C bajan. M pone o quita el mapa, T cambia la hora y el tiempo, y N avisa de un fallo. Esc suelta el ratón para pulsar el mapa y los botones.</p>
+<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Toca el mapa para ampliarlo y elegir calle. El primer botón de arriba cambia cómo te mueves; «Ambiente», la hora y el tiempo; en «Juegos» están las carreras.</p></details>
+<p class="fino">Recreación con errores posibles. Edificios, parcelas y calles: Dirección General del Catastro. Relieve y foto aérea: PNOA, CC-BY 4.0 scne.es. Texturas propias.</p>
+</div>
+<footer><div id="carga"><p><span id="cargaT">Abriendo el paseo</span><b id="cargaP">0 %</b></p><div id="cargaB" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+<button id="entrar" hidden>Empezar</button><button id="masinfo" aria-controls="info" hidden></button></footer></div></div>
+<script>
+// avance de la carga: nunca va hacia atras
+var carga = (() => { const $ = i => document.getElementById(i), B = {}, TOTAL = /*TOTAL*/0; let v = 0
+  const paso = (t, f) => { v = Math.max(v, f); $('cargaT').textContent = t; const n = Math.round(v * 100); $('cargaP').textContent = n + ' %'; $('cargaB').firstChild.style.transform = 'scaleX(' + v + ')'; $('cargaB').setAttribute('aria-valuenow', n) }
+  return { paso, baja: (u, n) => { B[u] = n; const s = Object.values(B).reduce((a, b) => a + b, 0), m = x => (x / 1e6).toFixed(1).replace('.', ','); paso('Descargando ' + m(s) + ' de ' + m(TOTAL) + ' MB', .03 + .45 * s / TOTAL) }, falla: t => { $('carga').hidden = false; $('carga').classList.add('mal'); $('cargaT').textContent = t; $('cargaP').textContent = '' } } })()
+</script>
 <div id="nota" hidden><form role="dialog" aria-modal="true" aria-labelledby="donde">
 <h1 id="donde">Avisar de un fallo</h1>
 <div id="paso1"><label for="casa">Número de casa en el paseo</label><input id="casa" inputmode="numeric" maxlength="12" autocomplete="off">

@@ -396,6 +396,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 43: barra de botones arriba
 - Los cuatro botones (moverse, Ambiente, Juegos y Avisar) van juntos en una barra arriba a la derecha, con icono y nombre. El nombre de la calle es solo texto, al lado del mapa: en el móvil de pie, debajo de la barra; con pantalla ancha, a su altura.
 
+## Versión 44: portada nueva
+- Al abrir se ve el plano del pueblo a oscuras; cada casa se enciende cuando se levanta de verdad («Cargando casa 45 de 438» y luego puertas y ventanas de las 321 casas que tienen fachada). El porcentaje sale de lo bajado y de lo construido, no de un reloj.
+- Mientras tanto se cuenta qué se puede hacer y cómo ayudar: un botón abre el correo a penaflor3d@gmail.com para mandar fotos de casas o de peñas.
+- Al terminar, la cámara da la vuelta despacio en la plaza (una vuelta por minuto) y espera a que se pulse «Empezar». El texto se recoge solo a los 9 segundos si nadie lo está tocando, y se puede volver a abrir. Con «reducir movimiento» activado en el aparato, no gira.
+- La lista de peñas se ha quitado de la portada. Los nombres siguen en `datos/penas.json` y salen al pasar por la sede de cada una.
+- **Sin comprobar:** cuánto tarda en un móvil de verdad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
