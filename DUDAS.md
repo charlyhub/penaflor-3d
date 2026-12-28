@@ -403,6 +403,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La lista de peñas se ha quitado de la portada. Los nombres siguen en `datos/penas.json` y salen al pasar por la sede de cada una.
 - **Sin comprobar:** cuánto tarda en un móvil de verdad.
 
+## Versión 45: juego «A la meta»
+
+- **Qué es.** En «Juegos», con el tractor grande: hay que llegar a un círculo rojo con banderas puesto al azar en una calle a la que se puede llegar. Cuenta el tiempo, los golpes, los daños y las paredes rotas. No se enseña el camino: solo la meta en el mapa y los metros en línea recta.
+- **Las paredes se rompen solo en este juego.** Cada partida empieza con el pueblo entero y al salir queda como estaba (comprobado comparando todas las paredes antes y después).
+- **Tapias y casas.** Una tapia se atraviesa. En una casa se abre un hueco de poco más de un metro y ahí para: por dentro las casas no están hechas. El color de adobe del interior del hueco es inventado, igual en todas.
+- **Árboles y farolas** paran al tractor pero no se rompen.
+- **Daños.** Los puntos son inventados: crecen con la fuerza del golpe.
+- **Remolque.** Diseño propio, rojo, sin marca, de un eje. Medidas aproximadas: caja de 2,7 por 1,5 metros. Marcha atrás gira al revés que el volante; si se cruza del todo, hay que tirar hacia delante.
+- **Sin comprobar.** En un móvil de verdad: fluidez al romper una pared y cómo suena el derrumbe.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
