@@ -413,6 +413,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Remolque.** Diseño propio, rojo, sin marca, de un eje. Medidas aproximadas: caja de 2,7 por 1,5 metros. Marcha atrás gira al revés que el volante; si se cruza del todo, hay que tirar hacia delante.
 - **Sin comprobar.** En un móvil de verdad: fluidez al romper una pared y cómo suena el derrumbe.
 
+## Versión 46: motor cascado y reiniciar
+
+- **Motor.** El sonido imita a un diésel viejo: explosiones a destiempo, alguna que falla y algún petardeo. Está hecho por código, no es la grabación de un tractor. Vale para el grande y para la miniatura.
+- **Reiniciar en «A la meta».** Botón de la flecha en círculo, tecla I o menú de pausa: misma salida, misma meta, crono y daños a cero y paredes enteras. En la pausa también está «Otra meta».
+- **Sin comprobar.** Cómo suena en un altavoz de móvil: solo está medido con números.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
