@@ -423,6 +423,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 
 - El tono es el de la prueba 1, elegida de oído por el dueño del proyecto, con más cuerpo. Para subirlo o bajarlo hay un solo número, `GRAVE`, al principio de `src/carreras/sonido.js`.
 
+## Versión 48: paredes que parpadeaban
+
+- **Causa.** Superficies repetidas en el mismo sitio. La pieza con la que se dibujan los bloques sueltos (contrafuertes de la iglesia, pretiles, bancos, pilares…) pintaba dos veces sus costados. Además había dos muros iguales al fondo del pórtico de la iglesia, una fachada de la 155 apuntada dos veces y los tableros de las puertas casi pegados a la hoja.
+- **Medido.** Superficie repetida en todo el pueblo: antes unos 3.500 m²; ahora unos 150, casi todos tapados dentro de los muros. Se comprueba con `herramientas/pruebas-coche/pega.cjs`.
+- **Queda.** Trocitos sueltos de menos de un metro en encuentros de tejados y remates.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
