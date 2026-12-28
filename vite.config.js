@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -48,7 +49,7 @@ const materiales = web => ({
 // La pagina de la web: avisa cuanto antes de lo que hay que bajar, y dice a Netlify que lo guarde para siempre (si cambia, cambia de nombre)
 const paraLaWeb = {
   name: 'para-la-web', enforce: 'post',
-  generateBundle(_, b) { const h = b['index.html'], bin = Object.keys(b).filter(k => k.endsWith('.bin')); h.source = h.source.replace('</head>', bin.map(k => `<link rel="preload" as="fetch" crossorigin href="./${k}">`).join('') + '<link rel="icon" href="data:,"></head>'); this.emitFile({ type: 'asset', fileName: '_headers', source: '/a/*\n  Cache-Control: public, max-age=31536000, immutable\n' }) }
+  generateBundle(_, b) { const h = b['index.html'], bin = Object.keys(b).filter(k => k.endsWith('.bin')); h.source = h.source.replace('</head>', bin.map(k => `<link rel="preload" as="fetch" crossorigin href="./${k}">`).join('') + '<link rel="icon" href="data:,"></head>'); const marca = createHash('sha1').update(h.source).digest('hex').slice(0, 12), ver = fs.readFileSync('src/version.js', 'utf8').replace(/^\/\/.*\n/gm, '').replace('__VERSION__', marca); h.source = h.source.replace('<title>', () => '<script>' + ver + '</script>\n<title>'); this.emitFile({ type: 'asset', fileName: 'version.txt', source: marca }); this.emitFile({ type: 'asset', fileName: '_headers', source: '/a/*\n  Cache-Control: public, max-age=31536000, immutable\n' }) }
 }
 export default defineConfig(({ mode }) => { const web = mode === 'web'; return {
   base: './', plugins: [notas, materiales(web), web ? paraLaWeb : unSoloArchivo],

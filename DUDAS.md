@@ -380,6 +380,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Con `npm run dev` sigue guardando en `notas/`, como antes.
 - **Sin comprobar:** que se abra la aplicación de correo en un móvil de verdad, y dentro de los navegadores de WhatsApp y Facebook (para eso está «Copiar el aviso»).
 
+## Versión 41: la web se pone al día sola
+- Al abrirse, la página publicada pregunta qué versión hay (`version.txt`). Si la suya es vieja se recarga sola una vez; a quien ya está paseando le sale un botón «Hay una versión nueva. Actualizar», y en plena carrera no se le molesta.
+- Quien tenga guardada una versión anterior a la 41 no lleva todavía esta comprobación: le vale con recargar una vez, o esperar unos 10 minutos y volver a entrar.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
