@@ -37,7 +37,9 @@ function bloque(m, mat, u0, u1, z0, z1, d0, d1, c) {          // caja suelta: se
 function barra(mat, p, q, r, c, lados = 6) {
   const d = q.clone().sub(p).normalize(), a = Math.abs(d.y) > .9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0), x = a.cross(d).normalize(), y = d.clone().cross(x), L = p.distanceTo(q)
   const o = i => { const t = i / lados * Math.PI * 2; return x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y, Math.sin(t)) }
-  for (let i = 0; i < lados; i++) { const A = o(i), B = o(i + 1), n = A.clone().add(B).normalize(); cuad(mat, [p.clone().addScaledVector(A, r), p.clone().addScaledVector(B, r), q.clone().addScaledVector(B, r), q.clone().addScaledVector(A, r)], n, [[i * .1, 0], [i * .1 + .1, 0], [i * .1 + .1, L], [i * .1, L]], c) }
+  if (r >= .05) for (const [e, s] of [[p, -1], [q, 1]]) for (let i = 1; i + 1 < lados; i++) tri(mat, [0, i, i + 1].map(k => e.clone().addScaledVector(o(k), r)), d.clone().multiplyScalar(s), [0, i, i + 1].map(k => [Math.cos(k / lados * 6.2832) * r, Math.sin(k / lados * 6.2832) * r]), c)      // tapas
+  const w = r > .12 ? 6.2832 * r / lados : .1              // en piezas gordas la textura va a su tamano, sin estirarse
+  for (let i = 0; i < lados; i++) { const A = o(i), B = o(i + 1), n = A.clone().add(B).normalize(); cuad(mat, [p.clone().addScaledVector(A, r), p.clone().addScaledVector(B, r), q.clone().addScaledVector(B, r), q.clone().addScaledVector(A, r)], n, [[i * w, 0], [i * w + w, 0], [i * w + w, L], [i * w, L]], c) }
 }
 const HIERRO = '#23211f'
 const alumbra = (p, n) => luces.push([p.x, p.y, p.z, n ? Math.atan2(n.z, n.x) : 99])      // donde alumbra un farol y hacia donde
@@ -173,7 +175,8 @@ function lomo(a, b, r, h, mat, co) {                          // fila de tejas (
   const n = [-d[1] / q, d[0] / q], K = mat === 'uralita' ? 2 : 3, A = [], B = [], N = []
   for (let i = 0; i <= K; i++) { const t = Math.PI * i / K, u = -Math.cos(t) * r, z = Math.sin(t) * h - (i % K ? 0 : .05); A.push(V(a[0] + n[0] * u, a[1] + n[1] * u, a[2] + z)); B.push(V(b[0] + n[0] * u, b[1] + n[1] * u, b[2] + z)); N.push(V(n[0] * -Math.cos(t), n[1] * -Math.cos(t), Math.sin(t) + .15).normalize()) }
   for (let i = 0; i < K; i++) cuad('t_' + mat === 't_cumbre' ? 'cumbre' : 't_' + mat, [B[i], A[i], A[i + 1], B[i + 1]], N[i].clone().add(N[i + 1]).normalize(), [[i / K, l], [i / K, 0], [(i + 1) / K, 0], [(i + 1) / K, l]], co)
-  if (r > .12 && K > 2) for (const [P, s] of [[A, -1], [B, 1]]) for (let i = 1; i < K; i++) tri('liso', [P[0], P[i], P[i + 1]], V(d[0] * s / l, d[1] * s / l, d[2] * s / l), [[0, 0], [1, 0], [1, 1]], '#6e5545')
+  if (K > 2) cuad('liso', [A[0], B[0], B[K], A[K]], V(0, 0, -1), [[0, 0], [l, 0], [l, r], [0, r]], '#6e5545')      // por debajo tambien tiene cara: desde la calle se veia el cielo
+  if (K > 2) for (const [P, s] of [[A, -1], [B, 1]]) for (let i = 1; i < K; i++) tri('liso', [P[0], P[i], P[i + 1]], V(d[0] * s / l, d[1] * s / l, d[2] * s / l), [[0, 0], [1, 0], [1, 1]], '#6e5545')
 }
 function aleros(E, grupo) {                                 // tejas y canecillos de verdad en la calle
   const pos = []
@@ -413,7 +416,7 @@ function mobiliario(g, E, H) {
   { const [x, y] = M.farolas[M.farolas.length - 1], z = H(x, y); barra('piedra', V(x, y, z - .4), V(x, y, z + .55), 1.05, '#e6dcc6', 18) }
   for (const [x, y, sube = 0] of M.papeleras) { const z = H(x, y) + sube; barra('metal', V(x, y, z + .28), V(x, y, z + .8), .17, '#5d6461', 12); for (const s of [-.2, .2]) barra('metal', V(x + s, y, z), V(x + s, y, z + .85), .018, '#3a3f3d') }
   for (const [x, y, gi] of M.fuentes) { const z = H(x, y), m = giroM(x, y, gi - 90, .8), P = '#e0d5c0', q = z - .1      // pilar de piedra con pila y bola
-    caja(m, 'sillar', -.12, .92, q, z + .14, -.75, .72, '#cfc4b0'); caja(m, 'sillar', 0, .8, q, z + 1.95, -.4, .1, P); caja(m, 'sillar', -.06, .86, z + 1.95, z + 2.08, -.46, .16, '#eadfca'); caja(m, 'sillar', .14, .66, z + 2.08, z + 2.17, -.32, .02, P)
+    bloque(m, 'sillar', -.12, .92, q, z + .14, -.75, .72, '#cfc4b0'); bloque(m, 'sillar', 0, .8, q, z + 1.95, -.4, .1, P); bloque(m, 'sillar', -.06, .86, z + 1.95, z + 2.08, -.46, .16, '#eadfca'); bloque(m, 'sillar', .14, .66, z + 2.08, z + 2.17, -.32, .02, P)
     const arcoP = (a, b, z0) => [...Array(13)].map((_, i) => { const t = Math.PI * i / 12; return m.P(.4 - Math.cos(t) * a, z0, .1 + Math.pow(Math.sin(t), .7) * b) }), nor = (p, s) => p.clone().sub(m.P(.4, 0, .1)).setY(0).normalize().multiplyScalar(s)
     for (let i = 0; i < 12; i++) { const e0 = arcoP(.45, .6, q), e1 = arcoP(.45, .6, z + .5), d1 = arcoP(.35, .49, z + .5), d0 = arcoP(.35, .49, z + .36), Y = new T.Vector3(0, 1, 0), U = [[i * .1, 0], [i * .1 + .1, 0], [i * .1 + .1, .5], [i * .1, .5]], c = (k, w) => w[i + k]
       cuad('sillar', [c(0, e0), c(1, e0), c(1, e1), c(0, e1)], nor(c(0, e0).clone().add(c(1, e0)).multiplyScalar(.5), 1), U, P); cuad('sillar', [c(0, e1), c(1, e1), c(1, d1), c(0, d1)], Y, U, P); cuad('sillar', [c(0, d0), c(1, d0), c(1, d1), c(0, d1)], nor(c(0, d0).clone().add(c(1, d0)).multiplyScalar(.5), -1), U, '#a59c8a'); cuad('vidrio', [c(0, d0), c(1, d0), m.P(.4, z + .36, .1), m.P(.4, z + .36, .1)], Y, U, '#2f3b3a') }
@@ -563,7 +566,8 @@ function cierres(g, Q, H) {
       bloque(m, mp, a, b, Math.min(Z(a), Z(b)) + .03, zh, -.03, .03, co); const n = Math.max(1, Math.round((b - a) / 1.6)); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; bloque(m, 'metal', Math.max(a, x - .025), Math.min(b, x + .025), Math.min(Z(a), Z(b)) + .03, zh, -.045, .045, '#6f7274') } }
     lienzo(u, l, z0, z1)
     if (w.remate) { const t = w.remate === 'teja', k = t ? 't_vieja' : 'chapa', x = .38, p = (a, d, h) => m.P(a, z1 + h, d), co = t ? '#ffffff' : '#8d8f8d'
-      for (const s of [-1, 1]) { cuad(k, [p(-.05, x * s, .02), p(l + .05, x * s, .02), p(l + .05, 0, .2), p(-.05, 0, .2)], m.N.clone().multiplyScalar(s * .42).add(arriba).normalize(), [[0, 0], [l, 0], [l, .42], [0, .42]], co); cuad('madera', [p(-.05, x * s, .015), p(l + .05, x * s, .015), p(l + .05, 0, .015), p(-.05, 0, .015)], arriba.clone().negate(), [[0, 0], [l, 0], [l, .4], [0, .4]], '#8a735c') } }
+      for (const s of [-1, 1]) { cuad(k, [p(-.05, x * s, .02), p(l + .05, x * s, .02), p(l + .05, 0, .2), p(-.05, 0, .2)], m.N.clone().multiplyScalar(s * .42).add(arriba).normalize(), [[0, 0], [l, 0], [l, .42], [0, .42]], co); cuad('madera', [p(-.05, x * s, .015), p(l + .05, x * s, .015), p(l + .05, 0, .015), p(-.05, 0, .015)], arriba.clone().negate(), [[0, 0], [l, 0], [l, .4], [0, .4]], '#8a735c') }
+      for (const [e, q] of [[-.05, -1], [l + .05, 1]]) tri('liso', [p(e, -x, .015), p(e, x, .015), p(e, 0, .2)], m.U.clone().multiplyScalar(q), [[0, 0], [1, 0], [.5, 1]], t ? '#7a5644' : co) }
     if (w.verja) { const n = Math.ceil(l / 2.2), alta = w.verja === 'rejas' ? 1.0 : 1.2, co = w.verja === 'rejas' ? '#2c2f2e' : '#8e9190'
       for (let i = 0; i <= n; i++) { const x = Math.min(l - .15, Math.max(.15, l * i / n)); if (w.verja === 'rejas') bloque(m, mat, x - .15, x + .15, z1 - .05, z1 + alta + .1, -.16, .16, c); else barra('metal', m.P(x, z1), m.P(x, z1 + alta), .025, co) }
       if (w.verja === 'rejas') { for (const h of [.1, alta - .1]) barra('metal', m.P(0, z1 + h), m.P(l, z1 + h), .014, co, 4); for (let x = .1; x < l; x += .13) barra('metal', m.P(x, z1), m.P(x, z1 + alta), .009, co, 4) } else for (let h = .1; h <= alta; h += .22) barra('metal', m.P(0, z1 + h), m.P(l, z1 + h), .006, co, 3) }
@@ -684,9 +688,9 @@ function recuestos(g, E, H) {
     const col = (m, u, h = 4.02, R = .19) => { barra('sillar', m.P(u, z + .85, -.3), m.P(u, z + h - .25, -.3), R, CS, 12); bloque(m, 'sillar', u - .28, u + .28, z + .85, z + 1.02, -.58, -.02, CS); bloque(m, 'sillar', u - .3, u + .3, z + h - .28, z + h, -.6, 0, CS) }
     const vano = (m, a, b, z0, z1) => { for (let u = a + .06; u < b; u += .125) barra('metal', m.P(u, z0, -.3), m.P(u, z1, -.3), .011, '#2b2a28', 4); for (const h of [z0 + .05, (z0 + z1) / 2, z1 - .05]) barra('metal', m.P(a, h, -.3), m.P(b, h, -.3), .016, '#2b2a28', 4) }
     const f = lado(A, D), L = f.L, c = [.32, 3.2, L - 3.2, L - .32]
-    for (const [a, b] of [[0, c[1]], [c[2], L]]) caja(f, 'sillar', a, b, z - .6, z + .85, -.55, 0, CS); caja(f, 'sillar', c[1], c[2], z - .6, z + .12, -.9, .35, CS); c.forEach(u => col(f, u)); caja(f, 'madera', -.1, L + .1, z + 4.02, z + 4.27, -.45, -.12, '#8a6743')
+    for (const [a, b] of [[0, c[1]], [c[2], L]]) bloque(f, 'sillar', a, b, z - .6, z + .85, -.55, 0, CS); caja(f, 'sillar', c[1], c[2], z - .6, z + .12, -.9, .35, CS); c.forEach(u => col(f, u)); bloque(f, 'madera', -.1, L + .1, z + 4.02, z + 4.27, -.45, -.12, '#8a6743')
     vano(f, c[0] + .2, c[1] - .2, z + .85, z + 3.95); vano(f, c[2] + .2, c[3] - .2, z + .85, z + 3.95); vano(f, c[1] + .2, c[2] - .2, z + 1.9, z + 3.95); caja(f, 'metal', c[1] + .2, c[2] - .2, z + .12, z + 1.9, -.33, -.27, '#4d4c4a')
-    for (const [p, q, si] of [[D, S, 1], [N, A, 0]]) { const m = lado(p, q); caja(m, 'sillar', 0, m.L, z - .6, z + .85, -.55, 0, CS); col(m, m.L / 2); vano(m, .5, m.L / 2 - .2, z + .85, z + 3.95); vano(m, m.L / 2 + .2, m.L - .3, z + .85, z + 3.95); caja(m, 'madera', -.1, m.L, z + 4.02, z + 4.27, -.45, -.12, '#8a6743') }
+    for (const [p, q, si] of [[D, S, 1], [N, A, 0]]) { const m = lado(p, q); bloque(m, 'sillar', 0, m.L, z - .6, z + .85, -.55, 0, CS); col(m, m.L / 2); vano(m, .5, m.L / 2 - .2, z + .85, z + 3.95); vano(m, m.L / 2 + .2, m.L - .3, z + .85, z + 3.95); bloque(m, 'madera', -.1, m.L, z + 4.02, z + 4.27, -.45, -.12, '#8a6743') }
     { const t = lado(N, S); caja(t, 'liso', t.L / 2 - .95, t.L / 2 + .95, z + .1, z + 2.8, 0, .16, '#4a3626') }
     relleno([[A, N, S, D]], t => tri('losa', t.map(p => V(p[0], p[1], z + .14)), arriba, t))
     for (const [x, y] of [S, [262.5, 4.5], N]) barra('sillar', V(x, y, z - .8), V(x, y, z + 5.9), .42, CS, 14)
@@ -762,6 +766,7 @@ export function mundo(E, mats, H) {
       if (junto(i, j, 1)) pieza(c, d, P, 3.5, false)
       if (junto(i, j, 1)) { for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) pieza(c + a * 5, d - b * 5, 5, lleno(i, j) ? .3 : .02, false) } else pieza(c, d, P, .05, junto(i, j, 2))
     } }
+  for (const e of E.esquinas) { const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); cuad(e.mat, [V(...e.a, e.z), V(...e.b, e.z), V(...e.b, e.t), V(...e.a, e.t)], V((e.b[1] - e.a[1]) / l, -(e.b[0] - e.a[0]) / l, 0), [[0, e.z], [l, e.z], [l, e.t], [0, e.t]]) }
   for (const c of E.cuerpos) {
     for (const w of c.muros) { const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = V((w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l, 0), p = t => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], z0 = c.base || w.z; for (let i = 0; i + 1 < w.t.length; i++) { const [t0, h0] = w.t[i], [t1, h1] = w.t[i + 1]; cuad(c.muro, [V(...p(t0), z0), V(...p(t1), z0), V(...p(t1), h1), V(...p(t0), h0)], n, [[t0 * l, z0], [t1 * l, z0], [t1 * l, h1], [t0 * l, h0]], c.color) } if (c.zoc && w.s !== null && l > .3) caja(marco(w.a, w.b, [(w.b[1] - w.a[1]) / l, -(w.b[0] - w.a[0]) / l]), c.zoc[1], 0, l, w.z, w.s + c.zoc[0], 0, .04, c.zoc[2]) }
     if (c.teja) tejado(c)
@@ -772,6 +777,7 @@ export function mundo(E, mats, H) {
     for (const s of [-1, 1]) cuad('piedra', [P(0, za - .8, d * s), P(l, zb - .8, d * s), P(l, zb + h, d * s), P(0, za + h, d * s)], m.N.clone().multiplyScalar(s), [[0, za - .8], [l, zb - .8], [l, zb + h], [0, za + h]])
     for (const [u, z, s] of [[0, za, -1], [l, zb, 1]]) cuad('piedra', [P(u, z - .8, -d), P(u, z - .8, d), P(u, z + h, d), P(u, z + h, -d)], m.U.clone().multiplyScalar(s), [[0, 0], [.3, 0], [.3, h], [0, h]])
     cuad('piedra', [P(0, za + h, -d - .03), P(l, zb + h, -d - .03), P(l, zb + h, d + .03), P(0, za + h, d + .03)], up, [[0, 0], [l, 0], [l, .36], [0, .36]], '#d8cdb8')
+    for (const q of [-1, 1]) cuad('piedra', [P(0, za + h, d * q), P(l, zb + h, d * q), P(l, zb + h, (d + .03) * q), P(0, za + h, (d + .03) * q)], up.clone().negate(), [[0, 0], [l, 0], [l, .05], [0, .05]], '#a89d88')
   }
   for (const [a, b] of E.valla) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = marco(a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]), k = Math.ceil(l / 2.8); for (let i = 0; i <= k; i++) barra('metal', m.P(l * i / k, 0), m.P(l * i / k, 1.9), .025, '#8e8f8d'); for (let z = .15; z < 1.95; z += .29) barra('metal', m.P(0, z), m.P(l, z), .006, '#8e8f8d', 3) }
   // balcon curvo de la 99

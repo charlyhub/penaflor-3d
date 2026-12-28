@@ -364,6 +364,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Casa 900:** hay una tapia baja a unos 2,5 m de su portón, sacada del plano. Sin comprobar si es así.
 - **El mural de verdad no está puesto.** Es obra de una peña del pueblo (falta saber cuál) y no se copia. En su sitio hay **otro, inventado para este paseo**: un paisaje con el pueblo en su loma, una encina, ovejas, chopos y amapolas. Ocupa lo mismo, unos 8 m de largo por 1,1 de alto.
 
+## Versión 39: huecos, balcones en el aire y acabados
+- **Balcones y ventanas en el aire:** la casa 41 estaba dibujada con una planta en la parte de la calle y el balcón quedaba sobre el tejado. El Catastro le da dos plantas y así está ahora. En otras 17 casas (11, 14, 21, 46, 52, 93, 108, 151, 154, 159, 160, 174, 214, 219, 238, 240 y 260) y en la trasera de la 41 la pared era más baja que sus ventanas medidas: se ha subido entre 0,1 y 1,4 m. La altura exacta del alero en ellas está **deducida** de la ventana (20 cm por encima), no medida.
+- **Casa 130:** cada tramo vuelve a su altura medida (5,3, 5,5 y 6,9 m); el amarillo salía tan alto como el blanco.
+- **Casa 82:** no se ha tocado, porque sus alturas salen de las fotos del vecino. Dos ventanas de arriba siguen algo recortadas por el alero.
+- **Paredes que faltaban:** 21 trozos (257 m²) donde una fachada no tapaba toda la pared de su casa. Van lisos, con el material de la casa. También 4 esquinas.
+- **Se ha buscado en todo el pueblo**, desde unos 1.300 puntos a pie y 320 desde el aire. Herramientas en `herramientas/pruebas-huecos/`.
+- **Acabados:** sombra bajo los aleros, tapias y remates de teja con cara por debajo, pilares redondos con la piedra a su tamaño.
+- **Sin comprobar:** fluidez en un móvil de verdad. Aquí tarda lo mismo que la anterior (1 % más).
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

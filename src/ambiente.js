@@ -18,12 +18,13 @@ float techo(vec2 p){vec2 u=(p-aZona.xy)/aZona.zw;if(aAlto.y<=0.||u.x<0.||u.y<0.|
 const vacia = new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType); vacia.needsUpdate = true
 const U = { aAmb: { value: new T.Vector3() }, aLuces: { value: vacia }, aReja: { value: new T.Vector4(0, 0, 0, 0) }, aCielo: { value: new T.Vector3() }, aTecho: { value: vacia }, aZona: { value: new T.Vector4(0, 0, 1, 1) }, aAlto: { value: new T.Vector2() }, aRuido: { value: grano }, aSuelo: { value: vacia }, aZonS: { value: new T.Vector4(0, 0, 1, 1) } }
 const CELDA = 8, POR = 6, ALCANCE = 17
-// desgaste: humedad y polvo al pie de las paredes, chorretones, manchas grandes, sombra en los encuentros con el suelo y grano fino de cerca
+// desgaste: humedad y polvo al pie de las paredes, chorretones, manchas grandes, sombra en los encuentros con el suelo y bajo los aleros, y grano fino de cerca
 const DESGASTE = `{vec3 nq=(vec4(nonPerturbedNormal,0.)*viewMatrix).xyz;float ld=length(vViewPosition);vec2 us=(aw.xz-aZonS.xy)/aZonS.zw;
  vec2 su=us.x>0.&&us.y>0.&&us.x<1.&&us.y<1.?texture2D(aSuelo,us).rg:vec2(-999.,0.);float hs=aw.y-su.x;vec2 wp;
  if(abs(nq.y)<.4){wp=vec2(dot(aw.xz,normalize(vec2(-nq.z,nq.x)+1e-5)),aw.y);
   float gr=na(wp*.21+11.)*.62+na(wp*.83+3.)*.38,ch=smoothstep(.34,.62,na(vec2(wp.x*1.9,wp.y*.17))*(.45+na(vec2(wp.x*6.3,wp.y*.4)))),ba=smoothstep(1.,.05,hs+(na(wp*1.6)-.5)*1.1)*step(-3.,hs);
-  diffuseColor.rgb*=(.87+.26*gr)*(1.-.13*ch);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.76,.7,.62),ba*.62);diffuseColor.rgb*=mix(.74,1.,smoothstep(-.05,.3,hs)+step(hs,-3.));}
+  diffuseColor.rgb*=(.87+.26*gr)*(1.-.13*ch);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.76,.7,.62),ba*.62);diffuseColor.rgb*=mix(.74,1.,smoothstep(-.05,.3,hs)+step(hs,-3.));
+  if(hs>1.4){vec2 nt=normalize(nq.xz+1e-5),pe=aw.xz+nt*.15,tg=vec2(-nt.y,nt.x)*.17;float so=0.;for(int i=-1;i<2;i++){float tj=techo(pe+tg*float(i))-aw.y;so+=smoothstep(1.15,.1,tj)*smoothstep(-.12,.02,tj);}diffuseColor.rgb*=1.-.1*so*smoothstep(1.4,2.1,hs);}}
  else{wp=aw.xz;if(nq.y>.7&&hs<.8&&hs>-3.){float o=smoothstep(.06,.5,su.y);diffuseColor.rgb*=(1.-.36*o)*(.88+.24*(na(wp*.16+5.)*.6+na(wp*.71)*.4));}}
  if(ld<11.){float g1=na(wp*41.),g2=na(wp*97.),ce=smoothstep(11.,2.5,ld);diffuseColor.rgb*=1.+((g1-.5)*.2+(g2-.5)*.17)*ce;vec3 tu=abs(nq.y)<.4?normalize(vec3(-nq.z,0.,nq.x)):vec3(1.,0.,0.),tv=abs(nq.y)<.4?vec3(0.,1.,0.):vec3(0.,0.,1.);float e1=na(wp*41.+vec2(.6,0.))-g1,e2=na(wp*41.+vec2(0.,.6))-g1;normal=normalize(normal-(viewMatrix*vec4(tu*e1+tv*e2,0.)).xyz*.26*ce);}}`
 // cristales: reflejan el cielo segun se miran
@@ -117,6 +118,6 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
     monta, meta, pon,
     fija(h, c, ya) { meta.h = h; meta.ll = c === 'lluvia' ? 1 : 0; meta.ni = c === 'nieve' ? 1 : 0; if (c !== 'despejado') mideTecho(); act.h = h; if (ya) Object.assign(act, meta); pon() },
     paso(dt) { t += dt; if (t > 4000) t = 0; if (igual()) return; const ir = (a, b, v) => a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt); act.ll = ir(act.ll, meta.ll, .7); act.ni = ir(act.ni, meta.ni, meta.ni ? .22 : .7); pon() },
-    antes(cam) { const p = R.domElement.height / 2 / Math.tan(cam.fov * RAD / 2); lluvia.material.uniforms.t.value = copos.material.uniforms.t.value = t; copos.material.uniforms.pix.value = p; if (halo) halo.material.uniforms.pix.value = p }
+    antes(cam) { mideTecho(); const p = R.domElement.height / 2 / Math.tan(cam.fov * RAD / 2); lluvia.material.uniforms.t.value = copos.material.uniforms.t.value = t; copos.material.uniforms.pix.value = p; if (halo) halo.material.uniforms.pix.value = p }
   }
 }
