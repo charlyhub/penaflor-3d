@@ -122,16 +122,23 @@ let apunte = null; const rayo = new T.Raycaster()
 function senalar() {
   document.exitPointerLock?.(); teclas.clear(); pinta(); const img = lienzo.toDataURL('image/jpeg', .82); rayo.setFromCamera(new T.Vector2(), cam); const q = rayo.intersectObjects(S.children, true).find(o => o.distance < 400), p = q ? [q.point.x, -q.point.z, q.point.y].map(v => +v.toFixed(2)) : null, casa = p ? casaEn(p[0], p[1]) : null
   apunte = { casa, punto: p, desde: { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), giro: +giro.toFixed(3), incl: +incl.toFixed(3), ...(modo === 3 && { alturaDron: +dron.z.toFixed(2) }) }, captura: img }
-  $('donde').textContent = casa ? (casa === 71 ? 'Iglesia (71)' : 'Casa ' + casa) : 'Este sitio'; $('nota').hidden = false; vel.set(0, 0); $('texto').value = ''; $('texto').focus()
+  const calle = calleEn(p?.[0] ?? pos.x, p?.[1] ?? pos.y) || calleEn(pos.x, pos.y); apunte.calle = calle
+  $('casa').value = casa ?? ''; $('queCasa').textContent = (casa ? 'Es ' + (casa === 71 ? 'la iglesia' : 'la casa a la que miras') + (calle ? ', junto a ' + calle : '') + '. ' : 'No estabas mirando a ninguna casa. ') + 'No es el número de la calle, es el que usa este paseo. Si quieres avisar de otra, cancela y mírala de frente.'
+  $('paso1').hidden = false; $('paso2').hidden = $('entero').hidden = true; $('nota').hidden = false; vel.set(0, 0); mando.x = mando.y = 0; $('texto').value = ''; if (!tactil) $('texto').focus()
 }
-const cerrar = () => { $('nota').hidden = true; lienzo.focus?.() }
-$('senalar').onclick = senalar; $('cancelar').onclick = cerrar
-const baja = (n, u) => { const a = document.createElement('a'); a.href = u; a.download = n; a.click() }
+const cerrar = () => { $('nota').hidden = true; document.activeElement?.blur?.(); lienzo.focus?.() }
+$('senalar').onclick = senalar; $('cancelar').onclick = $('hecho').onclick = cerrar
+// el aviso sale desde el correo de cada uno: la pagina no manda ni guarda nada
+const CORREO = 'penaflor3d@gmail.com'; $('correo').textContent = CORREO
 $('nota').firstElementChild.onsubmit = async e => {
-  e.preventDefault(); const t = $('texto').value.trim(); if (!t) { $('texto').focus(); return } const n = { fecha: new Date().toISOString(), falla: t, ...apunte }; cerrar()
-  if (import.meta.env.DEV) try { const r = await fetch('/guardar-nota', { method: 'POST', headers: { 'x-penaflor': '1' }, body: JSON.stringify(n) }); if (r.ok) return aviso('Guardado en la carpeta notas') } catch { /* se descarga */ }
-  const f = 'nota-' + n.fecha.replace(/[:.]/g, '-'), { captura: im, ...r } = n; baja(f + '.json', URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }))); setTimeout(() => baja(f + '.jpg', im), 400); aviso('Nota descargada. Guarda los dos archivos en la carpeta notas')
+  e.preventDefault(); const t = $('texto').value.trim(); if (!t) { $('texto').focus(); return }
+  const num = $('casa').value.trim(), d = apunte.desde, que = num === '71' ? 'iglesia (71)' : num ? 'casa ' + num : apunte.calle || 'sin casa'
+  if (import.meta.env.DEV) try { const r = await fetch('/guardar-nota', { method: 'POST', headers: { 'x-penaflor': '1' }, body: JSON.stringify({ fecha: new Date().toISOString(), falla: t, ...apunte, casa: +num || num || null }) }); if (r.ok) { cerrar(); return aviso('Guardado en la carpeta notas') } } catch { /* sigue por correo */ }
+  const asunto = 'Peñaflor 3D: ' + que, texto = ['Casa: ' + (num || 'no lo sé'), 'Dónde: ' + (apunte.calle || 'no sale'), '', 'Qué está mal:', t, '', '(Añade aquí las fotos de la fachada, con el clip)', '', 'No borres esta línea, sirve para encontrar el sitio: ' + [d.x, d.y, d.giro, d.incl, d.alturaDron ?? 0].join(' / ')].join('\r\n'), q = encodeURIComponent
+  $('abrecorreo').href = `mailto:${CORREO}?subject=${q(asunto)}&body=${q(texto)}`; $('gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}&su=${q(asunto)}&body=${q(texto)}`; $('entero').value = `Para: ${CORREO}\nAsunto: ${asunto}\n\n${texto.replaceAll('\r', '')}`
+  $('paso1').hidden = true; $('paso2').hidden = false; $('abrecorreo').focus()
 }
+$('copia').onclick = async () => { const c = $('entero'); try { await navigator.clipboard.writeText(c.value); aviso('Aviso copiado') } catch { c.hidden = false; c.focus(); c.select() } }
 $('entrar').onclick = () => { $('inicio').hidden = true; activo = true; $('arriba').hidden = $('modos').hidden = $('tiempo').hidden = false; ponMapa(mapaSi); if (tactil) pal.style.display = 'block'; else captura() }
 let antes = 0
 // ---- hora y tiempo ----

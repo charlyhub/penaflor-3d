@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');(async()=>{const b=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let k=0;
+for(const [w,h,m] of [[390,780,1],[360,560,1],[780,360,1],[1100,680,0]]){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!m,isMobile:!!m,permissions:['clipboard-read','clipboard-write']});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log('CON',m.text()));
+await p.goto('file:///home/claude/p/penaflor-3d/dist/index.html#prueba');await p.waitForFunction('window.__p',null,{timeout:200000});await p.evaluate(()=>__p.parar());await p.click('#entrar',{force:true});if(k===0)await p.screenshot({path:'/tmp/v_ini.png'});
+await p.evaluate(()=>__p.ver(-65.8,79.5,.5,.05));if(m)await p.tap('#senalar');else await p.keyboard.press('n');console.log(w+'x'+h,'casa',await p.inputValue('#casa'),'|',await p.textContent('#queCasa'));
+await p.click('#paso1 button[type=submit]');console.log(' vacio se queda',await p.locator('#paso1').isVisible());
+await p.fill('#texto','La puerta es verde & hay "dos" ventanas\narriba, ¿vale? ñ €');await p.screenshot({path:`/tmp/v${k}a.png`});await p.click('#paso1 button[type=submit]');await p.waitForTimeout(100);await p.screenshot({path:`/tmp/v${k}b.png`});
+if(k%3===0){const u=await p.getAttribute('#abrecorreo','href');console.log(u.length,u.slice(0,60));console.log(decodeURIComponent(u.split('body=')[1]));console.log((await p.getAttribute('#gmail','href')).slice(0,90),'gmail visible',await p.locator('#gmail').isVisible())}
+await p.click('#copia');console.log(' copiado',JSON.stringify((await p.evaluate(()=>navigator.clipboard.readText())).slice(0,70)),'aviso',await p.textContent('#aviso'));
+const f=await p.evaluate(()=>{const d=document.querySelector('#nota form').getBoundingClientRect(),q=document.querySelector('#hecho').getBoundingClientRect();return [d.top>=0,d.bottom<=innerHeight,q.width]});console.log(' cabe',f);
+if(m)await p.click('#hecho');else await p.keyboard.press('Escape');console.log(' cerrado',!(await p.locator('#nota').isVisible()));
+await p.evaluate(()=>__p.ver(-65.8,79.5,.5,1.2));await p.click('#senalar',{force:true});console.log(' al cielo:',JSON.stringify(await p.inputValue('#casa')),await p.textContent('#queCasa'));
+await c.close();k++}await b.close()})().catch(e=>{console.log(e);process.exit(1)})

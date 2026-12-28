@@ -373,6 +373,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Acabados:** sombra bajo los aleros, tapias y remates de teja con cara por debajo, pilares redondos con la piedra a su tamaño.
 - **Sin comprobar:** fluidez en un móvil de verdad. Aquí tarda lo mismo que la anterior (1 % más).
 
+## Versión 40: avisos por correo
+- El botón «Señalar» pasa a ser «Avisar». Recoge el número de casa del paseo, la calle, qué está mal y el sitio exacto, y abre el correo del vecino con todo escrito para penaflor3d@gmail.com. La página no envía ni guarda nada: el correo sale de la cuenta de cada uno.
+- Las fotos las añade el vecino en su correo: una página no puede adjuntarlas a un correo por su cuenta.
+- Los avisos y las fotos que lleguen llevan nombres y direcciones de correo: no se guardan en el proyecto. Solo las fotos de fachadas, en `fotos/`, sin personas ni matrículas.
+- Con `npm run dev` sigue guardando en `notas/`, como antes.
+- **Sin comprobar:** que se abra la aplicación de correo en un móvil de verdad, y dentro de los navegadores de WhatsApp y Facebook (para eso está «Copiar el aviso»).
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

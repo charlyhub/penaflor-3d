@@ -25,15 +25,17 @@ summary{cursor:pointer;min-height:32px;padding:5px 0;font-weight:600}details p{m
 #altura{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(max(30px,env(safe-area-inset-bottom)) + 34px);display:flex;flex-direction:column;gap:12px}#altura button{width:60px;height:60px;padding:0;border-radius:50%;background:#fff4;border:2px solid #fff9;touch-action:none;-webkit-touch-callout:none}#altura button:active{background:#fff9}#altura svg{width:28px;height:28px;margin:auto;display:block;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #0008)}
 @media(max-width:430px){#modos button{padding:10px 8px}#arriba{gap:6px}#arriba button{padding:10px 8px}#modos button,#arriba button{font-size:14px}}
 @media(max-width:345px){#modos button,#arriba button{font-size:12.5px;padding:10px 5px}}
-#aviso{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620e6;color:#fff;padding:9px 15px;border-radius:7px;display:none;max-width:88vw;text-align:center}
+#aviso{position:fixed;z-index:6;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620e6;color:#fff;padding:9px 15px;border-radius:7px;display:none;max-width:88vw;text-align:center}
 textarea{width:100%;height:96px;font:16px system-ui;padding:9px;border:1px solid #a99c86;border-radius:6px;background:#fff;color:#2b2620;margin-bottom:12px;user-select:text;-webkit-user-select:text}
+#nota label{display:block;font-weight:600;margin-bottom:4px}#nota input{width:100%;min-height:44px;font:16px system-ui;padding:9px;border:1px solid #a99c86;border-radius:6px;background:#fff;color:#2b2620;margin-bottom:6px;user-select:text;-webkit-user-select:text}#nota ol{margin:0 0 12px;padding-left:22px}#nota #entero{margin:12px 0 0;height:130px}#correo{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.boton{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:10px 18px;border-radius:7px;background:#8a3f26;color:#fff;text-decoration:none}.boton.b{background:#ded3bf;color:#2b2620}.boton:focus-visible,#nota input:focus-visible{outline:3px solid #e0a13c;outline-offset:2px}
 .fila{display:flex;gap:10px;flex-wrap:wrap}[hidden]{display:none!important}
 .tactil .raton,body:not(.tactil) .dedo{display:none}
 /* publicado en Netlify gratis: su cartel ocupa abajo a la derecha, y los botones suben para no pisarlo */
 body.cartel #calle{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px)}body.cartel #altura{bottom:calc(max(30px,env(safe-area-inset-bottom)) + 74px)}body.cartel #cc .der{bottom:calc(max(30px,env(safe-area-inset-bottom) + 14px) + 40px)}body.cartel #cc .saltar{bottom:calc(max(26px,env(safe-area-inset-bottom) + 12px) + 44px)}body.cartel #aviso{bottom:74px}
 </style></head><body>
 <div id="mira"></div>
-<div id="arriba" hidden><button id="vermapa" aria-pressed="true" aria-controls="mapa">Mapa</button><button id="senalar">Señalar</button></div>
+<div id="arriba" hidden><button id="vermapa" aria-pressed="true" aria-controls="mapa">Mapa</button><button id="senalar">Avisar</button></div>
 <div id="velo" hidden></div>
 <div id="mapa" role="button" tabindex="0" aria-expanded="false" aria-label="Mapa del pueblo con el sitio en el que estás. Tócalo para ampliarlo y elegir adónde ir" hidden><div id="hoja"><canvas></canvas><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0-9L6 7 0 3.4-6 7z" fill="#d2361c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div id="barramapa" hidden><span>Toca el sitio al que quieras ir</span><div><button id="otrazona">Ver los alrededores</button><button id="cierramapa">Cerrar</button></div></div></div>
 <div id="modos" role="group" aria-label="Cómo te mueves" hidden><button data-m="0" aria-pressed="true">Andar</button><button data-m="1" aria-pressed="false">Correr</button><button data-m="2" aria-pressed="false">Bici</button><button data-m="3" aria-pressed="false">Dron</button></div>
@@ -45,14 +47,22 @@ body.cartel #calle{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px)}bod
 <div id="inicio"><div>
 <h1>Peñaflor de Hornija</h1>
 <p>El pueblo entero y sus alrededores. Desde el final de la calle Hospital sale la bajada por los recuestos hasta la piscina; desde allí se vuelve por la carretera que sube junto al pinar. El parque del Cristo, frente a la ermita, ya tiene los juegos, la cancha, la fuente y la báscula. También se puede salir por la carretera de Wamba y llegar hasta la nave de cereales. Bajo la Ronda de Sanchuelo está el paseo con las puertas de las bodegas. Faltan por hacer las demás bodegas.</p>
-<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2, 3 y 4 eliges andar, correr, bici o dron; con Mayúsculas vas más deprisa mientras la pulsas. En bici, las flechas de los lados giran el manillar. Con el dron, la barra espaciadora o la E suben y la Q o la C bajan. Con la tecla M quitas o pones el mapa, con T cambias la hora y el tiempo, y con N señalas algo que esté mal. Esc suelta el ratón. Con el ratón suelto, el botón «Coche» abre las carreras con un tractor teledirigido, con tres circuitos; y pulsa el mapa para ampliarlo y elegir a qué sitio ir.</p>
-<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Arriba eliges andar, correr, bici o dron; con el dron, las dos flechas de la derecha suben y bajan. Toca el mapa para ampliarlo y elegir a qué sitio ir; con «Mapa» lo quitas o lo pones, con el botón de la hora cambias la luz, la lluvia o la nieve, y con «Señalar» apuntas algo que esté mal. Con «Coche» corres con un tractor teledirigido en tres circuitos.</p>
+<p class="raton">Muévete con las flechas o con W A S D y mira con el ratón. Con 1, 2, 3 y 4 eliges andar, correr, bici o dron; con Mayúsculas vas más deprisa mientras la pulsas. En bici, las flechas de los lados giran el manillar. Con el dron, la barra espaciadora o la E suben y la Q o la C bajan. Con la tecla M quitas o pones el mapa, con T cambias la hora y el tiempo, y con N avisas de algo que esté mal en la casa a la que miras. Esc suelta el ratón. Con el ratón suelto, el botón «Coche» abre las carreras con un tractor teledirigido, con tres circuitos; y pulsa el mapa para ampliarlo y elegir a qué sitio ir.</p>
+<p class="dedo">Muévete con el círculo de la izquierda y mira arrastrando el dedo. Arriba eliges andar, correr, bici o dron; con el dron, las dos flechas de la derecha suben y bajan. Toca el mapa para ampliarlo y elegir a qué sitio ir; con «Mapa» lo quitas o lo pones, con el botón de la hora cambias la luz, la lluvia o la nieve, y con «Avisar» mandas un correo si algo está mal: antes mira de frente a la casa. Con «Coche» corres con un tractor teledirigido en tres circuitos.</p>
 <button id="entrar" disabled>Preparando la calle…</button>
 <details style="margin-top:14px"><summary>Las peñas del pueblo</summary><p id="penas"></p></details>
 <p class="fino" style="margin:12px 0 0">Recreación con errores posibles. Edificios, parcelas y calles: Dirección General del Catastro. Relieve y foto aérea: PNOA, CC-BY 4.0 scne.es. Texturas propias.</p>
 </div></div>
-<div id="nota" hidden><form>
-<h1 id="donde">Señalar</h1><textarea id="texto" aria-label="Qué falla" placeholder="Qué falla aquí"></textarea>
-<div class="fila"><button type="submit">Guardar</button><button type="button" class="b" id="cancelar">Cancelar</button></div></form></div>
+<div id="nota" hidden><form role="dialog" aria-modal="true" aria-labelledby="donde">
+<h1 id="donde">Avisar de un fallo</h1>
+<div id="paso1"><label for="casa">Número de casa en el paseo</label><input id="casa" inputmode="numeric" maxlength="12" autocomplete="off">
+<p class="fino" id="queCasa"></p>
+<label for="texto">Qué está mal</label><textarea id="texto" maxlength="900" placeholder="Por ejemplo: la puerta es verde y hay dos ventanas arriba"></textarea>
+<p class="fino">Las fotos se añaden en el siguiente paso, en el propio correo. Que sean tuyas y sin personas ni matrículas.</p>
+<div class="fila"><button type="submit">Preparar el correo</button><button type="button" class="b" id="cancelar">Cancelar</button></div></div>
+<div id="paso2" hidden><p>El aviso ya está escrito.</p><ol><li>Toca «Abrir el correo».</li><li>Añade las fotos de la fachada con el clip.</li><li>Pulsa enviar.</li></ol>
+<p class="fino">Si no se abre, copia el aviso y mándalo con las fotos a <b id="correo"></b></p>
+<div class="fila"><a class="boton" id="abrecorreo">Abrir el correo</a><a class="boton b raton" id="gmail" target="_blank" rel="noopener">Abrir en Gmail</a><button type="button" class="b" id="copia">Copiar el aviso</button><button type="button" class="b" id="hecho">Volver al paseo</button></div>
+<textarea id="entero" readonly hidden aria-label="Aviso completo"></textarea></div></form></div>
 <script type="module" src="/src/main.js"></script>
 </body></html>
