@@ -393,6 +393,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El nombre «Trav. José Antonio» cae sobre un tramo pequeño: la avenida y la travesía de José Antonio siguen sin comprobar con las placas.
 - **Sin comprobar:** móvil de verdad.
 
+## Versión 43: barra de botones arriba
+- Los cuatro botones (moverse, Ambiente, Juegos y Avisar) van juntos en una barra arriba a la derecha, con icono y nombre. El nombre de la calle es solo texto, al lado del mapa: en el móvil de pie, debajo de la barra; con pantalla ancha, a su altura.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
