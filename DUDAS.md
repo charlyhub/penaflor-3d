@@ -419,6 +419,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Reiniciar en «A la meta».** Botón de la flecha en círculo, tecla I o menú de pausa: misma salida, misma meta, crono y daños a cero y paredes enteras. En la pausa también está «Otra meta».
 - **Sin comprobar.** Cómo suena en un altavoz de móvil: solo está medido con números.
 
+## Versión 47: motor más grave y más grande
+
+- El tono es el de la prueba 1, elegida de oído por el dueño del proyecto, con más cuerpo. Para subirlo o bajarlo hay un solo número, `GRAVE`, al principio de `src/carreras/sonido.js`.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
