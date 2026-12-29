@@ -30,7 +30,7 @@ export function preparar(anis) {
     if (k === 'piedra_cem') m[k].color.setRGB(1.36, 1.38, 1.46)
     if (k === 'piedra_blanca') m[k].color.setRGB(1.4, 1.46, 1.66)
     if (k === 'campo' || k === 'valle') { m[k].onBeforeCompile = s => {      // la foto aerea, de cerca, se ve borrosa: grano, terrones, hierba y los surcos segun la direccion de cada finca (terreno.webp, sacado de la foto y del Catastro)
-      s.uniforms.terr = { value: terr }; s.uniforms.rui = { value: ruido }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D terr;' + RUIDO)
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCu=vec2(position.y,normal.y);'); s.uniforms.terr = { value: terr }; s.uniforms.rui = { value: ruido }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCu;uniform sampler2D terr;' + RUIDO)
         .replace('#include <map_fragment>', `#include <map_fragment>
 vec2 wc=vMapUv*vec2(1800.,1400.);float lc=length(vViewPosition);vec4 tc=texture2D(terr,vMapUv);float ga=texelFetch(terr,ivec2(clamp(vMapUv,0.,.9999)*vec2(900.,700.)),0).r*3.14159;
 float lab=smoothstep(.5,.6,tc.g)*(1.-smoothstep(.74,.86,tc.g)),mat=smoothstep(.75,.95,tc.g);
@@ -40,11 +40,18 @@ float su=dot(wc,vec2(-sin(ga),cos(ga)))+(nc(wc*.21)-.5)*.5,w1=fwidth(su/.8),w2=f
 if(lab>.01)dc+=lab*((sin(su*7.854)*.13+sin(su*15.7+1.)*.05)*(1.-smoothstep(.22,.6,w1))+(smoothstep(.9,1.,sin(su*.5712))*-.1+sin(su*.2856)*.035)*(1.-smoothstep(.12,.4,w2)));
 diffuseColor.rgb*=1.+dc;
 if(lc<150.)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.03,.97,.74),(1.-lab)*smoothstep(.42,.72,nc(wc*.9+9.))*.5*smoothstep(150.,30.,lc));
-diffuseColor.rgb*=1.-mat*.12;`) } }
+diffuseColor.rgb*=1.-mat*.12;
+float cu=smoothstep(.98,.86,vCu.y)*smoothstep(260.,70.,lc);if(cu>.01){float lar=(wc.x-wc.y)*.7,n1=nc(vec2(lar*.35,vCu.x*.9)),n2=nc(vec2(lar*1.3+7.,vCu.x*3.1)),n3=lc<60.?nc(vec2(lar*6.1,vCu.x*9.3)):.5;
+diffuseColor.rgb*=1.-.14*cu;diffuseColor.rgb*=1.+cu*((n1-.5)*.75+(n2-.5)*.65+(n3-.5)*.6);float ye=smoothstep(.45,.62,n1*.6+n2*.4)*smoothstep(.3,.6,dot(diffuseColor.rgb,vec3(.33)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.71,.64)*(.8+.4*n3),cu*ye*.6);}`) } }
     if (k === 'lejos') m[k].onBeforeCompile = s => { s.uniforms.rui = { value: ruido }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + RUIDO).replace('#include <map_fragment>', '#include <map_fragment>\nvec2 wc=vMapUv*3200.;float lc=length(vViewPosition);diffuseColor.rgb=GRADO(diffuseColor.rgb);diffuseColor.rgb*=1.+(nc(wc*.13+3.)-.5)*.13+(nc(wc*.42)-.5)*.14*smoothstep(900.,200.,lc);') }
     if (k.startsWith('t_') && k !== 't_losa') m[k].onBeforeCompile = s => {   // manchas grandes para que el dibujo no se repita
       s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nvec2 wt=vMapUv*3.3;float mt=na(wt*.31+7.)*.5+na(wt*vec2(1.1,.55))*.3+na(wt*vec2(3.1,1.3)+3.)*.2;diffuseColor.rgb*=mix(vec3(.80,.82,.84),vec3(1.2,1.17,1.13),mt);')
     }
+    if (/revoco|adobe|arido|^g_/.test(k) || ['cemento', 'piedra', 'piedra_blanca', 'piedra_cem', 'piedra_clara', 'tierra'].includes(k)) { const [, , ex, ey] = D[k], suelo = k === 'cemento'; m[k].onBeforeCompile = s => {      // manchas grandes para que el dibujo no se repita, y grano fino al arrimarse
+      s.uniforms.rui = { value: ruido }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + NC).replace('#include <map_fragment>', `#include <map_fragment>
+vec2 wq=vMapUv*vec2(${ex.toFixed(2)},${ey.toFixed(2)});float lq=length(vViewPosition),dq=0.;
+` + (suelo ? `if(lq<320.)dq=((nc(wq*.11+3.)-.5)*.2+(nc(wq*.47+9.)-.5)*.13)*smoothstep(320.,140.,lq);if(lq<40.){float gq=nc(wq*2.3);dq+=(gq-.5)*.12*smoothstep(40.,12.,lq);}if(lq<12.)dq+=((nc(wq*27.)-.5)*.2+(nc(wq*61.)-.5)*.26)*smoothstep(12.,2.5,lq);`
+        : `if(lq<220.)dq=((nc(wq*vec2(.19,.27)+5.)-.5)*.17+(nc(wq*.71+1.)-.5)*.1)*smoothstep(220.,110.,lq);if(lq<9.)dq+=((nc(wq*31.)-.5)*.13+(nc(wq*73.)-.5)*.2)*smoothstep(9.,1.8,lq);`) + 'diffuseColor.rgb*=1.+dq;') } }
     if (t) { m[k].map = tx(t, true); if (f) m[k].normalMap = tx(t + '_n'); if (f) m[k].normalScale.set(f, f) }
   }
   m.hojas = new T.MeshStandardMaterial({ map: tx('hojas', true), alphaTest: .42, side: T.DoubleSide, shadowSide: T.DoubleSide, roughness: 1 })

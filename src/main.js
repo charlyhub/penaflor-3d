@@ -6,6 +6,7 @@ import { preparar } from './materiales.js'
 import { mundo } from './mundo.js'
 import { ambiente } from './ambiente.js'
 import { molinos } from './molinos.js'
+import { postes } from './senales.js'
 import { levanta, minimo, vuela, LIMITE } from './dron.js'
 import PENAS from '../datos/penas.json'
 import { ZONAS, hazMapa, rotulos, lineas, enMedio } from './mapa.js'
@@ -67,7 +68,7 @@ const amb = ambiente({ R, S, sol, hemi, cielo, fijaSol })
 // ---- andar: el choque se calcula con el borde de la calle ----
 const pos = new T.Vector2(-33.5, -1.2); let giro = -1.08, incl = .1, activo = false
 const teclas = new Set(), mando = { x: 0, y: 0, z: 0 }, RAD = .34
-const seg = E.choque.map(([a, b]) => [a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2])
+const seg = E.choque.concat(postes).map(([a, b]) => [a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2])
 const REJ = new Map(); for (const s of seg) { const x0 = Math.min(s[0], s[0] + s[2]) - .6, x1 = Math.max(s[0], s[0] + s[2]) + .6, y0 = Math.min(s[1], s[1] + s[3]) - .6, y1 = Math.max(s[1], s[1] + s[3]) + .6; for (let i = Math.floor(x0 / 6); i <= Math.floor(x1 / 6); i++) for (let j = Math.floor(y0 / 6); j <= Math.floor(y1 / 6); j++) { const k = i + ',' + j; REJ.has(k) ? REJ.get(k).push(s) : REJ.set(k, [s]) } }
 const cercaDe = (x, y) => REJ.get(Math.floor(x / 6) + ',' + Math.floor(y / 6)) || []
 const dentro = (x, y) => { let d = false; for (const [ax, ay, dx, dy] of seg) { const by = ay + dy; if (ay > y !== by > y && x < ax + dx * (y - ay) / dy) d = !d } return d }
@@ -109,7 +110,7 @@ let hojas = null; const aligera = v => { hojas ??= (() => { const l = []; MU.tra
 // se dibuja primero lo cercano: lo que queda tapado ya no cuesta
 let orden = null; const finos = []; const ultO = new T.Vector3(1e9, 0, 0), ordena = () => { if (ultO.distanceTo(cam.position) < 3) return; ultO.copy(cam.position); orden ??= (() => { const l = []; MU.traverse(o => { if (!o.isMesh) return; const e = o.isInstancedMesh ? (o.computeBoundingSphere(), o.boundingSphere) : (o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); l.push([o, e.center.clone().applyMatrix4(o.matrixWorld), e.radius]) }); finos.push(...l.filter(q => ['metal', 'liso', 'madera', 'vidrio', 'lama'].includes(q[0].userData.mat))); return l })(); for (const [o, c, r] of orden) o.userData.lejos = Math.max(0, c.distanceTo(cam.position) - r) + r * .15; for (const [o, c, r] of finos) o.visible = c.distanceTo(cam.position) - r < (o.userData.mat === 'metal' ? 150 : 400) }
 R.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || (a.object.userData.lejos ?? 1e6) - (b.object.userData.lejos ?? 1e6) || a.id - b.id)
-let campo = null, volando = false, MU = null, MOL = null; const pinta = ajena => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.carr.visible = v || pos.x > 250 || pos.y > 84; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; ajena || vista(); if (MU) aligera(v); sombraCerca(cam.position.x, -cam.position.z, cam.position.y, v && cam.position.y > 70); if (MU) MU?.userData.paisaje.paso(cam); MOL?.paso(performance.now(), R.domElement.height); ordena(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
+let campo = null, volando = false, MU = null, MOL = null; const pinta = ajena => { const v = modo === 3, f = v || pos.y > (campo ? 78 : 84) || pos.x > 350; if (MU && (f !== campo || v !== volando)) MU.userData.salir(campo = f, volando = v); if (MU) { MU.userData.cristo.visible = v || Math.hypot(pos.x - 240, pos.y - 12) < 105; MU.userData.carr.visible = v || pos.x > 250 || pos.y > 84; MU.userData.senales.visible = v || pos.x > 170 || pos.y > 84; MU.userData.escuela.visible = v || Math.hypot(pos.x - 334, pos.y - 66) < 110 }; ajena || vista(); if (MU) aligera(v); sombraCerca(cam.position.x, -cam.position.z, cam.position.y, v && cam.position.y > 70); if (MU) MU?.userData.paisaje.paso(cam); MOL?.paso(performance.now(), R.domElement.height); ordena(); amb.antes(cam); cielo.position.copy(cam.position); R.render(S, cam) }
 const talla = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix() }; addEventListener('resize', talla); talla()
 const mira = (dx, dy, k) => { giro -= dx * k; incl = Math.max(modo === 3 ? -1.55 : -1.3, Math.min(1.3, incl - dy * k)) }
 const lienzo = R.domElement; let arrastre = null
