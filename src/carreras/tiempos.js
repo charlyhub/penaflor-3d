@@ -1,8 +1,8 @@
 // Mejor vuelta y fantasma, guardados en el aparato con el nombre y los metros del circuito
 import { Quaternion as Q, Vector3 as V } from 'three'
-const HZ = 8, clave = C => 'penaflor-coche|' + C.id + '|' + C.metros
-export function leeRecord(C) { try { const r = JSON.parse(localStorage.getItem(clave(C))); return r && r.t > 3 && r.t < 3600 && Array.isArray(r.p) ? r : null } catch { return null } }
-export function guardaRecord(C, r) { try { localStorage.setItem(clave(C), JSON.stringify({ t: +r.t.toFixed(3), p: r.p.map(v => v && +v.toFixed(2)), g: r.g })) } catch { /* sin memoria: vale mientras no se cierre */ } }
+const HZ = 8, clave = (C, t) => 'penaflor-coche|' + C.id + '|' + C.metros + (t && t !== 'trueno' ? '|' + t : '')      // cada tractor, sus tiempos; los de antes son de Trueno
+export function leeRecord(C, t) { try { const r = JSON.parse(localStorage.getItem(clave(C, t))); return r && r.t > 3 && r.t < 3600 && Array.isArray(r.p) ? r : null } catch { return null } }
+export function guardaRecord(C, r, t) { try { localStorage.setItem(clave(C, t), JSON.stringify({ t: +r.t.toFixed(3), p: r.p.map(v => v && +v.toFixed(2)), g: r.g })) } catch { /* sin memoria: vale mientras no se cierre */ } }
 export class Fantasma {
   constructor(t) { this.d = []; if (t) try { this.d = Array.from(new Int16Array(Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer)) } catch { this.d = [] } this.n = Math.floor(this.d.length / 7) }
   apunta(t, c) { if (this.n > 5000 || t < this.n / HZ) return; const { p, q } = c; this.d.push(...[p.x * 60, p.y * 60, p.z * 60, q.x * 3e4, q.y * 3e4, q.z * 3e4, q.w * 3e4].map(Math.round)); this.n++ }

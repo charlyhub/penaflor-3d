@@ -457,6 +457,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Características inventadas: Trueno llega a 38 km/h y da la vuelta en 5,2 m; Chispas, a 24 km/h y en 5,7 m. El remolque es más ancho que Chispas, así que con él puesto manda el remolque.
 - Sin comprobar en un móvil de verdad, ni el sonido de Chispas de oído.
 
+## Versión 53: exposición de tractores, y los dos en las carreras
+
+- Al elegir tractor se ven los dos en miniatura, barnizados y girando sobre una plataforma, con su nombre y su ficha. Sale en «A la meta», en las carreras y, paseando en tractor, con el botón del tractor o la tecla G.
+- Chispas también corre en las carreras. Para que pise como Trueno, su miniatura es un 42 % mayor de lo que le tocaría a escala. Datos inventados: 31 km/h de punta contra 35, gira un 8 % menos y acelera un 10 % menos.
+- Cada tractor guarda sus propios tiempos y su fantasma. Los que ya había son de Trueno. Los retos dicen con qué tractor se hizo la vuelta y se corren con el mismo; los antiguos siguen valiendo.
+- El barro de la carrera solo mancha a Trueno.
+- Sin comprobar en un móvil de verdad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
