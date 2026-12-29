@@ -434,6 +434,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La página publicada cuenta visitas con GoatCounter (cuenta `penaflor3d`), sin cookies. Se ven en https://penaflor3d.goatcounter.com. El archivo `paseo.html` no cuenta.
 - Para quitarlo, borrar `VISITAS` en `vite.config.js`. Para no contarse uno mismo: abrir una vez la web acabada en `#toggle-goatcounter`.
 
+## Versión 50: paso entre la 279 y la 285
+
+- Aviso del dueño del proyecto: en realidad es más ancho. En el plano del Catastro mide 2,47 m entre esquinas. Con las vistas de 2025 desde cuatro sitios (solo miradas) salen unos 3,5 m, y con la foto aérea oficial, alrededor de 3. Se deja en 3,44 m.
+- Se ha retirado 85 cm la esquina de la 285 y medio metro la fachada de la 279; ese medio metro se pierde a lo largo de la 278. Está en `datos/ajustes.json`.
+- Arreglado en «A la meta»: si el tractor salía en un rincón muy estrecho, el botón «Empezar» podía no hacer nada.
+- **Duda.** En las vistas, la 279 parece estar algo más atrás todavía y desplazada hacia la calle de la 289. No se ha tocado porque los dos métodos no coinciden. Una medida con metro entre las dos esquinas lo aclara.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
