@@ -1,20 +1,21 @@
 import { pintaMural } from './mural.js'
 import * as T from 'three'
+import { paisaje, follaje } from './paisaje.js'
 import { escala } from './materiales.js'
 // Todo se junta por material: pocas piezas, movimiento fluido.
-const CELDAS = { liso: 84, metal: 84, madera: 110, lejos: 700, campo: 170 }   // tamano de los trozos en que se reparte cada material
+const CELDAS = { liso: 84, metal: 84, madera: 110, lejos: 700, campo: 170, valle: 330 }   // tamano de los trozos en que se reparte cada material
 let lotes = {}, luces = []; const col = new T.Color()
 const V = (x, y, z) => new T.Vector3(x, z, -y)            // x este, y norte, z arriba
-function tri(mat, p, n, uv, c = '#ffffff') {
+function tri(mat, p, n, uv, c = '#ffffff', luz = n) {
   if (mat.includes('|')) { const [m, k] = mat.split('|'); mat = m; if (c === '#ffffff') c = k }
   const ce = CELDAS[mat] || 140, cl = mat + '|' + Math.floor(p[0].x / ce) + '|' + Math.floor(p[0].z / ce)
   const l = lotes[cl] ??= { p: [], n: [], u: [], c: [] }, e = escala(mat)
   const ab = p[1].clone().sub(p[0]), ac = p[2].clone().sub(p[0]); let o = [0, 1, 2]
   if (ab.cross(ac).dot(n) < 0) o = [0, 2, 1]
   Array.isArray(c) ? col.setRGB(c[0], c[1], c[2]) : col.set(c)
-  for (const i of o) { l.p.push(p[i].x, p[i].y, p[i].z); l.n.push(n.x, n.y, n.z); l.u.push(uv[i][0] / e[0], uv[i][1] / e[1]); l.c.push(col.r, col.g, col.b) }
+  for (const i of o) { l.p.push(p[i].x, p[i].y, p[i].z); l.n.push(luz.x, luz.y, luz.z); l.u.push(uv[i][0] / e[0], uv[i][1] / e[1]); l.c.push(col.r, col.g, col.b) }
 }
-function cuad(mat, p, n, uv, c) { tri(mat, [p[0], p[1], p[2]], n, [uv[0], uv[1], uv[2]], c); tri(mat, [p[0], p[2], p[3]], n, [uv[0], uv[2], uv[3]], c) }
+function cuad(mat, p, n, uv, c, luz) { tri(mat, [p[0], p[1], p[2]], n, [uv[0], uv[1], uv[2]], c, luz); tri(mat, [p[0], p[2], p[3]], n, [uv[0], uv[2], uv[3]], c, luz) }
 const area2 = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
 function relleno(anillos, f) {
   const v = anillos.map((r, i) => { const w = r.map(p => new T.Vector2(p[0], p[1])); return (area2(r) > 0) === (i === 0) ? w : w.reverse() })
@@ -677,10 +678,10 @@ function recuestos(g, E, H) {
     const nor = j => { const p = e[Math.max(0, j - 1)], q = e[Math.min(e.length - 1, j + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[1] - p[1]) / l, -(q[0] - p[0]) / l] }, na = nor(i), nb = nor(i + 1); for (const d of [-w / 2 + .3, 0, w / 2 - .3]) { if (!d && i % 3) continue; const p = (c, k) => { const n = c === a ? na : nb, x = c[0] + n[0] * (d + k), y = c[1] + n[1] * (d + k); return V(x, y, H(x, y) + .055) }; cuad('liso', [p(a, .06), p(b, .06), p(b, -.06), p(a, -.06)], arriba, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e7e0') } }
   { const O = new T.Object3D(), C = new T.Color(), grupos = {}, copas = [], r = azar(91); for (const q of B.bosque) (grupos[q[2] + '|' + Math.floor(q[0] / 150) + '|' + Math.floor(q[1] / 150)] ??= []).push(q)
     const bola = new T.IcosahedronGeometry(1, 1), po = bola.attributes.position; for (let i = 0; i < po.count; i++) { const k = 1 + .22 * Math.sin(po.getX(i) * 9.1 + po.getY(i) * 7.3) * Math.cos(po.getZ(i) * 8.7); po.setXYZ(i, po.getX(i) * k, po.getY(i) * k, po.getZ(i) * k) } bola.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 1).attributes.position.array.slice(), 3))
-    const tronco = new T.CylinderGeometry(.1, .17, 1, 6), mc = new T.MeshStandardMaterial({ roughness: 1 }), mt = new T.MeshStandardMaterial({ color: '#6b5a49', roughness: 1 })
+    const tronco = new T.CylinderGeometry(.1, .17, 1, 6), mc = follaje(new T.MeshStandardMaterial({ roughness: 1 })), mt = new T.MeshStandardMaterial({ color: '#6b5a49', roughness: 1 })
     for (const [k, l] of Object.entries(grupos)) { const pino = k[0] === '1', copa = new T.InstancedMesh(bola, mc, l.length * 3), pie = new T.InstancedMesh(tronco, mt, l.length)
       l.forEach(([x, y, , e], i) => { const z = H(x, y), h = (pino ? 9 : 11) * e; O.position.copy(V(x, y, z + h * .38 - .3)); O.scale.set(1, h * .8, 1); O.rotation.set(0, 0, 0); O.updateMatrix(); pie.setMatrixAt(i, O.matrix)
-        for (let j = 0; j < 3; j++) { const R = (pino ? [2.5, 2.2, 1.5] : [2.1, 2.2, 1.4])[j] * e, zz = (pino ? [.55, .74, .92] : [.38, .62, .86])[j] * h; O.position.copy(V(x + (r() - .5) * 1.3, y + (r() - .5) * 1.3, z + zz)); O.scale.set(R, R * (pino ? .68 : .95), R); O.rotation.set(r() * .4, r() * 6, r() * .4); O.updateMatrix(); copa.setMatrixAt(i * 3 + j, O.matrix); copa.setColorAt(i * 3 + j, C.setHSL(pino ? .235 + r() * .03 : .215 + r() * .03, .33, (pino ? .13 : .17) + r() * .06)) } })
+        for (let j = 0; j < 3; j++) { const R = (pino ? [2.5, 2.2, 1.5] : [2.1, 2.2, 1.4])[j] * e, zz = (pino ? [.55, .74, .92] : [.38, .62, .86])[j] * h; O.position.copy(V(x + (r() - .5) * 1.3, y + (r() - .5) * 1.3, z + zz)); O.scale.set(R, R * (pino ? .68 : .95), R); O.rotation.set(r() * .4, r() * 6, r() * .4); O.updateMatrix(); copa.setMatrixAt(i * 3 + j, O.matrix); copa.setColorAt(i * 3 + j, C.setHSL(pino ? .235 + r() * .03 : .215 + r() * .03, .3, (pino ? .1 : .115) + r() * .06)) } })
       copa.computeBoundingSphere(); pie.computeBoundingSphere(); copas.push(copa); g.add(copa, pie) }
     const lisa = new T.IcosahedronGeometry(1.08, 0); lisa.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 0).attributes.position.array.slice(), 3))
     g.userData.salir = (si, simple) => { fuera.visible = si; for (const c of copas) c.geometry = si && !simple ? bola : lisa } }      // desde dentro del pueblo los arboles del valle van sencillos
@@ -762,8 +763,9 @@ export async function mundo(E, mats, H, avisa = () => {}) {
     for (const k of ['plaza', 'cemento', 'rosa', 'enlosado', 'cesped', 'terrizo', 'asfalto', 'empedrado', 'camino', 'prado', 'orilla']) for (const t of E.suelo[k]) m[Math.floor((t[0] - X) / P) + ',' + Math.floor((Y - t[1]) / P)] = 1
     const lleno = (i, j) => m[i + ',' + j], junto = (i, j, n) => { for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (lleno(i + a, j + b)) return true; return false }
     const pieza = (c, d, t, baja, faldon) => {
-      const q = [[c, d], [c + t, d], [c + t, d - t], [c, d - t]], z = q.map(v => H(...v) - baja), uv = q.map(v => [(v[0] + 1480) / 3200, (v[1] + 1450) / 3200]), p = q.map((v, k) => V(v[0], v[1], z[k])), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); cuad('lejos', p, n, uv)
-      if (faldon) for (let k = 0; k < 4; k++) { const l = (k + 1) % 4, w = [p[k], p[l], V(q[l][0], q[l][1], z[l] - 6), V(q[k][0], q[k][1], z[k] - 6)]; for (const s of [1, -1]) cuad('lejos', w, n.clone().setY(0).add(V((q[l][1] - q[k][1]) / t * s, -(q[l][0] - q[k][0]) / t * s, 0)).normalize(), [uv[k], uv[l], uv[l], uv[k]]) }
+      const fina = c >= -680 && c + t <= 1120 && d <= 900 && d - t >= -500, mt = fina ? 'valle' : 'lejos'; if (fina && t === 25 && baja < 1) { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) pieza(c + a * 12.5, d - b * 12.5, 12.5, baja, faldon || c < -654 || c + t > 1094 || d > 874 || d - t < -474); return }      // donde llega la foto buena, la buena y con el relieve mas fino
+      const q = [[c, d], [c + t, d], [c + t, d - t], [c, d - t]], z = q.map(v => H(...v) - baja), uv = q.map(v => fina ? [(v[0] + 680) / 1800, (v[1] + 500) / 1400] : [(v[0] + 1480) / 3200, (v[1] + 1450) / 3200]), p = q.map((v, k) => V(v[0], v[1], z[k])), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); cuad(mt, p, n, uv)
+      if (faldon || !fina && t === 25 && baja < 1 && c > -706 && c < 1126 && d < 926 && d > -506) for (let k = 0; k < 4; k++) { const l = (k + 1) % 4, w = [p[k], p[l], V(q[l][0], q[l][1], z[l] - 6), V(q[k][0], q[k][1], z[k] - 6)]; for (const s of [1, -1]) cuad(mt, w, V((q[l][1] - q[k][1]) / t * s, -(q[l][0] - q[k][0]) / t * s, 0), [uv[k], uv[l], uv[l], uv[k]], undefined, n) }      // la falda tapa las rendijas: con la luz del suelo, para que no se vea como una raya negra
     }
     for (let i = 0; i < 125; i++) for (let j = 0; j < 125; j++) {
       const c = X + i * P, d = Y - j * P; let dentro = true; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (!lleno(i + a, j + b)) dentro = false
@@ -810,7 +812,8 @@ export async function mundo(E, mats, H, avisa = () => {}) {
   for (const [x, y, h, a, b, poste] of E.luces.forja_suelta) { const z = H(x + a * .5, y + b * .5), k = poste ? .1 : 0; if (poste) barra('madera', V(x, y, z - .3), V(x, y, z + poste), .11, '#8a7055', 8); farol({ a: [x + a * k - b, y + b * k + a], b: [x + a * k + b, y + b * k - a], n: [a, b] }, 1, z + h) }
   bar(g, E.mob.bar, H)
   avisa('campo'); await respira(); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
-  for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'lejos'].includes(k); me.receiveShadow = true; me.userData.mat = k; b.computeBoundingSphere(); g.add(me) }
+  for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'valle', 'lejos'].includes(k); me.receiveShadow = true; me.userData.mat = k; b.computeBoundingSphere(); g.add(me) }
+  await respira(); g.userData.paisaje = paisaje(g, H, mats)
   lotes = {}; g.userData.luces = luces; luces = []
   return g
 }

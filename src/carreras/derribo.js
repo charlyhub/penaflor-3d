@@ -1,6 +1,6 @@
 // Romper paredes: recorta de verdad lo dibujado, abre el hueco tambien para el choque y lo deja todo como estaba al acabar
 import * as T from 'three'
-const NO = new Set(['campo', 'lejos', 'campo_lejos', 'tierra', 'hierba', 'adoquin', 'baldosa', 'losetas', 'losa', 'canto', 'cesped', 'arena']), NC = 240, HONDO = 1.25
+const NO = new Set(['campo', 'valle', 'lejos', 'campo_lejos', 'tierra', 'hierba', 'adoquin', 'baldosa', 'losetas', 'losa', 'canto', 'cesped', 'arena']), NC = 240, HONDO = 1.25
 const azar = (a, b) => a + Math.random() * (b - a), lim = (v, a, b) => v < a ? a : v > b ? b : v
 const cose = P => { P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), me = L => { const h = []; for (const p of L) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p) } h.pop(); return h }; return [...me(P), ...me(P.reverse())] }      // contorno convexo, contra las agujas
 // un vertice son 11 numeros: sitio, normal, textura y color. Devuelve los trozos de fuera y el de dentro

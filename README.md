@@ -90,6 +90,7 @@ Las fotos, las notas, las copias y los datos originales se quedan en el ordenado
 
 - Edificios y parcelas: Dirección General del Catastro, servicio INSPIRE.
 - Foto aérea y relieve: PNOA y modelo digital del terreno del IGN, CC-BY 4.0 scne.es.
+- Posición de los molinos eólicos: Junta de Castilla y León (IDECyL, «Renovables CyL: instalaciones puntual»), consultada el 29-12-2026.
 - Las vistas a pie de calle se han usado solo para mirar y medir. No se ha guardado ni usado ninguna de esas imágenes en el proyecto.
 - Texturas y escudo: dibujos propios.
 - [Three.js](https://threejs.org/), licencia MIT.

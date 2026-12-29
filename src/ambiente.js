@@ -71,7 +71,7 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
     const dia = al > -4; sol.color.copy(F[1]).lerp(cg.set('#dfe4ea'), nub * .6); sol.intensity = F[2] * (1 - .9 * nub); hemi.color.copy(F[3]).lerp(cg.set('#dfe3e8').multiplyScalar(F[5] / 2.1 * .5 + .5), nub * .5); hemi.groundColor.copy(F[4]).lerp(cg.set('#d5dbe4'), act.ni * .5); hemi.intensity = F[5] * (1 - .2 * act.ll + (al < -4 ? .3 : .04) * act.ni)
     const v = dia ? d.clone().setY(Math.max(d.y, .06)).normalize() : LUNA; if (!dirAntes || dirAntes.distanceTo(v) > .002) { dirAntes = v.clone(); fijaSol(v) }
     cu.cen.value.copy(F[6]); cu.hor.value.copy(F[7]); cu.nube.value.copy(F[9]); cu.gris.value.copy(gris); cu.ast.value.copy(dia ? d : LUNA); cu.k.value.set(nub, F[10], Math.max(0, Math.min(1, (-al - 4) / 8)), dia ? 0 : 1)
-    S.fog.color.copy(F[8]).lerp(cg.setRGB(gris.x, gris.y, gris.z), nub); S.fog.near = 180 - 140 * nub; S.fog.far = 1500 - 700 * act.ll - 1000 * act.ni * (1 - act.ll)
+    S.fog.color.copy(F[8]).lerp(cg.setRGB(gris.x, gris.y, gris.z), nub); S.fog.near = 320 - 280 * nub; S.fog.far = 1500 - 700 * act.ll - 1000 * act.ni * (1 - act.ll)
     const no = Math.max(F[11], 0); U.aAmb.value.set(no, act.ll, act.ni); U.aCielo.value.copy(F[7]).lerp(gris, nub).multiplyScalar(.75); if (luz) luz.emissiveIntensity = no * 1.9; if (halo) { halo.visible = no > .01; halo.material.uniforms.a.value = no * (.42 + .3 * nub) }
     const claro = Math.min(1, F[5] / 2.1 + .08); lluvia.material.uniforms.c.value.setRGB(.72 * claro, .77 * claro, .84 * claro); copos.material.uniforms.c.value.setRGB(.96 * claro + .06, .97 * claro + .06, claro + .07)
     lluvia.visible = act.ll > .02; lluvia.material.uniforms.a.value = act.ll; copos.visible = meta.ni > 0 && act.ni > .01; copos.material.uniforms.a.value = Math.min(1, act.ni * 3)
@@ -86,7 +86,7 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
     float r=length(w-cameraPosition);f=smoothstep(.5,1.4,r)*smoothstep(13.,8.,r);if(w.y<techo(w.xz)-.05)f=0.;vec4 m=viewMatrix*vec4(w,1.);gl_Position=f<=0.?vec4(2.,2.,2.,1.):projectionMatrix*m;gl_PointSize=min(pix*(.018+.02*fract(position.y*57.))/max(-m.z,.3),pix*.02);}`, 'void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c,f*a*smoothstep(.5,.22,d)*.92);\n#include <colorspace_fragment>\n}'))
   for (const o of [lluvia, copos]) { o.frustumCulled = false; o.visible = false; o.raycast = () => {}; o.renderOrder = 5; S.add(o) }
   const mideTecho = () => {                                 // vista desde arriba, una sola vez: a que altura esta lo primero que toca el agua
-    if (hechoTecho || !MU) return; hechoTecho = true; const X = -200, Y = -400, A = 640, y1 = 110, y0 = -60, c = new T.OrthographicCamera(-A / 2, A / 2, A / 2, -A / 2, 0, y1 - y0); c.position.set(X + A / 2, y1, Y + A / 2); c.up.set(0, 0, -1); c.lookAt(X + A / 2, y0, Y + A / 2); c.updateMatrixWorld()
+    if (hechoTecho || !MU) return; hechoTecho = true; const X = -200, Y = -400, A = 640, y1 = 110, y0 = -140, c = new T.OrthographicCamera(-A / 2, A / 2, A / 2, -A / 2, 0, y1 - y0); c.position.set(X + A / 2, y1, Y + A / 2); c.up.set(0, 0, -1); c.lookAt(X + A / 2, y0, Y + A / 2); c.updateMatrixWorld()
     const w = new T.WebGLRenderTarget(2048, 2048); w.depthTexture = new T.DepthTexture(2048, 2048, T.UnsignedIntType); w.depthTexture.minFilter = w.depthTexture.magFilter = T.NearestFilter
     const oc = [cielo, lluvia, copos, halo].map(o => { const v = o.visible; o.visible = false; return [o, v] }), ve = [MU.userData.cristo, MU.userData.escuela].map(o => { const v = o.visible; o.visible = true; return [o, v] }), sa = R.shadowMap.enabled
     S.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide }); R.setRenderTarget(w); R.clear(); R.render(S, c); R.setRenderTarget(null); S.overrideMaterial = null; R.shadowMap.enabled = sa; for (const [o, v] of [...oc, ...ve]) o.visible = v
@@ -115,7 +115,7 @@ export function ambiente({ R, S, sol, hemi, cielo, fijaSol }) {
   }
   const igual = () => act.h === meta.h && act.ll === meta.ll && act.ni === meta.ni
   return {
-    monta, meta, pon,
+    monta, meta, pon, noche: () => U.aAmb.value.x,
     fija(h, c, ya) { meta.h = h; meta.ll = c === 'lluvia' ? 1 : 0; meta.ni = c === 'nieve' ? 1 : 0; if (c !== 'despejado') mideTecho(); act.h = h; if (ya) Object.assign(act, meta); pon() },
     paso(dt) { t += dt; if (t > 4000) t = 0; if (igual()) return; const ir = (a, b, v) => a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt); act.ll = ir(act.ll, meta.ll, .7); act.ni = ir(act.ni, meta.ni, meta.ni ? .22 : .7); pon() },
     antes(cam) { mideTecho(); const p = R.domElement.height / 2 / Math.tan(cam.fov * RAD / 2); lluvia.material.uniforms.t.value = copos.material.uniforms.t.value = t; copos.material.uniforms.pix.value = p; if (halo) halo.material.uniforms.pix.value = p }

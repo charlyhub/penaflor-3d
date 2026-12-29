@@ -441,6 +441,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Arreglado en «A la meta»: si el tractor salía en un rincón muy estrecho, el botón «Empezar» podía no hacer nada.
 - **Duda.** En las vistas, la 279 parece estar algo más atrás todavía y desplazada hacia la calle de la 289. No se ha tocado porque los dos métodos no coinciden. Una medida con metro entre las dos esquinas lo aclara.
 
+## Versión 51: paisajes y molinos eólicos
+
+- **Campo.** El valle usa la foto aérea fina con relieve cada 12,5 m, surcos según la dirección de cada finca y grano de cerca. Las arboledas, el pinar y las matas están donde los enseña la foto aérea; alturas, formas y especies son aproximadas. La hierba suelta es de adorno.
+- **Molinos.** 139 aerogeneradores en funcionamiento, en su posición oficial (Junta de Castilla y León): Peñaflor III y IV, San Lorenzo A, B, C y D, Torozos II y A. El más cercano queda a 1,5 km.
+- Los de San Lorenzo miden 100 m de torre y 90 de rotor (BOE, San Lorenzo C y D; A y B se suponen iguales). Los de Peñaflor llevan rotor de 80 m, y la torre de 80 m es una suposición. En los de Torozos, 100 m de torre y 110 de rotor son una suposición.
+- **Dudas.** Altura del suelo de los que caen fuera del mapa: se toma la del páramo. Cuáles llevan luz roja y a qué ritmo: se ha puesto a todos, un destello cada 2 segundos. El viento y las vueltas son inventados.
+- La nieve no cuajaba en el campo más bajo, junto a la piscina: arreglado.
+- Sin comprobar en un móvil de verdad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
