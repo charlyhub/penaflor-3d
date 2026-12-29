@@ -5,12 +5,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { DT } from './fisica.js'
 import { ESC } from './coche.js'
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
-export const BOLA = .25 * ESC, ALTO_BOLA = -.035 * ESC, L = 2.75, TOPE = 1, FONDO = 4.05      // de la bola al eje; angulo maximo entre tractor y remolque
+export const ALTO_BOLA = -.035 * ESC, L = 2.75, TOPE = 1, FONDO = 4.05      // de la bola al eje; angulo maximo entre tractor y remolque
 const RU = .42, ANCHO = .9, SUBE = .43
 export const REDONDO = [[0, 1.95, .78], [0, 2.75, 1], [0, 3.3, .78], [-.4, 1.6, .37], [.4, 1.6, .37], [-.4, 3.68, .37], [.4, 3.68, .37], [0, .75, .25]]       // [a la derecha, hacia atras, radio]
 export class Remolque {
   constructor(m) { this.m = m; this.t = new T.Vector3(); this.g = 0; this.x = this.z = 0; this.y = this.lado = 0; this.gira = 0; this.pen = 9; this.golpe = 0; this.tijera = 0; this.a = {} }
-  bola(gr) { return [gr.p.x + Math.sin(gr.g) * BOLA, gr.p.z + Math.cos(gr.g) * BOLA] }
+  bola(gr) { return [gr.p.x + Math.sin(gr.g) * gr.T.bola, gr.p.z + Math.cos(gr.g) * gr.T.bola] }
   pon(gr) { this.g = gr.g; [this.x, this.z] = this.bola(gr); this.pen = 9; this.tijera = this.golpe = 0; this.suelo(null); this.guarda() }
   guarda() { this.a = { x: this.x, z: this.z, g: this.g, y: this.y, lado: this.lado } }
   circulos(f) { const s = Math.sin(this.g), c = Math.cos(this.g); for (const [a, b, r] of REDONDO) f(this.x + c * a + s * b, this.z - s * a + c * b, r) }

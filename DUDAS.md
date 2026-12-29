@@ -450,6 +450,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - La nieve no cuajaba en el campo más bajo, junto a la piscina: arreglado.
 - Sin comprobar en un móvil de verdad.
 
+## Versión 52: dos tractores, Trueno y Chispas
+
+- Se elige entre Trueno, el verde grande, y Chispas, uno rojo, pequeño y antiguo. En «A la meta» se escoge en el cuadro de salida; paseando en tractor, con el botón del tractor o la tecla G. El mismo remolque sirve para los dos y se recuerda el último elegido.
+- Chispas es un diseño propio al estilo de los años 60. No copia ningún modelo real ni lleva marca. Mide 1,58 m de ancho; Trueno, 2,86.
+- Características inventadas: Trueno llega a 38 km/h y da la vuelta en 5,2 m; Chispas, a 24 km/h y en 5,7 m. El remolque es más ancho que Chispas, así que con él puesto manda el remolque.
+- Sin comprobar en un móvil de verdad, ni el sonido de Chispas de oído.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
