@@ -1,6 +1,6 @@
 # Traza los circuitos del coche sobre los choques reales del mapa. Escribe src/carreras/circuitos.json
-# uso: python3 herramientas/06_circuitos.py
-import json,gzip,base64,math,heapq,numpy as np,cv2
+# uso: python3 herramientas/06_circuitos.py [id ...]      con nombres, solo rehace esos y deja los demas como estan (sus tiempos y retos dependen del trazado)
+import sys,json,gzip,base64,math,heapq,numpy as np,cv2
 from pathlib import Path
 from scipy.spatial import cKDTree
 R=Path(__file__).resolve().parent.parent
@@ -50,8 +50,9 @@ def alisa(L,fijo):                                      # banda elastica: curvas
         jx=np.clip(((L[:,0]-X0)/P).astype(int),3,NX-4); jy=np.clip(((Y1-L[:,1])/P).astype(int),3,NY-4); d=T.query(L)[0]; m+=np.c_[suave[jy,jx+2]-suave[jy,jx-2],suave[jy-2,jx]-suave[jy+2,jx]]*np.clip(2.1-d,0,1.4)[:,None]*.45
         m[fj]=0; L=L+m
     return L
-C=json.loads((R/'datos/circuitos.json').read_text(encoding='utf-8')); sal=[]
+C=json.loads((R/'datos/circuitos.json').read_text(encoding='utf-8')); sal=[]; hechos={c['id']:c for c in json.loads((R/'src/carreras/circuitos.json').read_text())}
 for c in C['circuitos']:
+    if sys.argv[1:] and c['id'] not in sys.argv[1:]: sal.append(hechos[c['id']]); continue
     L=[]; W=c['pasa']; fijo=[]
     for a,b in zip(W,W[1:]+W[:1]):
         if len(a)>2 and a[2]=='salto': L+=[(a[0]+(b[0]-a[0])*t/12,a[1]+(b[1]-a[1])*t/12) for t in range(12)]; m=((a[0]+b[0])/2,(a[1]+b[1])/2); fijo.append((m,math.dist(a[:2],b[:2])/2+.3))
@@ -71,6 +72,6 @@ for c in C['circuitos']:
         co.sort(); n_,f_=co[0],co[-1]; medio=o['ancho']/2; sale=n_-.42; print('  salto: pretil de',round(n_,2),'a',round(f_,2),'m')
         x,y=a_[0]+t[0]*(sale-o['largo']),a_[1]+t[1]*(sale-o['largo']); ra_.append(dict(x=round(x,2),z=round(-y,2),fx=round(t[0],4),fz=round(-t[1],4),largo=o['largo'],ancho=o['ancho'],alto=o['alto'],cae=1)); m_=(n_+f_)/2; zo.append(dict(x=round(a_[0]+t[0]*m_,2),z=round(-a_[1]-t[1]*m_,2),r=2.2,y=o['tapa']))
     for o in c['saltos']:
-        k=int(np.argmin(np.hypot(L[:,0]-o['en'][0],L[:,1]-o['en'][1]))); e_=L[(k+3)%len(L)]-L[k]; e_/=np.hypot(*e_); ra_.append(dict(x=round(L[k][0],2),z=round(-L[k][1],2),fx=round(e_[0],4),fz=round(-e_[1],4),largo=o['largo'],ancho=o['ancho'],alto=o['alto']))
+        k=int(np.argmin(np.hypot(L[:,0]-o['en'][0],L[:,1]-o['en'][1]))); e_=L[(k+3)%len(L)]-L[k]; e_/=np.hypot(*e_); ra_.append(dict(x=round(L[k][0],2),z=round(-L[k][1],2),fx=round(e_[0],4),fz=round(-e_[1],4),largo=o['largo'],ancho=o['ancho'],alto=o['alto'],**({'lanza':1} if o.get('lanza') else {})))
     sal.append(dict(id=c['id'],nombre=c['nombre'],lema=c['lema'],metros=round(l),rampas=ra_,pretiles=zo,a=[round(float(min(2,max(.9,v-.15))),2) for v in d],p=[[round(x,2),round(-y,2)] for x,y in L]))
 (R/'src/carreras/circuitos.json').write_text(json.dumps(sal,ensure_ascii=False,separators=(',',':')))

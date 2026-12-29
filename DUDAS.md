@@ -465,6 +465,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El barro de la carrera solo mancha a Trueno.
 - Sin comprobar en un móvil de verdad.
 
+## Versión 54: circuito «La ronda de los saltos»
+
+- Cuarto circuito, de 493 m: ronda del oeste, plaza y calle León. Lleva 17 rampas de madera, inventadas para el juego. Tres son grandes y empujan: el vuelo pasa de 5 m.
+- Los otros tres circuitos no se han movido, así que sus tiempos y retos siguen valiendo. `herramientas/06_circuitos.py` admite ahora el nombre del circuito para rehacer solo ese.
+- Probado con conductor automático y los dos tractores; una vuelta sale por unos 80 segundos. Sin comprobar en un móvil de verdad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
