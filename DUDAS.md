@@ -497,6 +497,11 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Vuelcos**: si se fuerza una curva se levantan dos ruedas y luego vuelca; también al caer de un salto de lado o por un golpe fuerte de costado. Da la vuelta entera y siempre acaba sobre las ruedas. También los dos tractores, en las carreras; a tamaño real y en «A la meta», no.
 - Los cuatro nuevos solo están en las carreras: el tractor grande y «A la meta» siguen con Trueno y Chispas.
 
+## Versión 58
+- **Las aceras se pueden subir** en las carreras. Trueno, la cosechadora y Chispas suben casi todos los bordillos aunque estén parados; el camión y el utilitario necesitan algo de carrerilla, y el deportivo tiene que llegar deprisa y pierde mucha velocidad. Un bordillo cogido fuerte solo con las ruedas de un lado puede ayudar a volcar.
+- Los escalones muy altos siguen siendo pared para todos.
+- Las puertas de los circuitos valen ahora también si se pasa por la acera de al lado (hasta 1,3 m más allá del poste). Los tiempos y retos de antes siguen valiendo.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

@@ -36,7 +36,7 @@ export function compruebaReto(r, puertas) {
   const { C, L, t } = r, P = C.p, n = puertas.length, parc = []; let sig = 1, k = 0
   for (let i = 0; i < L.length; i++) { const q = L[i]; let d = 1e9; for (let j = -14; j <= 14; j++) { const e = (k + j + P.length) % P.length, a = Math.hypot(P[e][0] - q.x, P[e][1] - q.z); if (a < d) { d = a; q.k = e } } if (d > 7) for (let e = 0; e < P.length; e++) { const a = Math.hypot(P[e][0] - q.x, P[e][1] - q.z); if (a < d) { d = a; q.k = e } } k = q.k; if (d > 9) return null
     if (!i) { if (Math.hypot(q.x - P[0][0], q.z - P[0][1]) > 6) return null; continue } const a = L[i - 1]; q.salta = Math.hypot(q.x - a.x, q.z - a.z) > 3.6; if (q.salta) { if (!puertas.some(g => Math.hypot(g.x - q.x, g.z - q.z) < 3.8)) return null; continue }
-    if (sig < n) { const g = puertas[sig], u0 = (a.x - g.x) * g.fx + (a.z - g.z) * g.fz, u1 = (q.x - g.x) * g.fx + (q.z - g.z) * g.fz; if (u0 < 0 && u1 >= 0) { const e = -u0 / (u1 - u0), x = a.x + (q.x - a.x) * e, z = a.z + (q.z - a.z) * e; if (Math.abs(-(x - g.x) * g.fz + (z - g.z) * g.fx) <= g.w + .4) parc[sig++] = (i - 1 + e) / HZ } } }
+    if (sig < n) { const g = puertas[sig], u0 = (a.x - g.x) * g.fx + (a.z - g.z) * g.fz, u1 = (q.x - g.x) * g.fx + (q.z - g.z) * g.fz; if (u0 < 0 && u1 >= 0) { const e = -u0 / (u1 - u0), x = a.x + (q.x - a.x) * e, z = a.z + (q.z - a.z) * e; if (Math.abs(-(x - g.x) * g.fz + (z - g.z) * g.fx) <= g.w + 1.5) parc[sig++] = (i - 1 + e) / HZ } } }
   const f = L[L.length - 1]; if (sig < n || Math.hypot(f.x - P[0][0], f.z - P[0][1]) > 7) return null; parc[0] = t; return parc
 }
 // la vuelta del reto, en el mismo formato que la guardada, apoyada en el suelo del mapa

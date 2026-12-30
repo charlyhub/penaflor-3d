@@ -11,10 +11,11 @@ export function prestado(M, pista, pretiles = []) {
   const muros = (x, y, f, r = 0) => { if (r > .55) { const v = new Set(), e = r - .5; for (const a of [-e, e]) for (const b of [-e, e]) for (const s of cerca(x + a, y + b)) v.add(s); v.forEach(f) } else for (const s of cerca(x, y)) f(s); for (const s of extra) f(s) }
   // un escalon mas alto que la panza del coche para como una pared; si va por el aire y llega por encima, no
   const RAYOS = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]), bordillo = (p, r) => {
-    const g0 = S.real(p.x, p.z), y0 = p.y - g0 < .22 ? Math.min(p.y - .04, g0 + .065) : p.y - .04; let mx = 0, bx = 0, bz = 0; for (const [a, b] of RAYOS) { if (S.real(p.x + a * r, p.z + b * r) < y0) continue; let ant = S.real(p.x, p.z); for (let d = .04; d < r + .039; d += .04) { const e = Math.min(d, r), h = S.real(p.x + a * e, p.z + b * e); if (h > y0 && h - ant > .05) { let a0 = Math.max(0, e - .04), b0 = e; for (let k = 0; k < 3; k++) { const c = (a0 + b0) / 2; S.real(p.x + a * c, p.z + b * c) > y0 ? b0 = c : a0 = c } const q = r - a0; if (q > mx) { mx = q; bx = a; bz = b } break } ant = h } }
+    const g0 = S.real(p.x, p.z), y0 = p.y - g0 < .22 ? m.sube > .065 ? g0 + m.sube : Math.min(p.y - .04, g0 + .065) : p.y - .04; let mx = 0, bx = 0, bz = 0; for (const [a, b] of RAYOS) { if (S.real(p.x + a * r, p.z + b * r) < y0) continue; let ant = S.real(p.x, p.z); for (let d = .04; d < r + .039; d += .04) { const e = Math.min(d, r), h = S.real(p.x + a * e, p.z + b * e); if (h > y0 && h - ant > .05) { let a0 = Math.max(0, e - .04), b0 = e; for (let k = 0; k < 3; k++) { const c = (a0 + b0) / 2; S.real(p.x + a * c, p.z + b * c) > y0 ? b0 = c : a0 = c } const q = r - a0; if (q > mx) { mx = q; bx = a; bz = b } break } ant = h } }
     if (mx < .003) return false; p.x -= bx * mx; p.z -= bz * mx; return true }
   const m = {
-    vuela: false, MAC, pretiles, suelo: (x, z) => suma(S.real(x, z), x, z), suave: (x, z) => suma(S.suave(x, z), x, z), tierra: S.tierra, ramp,
+    vuela: false, sube: 0, MAC,      // sube: hasta que altura de bordillo puede trepar ahora mismo quien pregunta
+    pretiles, suelo: (x, z) => suma(S.real(x, z), x, z), suave: (x, z) => suma(S.suave(x, z), x, z), tierra: S.tierra, ramp,
     dentro: (x, z, y = 1e3) => M.dentro(x, -z) || m.abierto && x > caja[0] + 2 && x < caja[1] - 2 && z > caja[2] + 2 && z < caja[3] - 2 || porEncima({ x, y, z }),
     detras: (h, x, z, aqui) => h > aqui + .025 && !M.dentro(x, -z),      // terreno de detras de una pared: no es suelo para el coche
     // saca un punto de dentro de las paredes; devuelve cuanto lo ha movido
