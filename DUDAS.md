@@ -213,7 +213,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - De imágenes antiguas, pueden haber cambiado: el de la calle Cerrada (2012) y el del final de Triana (2013).
 - Su sitio se calcula con una sola vista y la pared donde cuelgan: puede fallar 1 o 2 m. La altura es aproximada. Menos seguros: el del Almendral junto a la casa 44, el de la 318 (calle Sol), el de la 221 (Triana), el de la 108 (San Antón) y el de la 132 (Rafael Cavestany).
 - Tramos donde no se ha visto ninguno en las vistas miradas: Cervantes, Cantarranas, Dos de Mayo, Travesía José Antonio, parte baja de Triana, final de Paco el de la Criolla y Mayor entre la 148 y la 153. Puede que haya alguno que no se viera.
-- Bar Hornija (casa 181): toldo, rótulo, ventanas con reja, puerta, dos barriles y terraza, medidos sobre una vista de septiembre de 2025 (error probable, 20 cm). La terraza está como ese día. El toldo no lleva la marca de cerveza ni la papelera de helados. Por dentro no hay nada: detrás de la puerta solo se ve oscuro.
+- Bar Hornija (casa 181): toldo, rótulo, ventanas con reja, puerta, dos barriles y terraza, medidos sobre una vista de septiembre de 2025 (error probable, 20 cm). La terraza está como ese día (una mesa se corrió en la versión 67). El toldo no lleva la marca de cerveza ni la papelera de helados.
 
 ## Anchos de calle, aceritas y mapa grande (versión 21)
 - El plano del Catastro dibuja muchas calles del centro entre 0,5 y 1,5 m más estrechas de lo que son. Se han abierto 20 tramos con el ancho medido desde la calle: León (de 2-2,8 m a unos 3,2 al sur, 4,2 en el centro y 3,8 al norte), Cantarranas, Dos de Mayo, Hospital, General Franco, Menéndez Pelayo, San Juan, San Antón, Santa María (parte este), Paco el de la Criolla, Unión y Travesía José Antonio. La calle Sol se midió y ya estaba bien.
@@ -550,6 +550,18 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Botones de vista y sonido** arriba mientras se conduce: carreras, tractor grande y «A la meta».
 - **Más fluido.** En las carreras ya no se dibuja lo que tapan las casas: medido de antemano cada 6 m (`11_visibles.cjs`, `12_junta_visibles.py`, `datos/visibles.json`). **Si cambian las casas o los datos del pueblo hay que volver a medir** (una hora larga); si no se hace, el juego lo nota y lo dibuja todo como antes. Entre un 37 y un 55 % menos de piezas y entre un 25 y un 47 % menos de triángulos; comparadas las imágenes con y sin (`visibles.cjs`), no hay diferencia apreciable. Y si el aparato no llega, baja sola la definición, y la devuelve si no sirve de nada (`ritmo.mjs`).
 - Sin comprobar: la fluidez en un móvil de verdad (aquí no hay tarjeta gráfica; se ha medido el trabajo que se ahorra, no las imágenes por segundo).
+
+## Versión 67 · el Bar Hornija por dentro
+
+- Se entra **andando o corriendo**: se va hacia la puerta y se pasa. Se sale por la misma puerta. En bici, tractor o dron no se entra; si se cambia de modo estando dentro, se sale a la calle.
+- Hecho con siete fotos del vecino (30-12-2026) y con la fachada ya medida: ventana, puerta y ventana encajan. Las distancias salen de contar azulejos **suponiendo que miden 20 cm**; el error puede ser de unos 30 cm en el largo de las paredes y algo más en el fondo de la sala.
+- A ojo: la altura del techo (3,10 m), el sitio exacto de cada mesa y silla, lo que hay detrás de la barra a ras de suelo, el pasillo de los servicios y la cocina (solo se ve su claridad; no hay foto).
+- **Carteles, cuadros, fotos y marcas no se han copiado**: en su sitio y con sus colores hay dibujos propios (jarrones, un árbol, una guitarra, manchas). El azulejo es un dibujo propio del mismo estilo. Los tres pergaminos llevan letra que no dice nada.
+- No se han puesto **la clave del wifi, el teléfono, el número de lotería ni los nombres** que salen en las fotos, ni retratos. Tampoco los adornos de Navidad.
+- Luz siempre encendida y persianas bajadas, como en las fotos; no cambia con la hora. La luz del techo sobre las mesas no se ve en ninguna foto: se ha puesto claridad sin lámpara.
+- En la terraza, la mesa que quedaba delante de la puerta (y sus dos sillas) se ha corrido 75 cm para poder pasar.
+- **Aceras fuera del circuito** (aviso del vecino): a más de 12 m de la pista los vehículos de carreras iban a la altura de la calle y se hundían 11 cm en las aceras. Ahora usan la altura dibujada en todo el pueblo (`lejos.cjs`: de unos 4.900 puntos hundidos a 65, todos en el canto del bordillo).
+- Si se cambia `src/bar/plano.js`, hay que repetir `node herramientas/13_luz_bar.mjs` (un minuto). Prueba: `herramientas/pruebas-coche/bar.cjs`.
 
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
