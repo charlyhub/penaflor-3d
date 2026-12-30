@@ -42,13 +42,13 @@ if __name__=='__main__':
         p,d=rayo(la,lo,h,f,px,W,A); print(k,[round(c,1) for c in p],'rumbo',round(math.degrees(math.atan2(d[0],d[1]))%360,1))
     # ---- lista definitiva ----
     # en carretera: [tipo, eje, lado, separacion, punto cercano, cara (+1 mira hacia donde crece el eje)]
-    L=[('salida','wamba',-1,1.7,(734,-98.5),-1),('entrada','wamba',1,1.7,(738,-90),1),('50','wamba',1,1.5,(795,-90),1),('resalto','wamba',1,1.5,(893,-84),1),('resalto','wamba',-1,1.5,(704,-96),-1),('ciclistas','wamba',-1,1.9,(873,-94),-1),
+    L=[('salida','wamba',-1,1.7,(734,-98.5),-1),('entrada','wamba',1,1.7,(738,-90),1),('50','wamba',1,1.5,(795,-90),1),('resalto','wamba',1,1.5,(893,-84),1),('ganado','wamba',-1,1.7,(704,-96),-1),('ciclistas','wamba',-1,1.9,(873,-94),-1),
        ('km15','wamba',-1,1.2,(902,-92),-1),('km15','wamba',1,1.2,(903,-83),1),('70','wamba',1,1.5,(940,-80),1),('fin_adelantar','wamba',-1,1.5,(985,-86),-1),
        ('km16','monte',-1,1.2,(562.7,182.3),1),('resalto','monte',1,1.5,(939.1,582.7),1),('salida','monte',-1,1.7,(1031,658),-1),('entrada','monte',1,1.7,(1035.9,677.2),1),('50','monte',1,1.5,(1071.7,711.4),1),
        ('salida','subida',1,1.8,(650.5,340.6),1),('entrada','subida',-1,1.8,(636,332),-1),('animales','subida',1,1.7,(673,336),1),('curvas','subida',1,1.6,(501.8,330),1),('70','subida',-1,1.7,(458.3,318.8),-1),
        ('curva_der','subida',-1,1.6,(299.3,321.8),1),('curva_izq','subida',-1,1.6,(293.8,325.4),-1),('curva_izq','subida',-1,1.6,(285.9,330.5),-1),('curva_izq','subida',1,1.5,(206,455),1),('curva_izq','subida',1,1.5,(178.6,461.5),1),
        ('curva_izq','subida',1,1.5,(30,756),1),('curva_izq','subida',1,1.5,(20,768),1),('curva_der','subida',-1,1.6,(24.8,576.7),1),('km17','subida',1,1.2,(27.7,609.7),1),('km17','subida',-1,1.4,(19.5,611),-1)]
-    S=[]
+    MA=json.loads((R/'herramientas/marcas.json').read_text()); S=[]
     for t,e,l,s,p,c in L:
         w,g=EJ[e]; d=g.project(Point(p)); a,b=g.interpolate(max(0,d-2)),g.interpolate(min(g.length,d+2)); q=g.interpolate(d); m=math.hypot(b.x-a.x,b.y-a.y); tx,ty=(b.x-a.x)/m,(b.y-a.y)/m
         S.append([t,round(q.x-ty*l*(w/2+s),2),round(q.y+tx*l*(w/2+s),2),round(math.degrees(math.atan2(tx*c,ty*c))%360,1)])
@@ -58,7 +58,7 @@ if __name__=='__main__':
         ('curva_blanca',661.05,282.4,42),('venta',663.1,280.4,48),('stop',-19.5,786,185)]
     J={'fuente':'Vistas de Google de septiembre de 2025, solo miradas; ninguna imagen guardada. Posiciones con 1 a 3 m de margen. Rumbo: hacia donde mira la cara (0 norte, 90 este)','senales':S,
        'quitamiedos':[['subida',-1,.8,[634,336],[22,760]]],
-       'bandas':[['wamba',1,[[805,-93],[828,-92],[852,-91],[912,-87],[948,-84],[982,-81]]],['subida',-1,[[360,321],[405,322],[440,323]]],['monte',1,[[1046,680],[1056,690],[1078,711],[1092,724]]]],
-       'numeros':[['50','wamba',1,[785,-94.5],-1],['50','monte',1,[1064,697],-1],['70','subida',-1,[450,323],1]],
-       'stop':[['subida',-1,[677,329.4],1],[262.2,41.2,78]],'lomo':['wamba',[747,-94.6]]}
+       'bandas':[['wamba',1,MA['w_bandas']]],'damero':[['monte',1,MA['m_damero']],['subida',-1,[[326.8,321],[353.9,321.5],[378.3,322],[400,322],[422.7,322.6],[502.9,325],[525,326],[544,327],[560,328.5]]]],
+       'numeros':[['50','wamba',1,MA['w_50'],-1],['70','wamba',1,MA['w_70'],-1],['50','monte',1,MA['m_50'],-1],['70','subida',-1,[447.6,323.3],1],['50','subida',-1,[595.5,331.5],1]],
+       'stop':[['subida',-1,[677,329.4],1],[262.2,41.2,78]],'lomo':[['wamba',MA['w_lomo']],['monte',MA['m_lomo']]],'raya':['wamba',MA['w_raya']]}
     (R/'datos/senales.json').write_text(json.dumps(J,ensure_ascii=False).replace('], [','],\n['),encoding='utf-8'); print(len(S),'senales')

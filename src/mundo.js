@@ -2,6 +2,7 @@ import { pintaMural } from './mural.js'
 import * as T from 'three'
 import { paisaje, follaje } from './paisaje.js'
 import { senales } from './senales.js'
+import ELEC from '../datos/electricos.json'
 import { escala } from './materiales.js'
 // Todo se junta por material: pocas piezas, movimiento fluido.
 const CELDAS = { liso: 84, metal: 84, madera: 110, lejos: 700, campo: 170, valle: 330 }   // tamano de los trozos en que se reparte cada material
@@ -314,6 +315,14 @@ function cipres(x, y) {
   const g = new T.Group(), r = azar(7)
   hojas(g, 2900, (i, d, tinte) => { const h = Math.pow(r(), .85), R = 1.12 * Math.pow(Math.sin(Math.PI * Math.min(1, h * .82 + .16)), .75) * (.76 + .26 * r()), a = r() * 6.283; d.position.copy(V(x + Math.cos(a) * R, y + Math.sin(a) * R, 1.75 + h * 9)); const e = .09 + .06 * r(); d.scale.set(e, e * 1.9, e); d.rotation.set(r() * .5, r() * 6, r() * .5); tinte(col.setHSL(.26 + r() * .035, .3, .07 + r() * .07)) })
   return g
+}
+// postes de la luz de las carreteras, con su cable de uno a otro (datos/electricos.json)
+function tendido(H) {
+  let ant = null; for (const [l, x, y, h, m, f, a, b, d] of ELEC.postes) { const z = H(x, y), T = marco([x - b * .15, y + a * .15], [x + b * .15, y - a * .15], [a, b]), cab = V(x, y, z + h - .15)
+    if (m === 'madera') { barra('madera', V(x, y, z - .3), V(x, y, z + h), .115, '#7d6a55', 8); barra('metal', V(x - b * .02, y + a * .02, z + h - .25), V(x + a * .14, y + b * .14, z + h - .25), .02, '#6d6f6e', 4) }
+    else { const c = '#b9b5a8', k = Math.floor((h - .5) / .75); for (const u of [.02, .22]) caja(T, 'cemento', u, u + .06, z - .3, z + h, -.1, .1, c); for (let i = 0; i <= k; i++) caja(T, 'cemento', .08, .22, z + i * .75 - .05, z + i * .75 + .13, -.075, .075, '#aaa598'); caja(T, 'cemento', .08, .22, z - .3, z + h, -.02, .02, '#77746b'); caja(T, 'cemento', .0, .3, z + h - .06, z + h + .03, -.12, .12, c) }
+    if (f) { const L = Math.min(1.5, d * .32), z1 = z + h - .35; barra('metal', V(x + a * .08, y + b * .08, z1), V(x + a * L, y + b * L, z1 + .28), .028, '#8b8d8c'); farola(x + a * (L - .7), y + b * (L - .7), z1 + .02, [a, b]) }
+    if (ant && ant.l === l) { const n = 14, D2 = ant.p.distanceTo(cab), s = Math.min(1.5, D2 * D2 * .00055 + .12); let q = ant.p; for (let i = 1; i <= n; i++) { const t = i / n, w = ant.p.clone().lerp(cab, t); w.y -= 4 * s * t * (1 - t); barra('metal', q, w, .016, '#26282a', 3); q = w } } ant = { l, p: cab } }
 }
 function farola(x, y, z, n) { const a = V(x, y, z), b = V(x + n[0] * .75, y + n[1] * .75, z + .3); barra('metal', a, b, .028, '#8b8d8c'); const m = marco([x + n[0] * .7 + n[1] * .12, y + n[1] * .7 - n[0] * .12], [x + n[0] * .7 - n[1] * .12, y + n[1] * .7 + n[0] * .12], n); caja(m, 'metal', 0, .24, z + .26, z + .38, 0, .55, '#9a9c9b'); caja(m, 'luz', .03, .21, z + .235, z + .26, .05, .5, '#ece7d6'); alumbra(V(x + n[0] * 1.0, y + n[1] * 1.0, z + .2), V(n[0], n[1], 0)) }
 const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647
@@ -676,7 +685,7 @@ function recuestos(g, E, H) {
   for (const [x, y, r, h] of B.silos) { const z = H(x, y), n = 22, q = k => [Math.cos(k / n * 6.28319), Math.sin(k / n * 6.28319)]
     for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), N = V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0).normalize(), p = (c, z) => V(x + c[0] * r, y + c[1] * r, z), u = [k * r * .2856, (k + 1) * r * .2856]; cuad('chapa', [p(a, z - 1), p(b, z - 1), p(b, z + h), p(a, z + h)], N, [[0, u[0]], [0, u[1]], [h, u[1]], [h, u[0]]], '#dfe3e4'); tri('liso', [p(a, z + h), p(b, z + h), V(x, y, z + h + r * .5)], N.clone().multiplyScalar(.5).add(arriba).normalize(), [[0, 0], [1, 0], [0, 1]], '#c3c8ca') } }
   for (const [w, e] of B.ejes) for (let i = 0; i + 1 < e.length; i++) { const a = e[i], b = e[i + 1]; if (B.ejes.some(([v, o]) => o !== e && o.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) < v / 2 + 4))) continue      // en los cruces no hay rayas
-    const nor = j => { const p = e[Math.max(0, j - 1)], q = e[Math.min(e.length - 1, j + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[1] - p[1]) / l, -(q[0] - p[0]) / l] }, na = nor(i), nb = nor(i + 1); for (const d of [-w / 2 + .3, 0, w / 2 - .3]) { if (!d && i % 3 && e !== B.ejes[0][1]) continue; const p = (c, k) => { const n = c === a ? na : nb, x = c[0] + n[0] * (d + k), y = c[1] + n[1] * (d + k); return V(x, y, H(x, y) + .055) }; cuad('liso', [p(a, .06), p(b, .06), p(b, -.06), p(a, -.06)], arriba, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e7e0') } }
+    const nor = j => { const p = e[Math.max(0, j - 1)], q = e[Math.min(e.length - 1, j + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[1] - p[1]) / l, -(q[0] - p[0]) / l] }, na = nor(i), nb = nor(i + 1); for (const d of [-w / 2 + .3, 0, w / 2 - .3]) { if (!d && i % 3 && !(e === B.ejes[0][1] || e === B.ejes[2][1] && (a[0] < 655 || a[0] > 728 && a[0] < 992))) continue; const p = (c, k) => { const n = c === a ? na : nb, x = c[0] + n[0] * (d + k), y = c[1] + n[1] * (d + k); return V(x, y, H(x, y) + .055) }; cuad('liso', [p(a, .06), p(b, .06), p(b, -.06), p(a, -.06)], arriba, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e9e7e0') } }
   { const O = new T.Object3D(), C = new T.Color(), grupos = {}, copas = [], r = azar(91); for (const q of B.bosque) (grupos[q[2] + '|' + Math.floor(q[0] / 150) + '|' + Math.floor(q[1] / 150)] ??= []).push(q)
     const bola = new T.IcosahedronGeometry(1, 1), po = bola.attributes.position; for (let i = 0; i < po.count; i++) { const k = 1 + .22 * Math.sin(po.getX(i) * 9.1 + po.getY(i) * 7.3) * Math.cos(po.getZ(i) * 8.7); po.setXYZ(i, po.getX(i) * k, po.getY(i) * k, po.getZ(i) * k) } bola.setAttribute('normal', new T.BufferAttribute(new T.IcosahedronGeometry(1, 1).attributes.position.array.slice(), 3))
     const tronco = new T.CylinderGeometry(.1, .17, 1, 6), mc = follaje(new T.MeshStandardMaterial({ roughness: 1 })), mt = new T.MeshStandardMaterial({ color: '#6b5a49', roughness: 1 })
@@ -810,6 +819,7 @@ export async function mundo(E, mats, H, avisa = () => {}) {
   }
   mobiliario(g, E, H); recuestos(g, E, H); parque(g, E.parque, H); escuela(g, E.escuela, H); cierres(g, E.cierres, H); carreteras(g, E.carr, H); senales(g, E, H); triana(g, E.triana, H); ronda(g, E.ronda, H); for (const [x, y, h, a, b, mas] of E.luces.brazos) { const z = H(x + a * .5, y + b * .5); farola(x + (mas ? a * .07 : 0), y + (mas ? b * .07 : 0), z + h, [a, b]); if (mas) { barra('metal', V(x + a * .07, y + b * .07, z + mas), V(x + a * .07, y + b * .07, z + h + .02), .03, '#8b8d8c'); for (const q of [mas + .15, mas + .8]) barra('metal', V(x - a * .02, y - b * .02, z + q), V(x + a * .08, y + b * .08, z + q), .02, '#6d6f6e', 4) } }
   for (const [x, y, h, a, b, mt] of E.luces.postes) { const z = H(x, y), c = mt === 'madera' ? '#8a7055' : mt === 'metal' ? '#8e9190' : '#e4dfd4'; barra(mt, V(x, y, z - .2), V(x, y, z + h), mt === 'madera' ? .1 : mt === 'metal' ? .055 : .13, c, mt === 'cemento' ? 4 : 8); farola(x, y, z + h - 1.4, [a, b]) }
+  tendido(H)
   for (const [x, y, h, a, b, poste] of E.luces.forja_suelta) { const z = H(x + a * .5, y + b * .5), k = poste ? .1 : 0; if (poste) barra('madera', V(x, y, z - .3), V(x, y, z + poste), .11, '#8a7055', 8); farol({ a: [x + a * k - b, y + b * k + a], b: [x + a * k + b, y + b * k - a], n: [a, b] }, 1, z + h) }
   bar(g, E.mob.bar, H)
   avisa('campo'); await respira(); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])

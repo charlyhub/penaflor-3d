@@ -475,11 +475,20 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Señales y carteles de las tres entradas**: 47 señales sacadas de las vistas de Google de septiembre de 2025, solo mirándolas (no se ha guardado ni usado ninguna imagen). Dibujos propios. Su sitio puede bailar entre 1 y 3 metros.
 - **Kilómetros**: las únicas indicaciones con kilómetros que se ven son las dos de «Wamba 7», en el cruce de la ermita. Las de La Espina, La Santa Espina, Wamba (la del cruce de arriba) y A-60 no llevan kilómetros, así que no se los he puesto.
 - Hitos de la VP-5501 vistos: 15, 16 y 17. En la VP-5502 (la del monte) no se vio ninguno.
-- **Sin confirmar**: el triángulo que se ve a la salida hacia Wamba, junto a la nave (de lejos parece de resalto); la primera letra de «MARTES EN LA PLAZA» está borrada en el cartel de la venta ambulante; la placa de debajo de la señal de niños no se lee y va en blanco; las bandas pintadas del suelo están donde se vieron, pero su número exacto es aproximado.
+- **Sin confirmar**: la primera letra de «MARTES EN LA PLAZA» está borrada en el cartel de la venta ambulante; la placa de debajo de la señal de niños no se lee y va en blanco; las bandas pintadas del suelo están donde se vieron, pero su número exacto es aproximado.
 - El panel de «Ruta frecuentada por ciclistas» lleva un ciclista dibujado por mí y no lleva el escudo de la Diputación.
 - No puestas: las señales que quedan fuera del mapa (curvas y prohibido adelantar camino de Wamba, y el STOP del camino de abajo, pasada la piscina), y los anuncios de negocios.
 - La carretera del monte se ha alargado unos 135 metros, para que quepan sus carteles de entrada y salida. Trazado sacado de los puntos de esas mismas vistas.
 - Quitamiedos: por el lado del valle en toda la bajada, como se ve; dónde empieza y acaba exactamente es aproximado.
+
+## Versión 56
+- **Carreteras de Wamba y del monte medidas otra vez** sobre la ortofoto oficial del PNOA (IGN), estirada a lo largo de cada una: el eje estaba desviado entre 1 y 3 metros en varios tramos. Por eso una farola quedaba dentro de la calzada.
+- En dos sitios de la de Wamba (la nave de la casa 378 y la 364) el Catastro pone la pared más cerca de la carretera que la foto. He arrimado la calzada al otro lado cosa de un metro para que no se pisen. **Duda**: cuál de los dos tiene razón.
+- **Señal de la salida a Wamba**: es de ganado (vaca), no de resalto como puse en la 55. Vista de cerca.
+- **Bandas y números pintados**: ahora están donde se ven en la foto aérea (dos grupos de bandas, un 50 y un 70 camino de Wamba; cuadros y un 50 en la del monte; cuadros en la bajada). El segundo número de la bajada, el más cercano al pueblo, no se lee: he puesto 50.
+- **30 postes de la luz con su cable**, situados por su sombra en la foto aérea o por la vista de la calle (1 a 3 m de margen). Solo se dibuja un cable; en la realidad algunos tramos llevan varios. En la carretera del monte, entre la nave granate y la azul, las sombras no dejan ver si hay más.
+- Tramo asfaltado que faltaba: el camino que baja desde la carretera del monte hacia la ronda norte.
+- Hierba alta de las cunetas: repartida al azar en los tramos donde se ve cuneta; no son matas una a una.
 
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).

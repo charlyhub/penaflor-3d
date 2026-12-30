@@ -41,6 +41,7 @@ if(lab>.01)dc+=lab*((sin(su*7.854)*.13+sin(su*15.7+1.)*.05)*(1.-smoothstep(.22,.
 diffuseColor.rgb*=1.+dc;
 if(lc<150.)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.03,.97,.74),(1.-lab)*smoothstep(.42,.72,nc(wc*.9+9.))*.5*smoothstep(150.,30.,lc));
 diffuseColor.rgb*=1.-mat*.12;
+float so=smoothstep(.17,.035,dot(diffuseColor.rgb,vec3(.3,.59,.11)))*smoothstep(190.,70.,lc);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.27,.19)*(.75+.5*nc(wc*.9)),so*.8);
 float cu=smoothstep(.98,.86,vCu.y)*smoothstep(260.,70.,lc);if(cu>.01){float lar=(wc.x-wc.y)*.7,n1=nc(vec2(lar*.35,vCu.x*.9)),n2=nc(vec2(lar*1.3+7.,vCu.x*3.1)),n3=lc<60.?nc(vec2(lar*6.1,vCu.x*9.3)):.5;
 diffuseColor.rgb*=1.-.14*cu;diffuseColor.rgb*=1.+cu*((n1-.5)*.75+(n2-.5)*.65+(n3-.5)*.6);float ye=smoothstep(.45,.62,n1*.6+n2*.4)*smoothstep(.3,.6,dot(diffuseColor.rgb,vec3(.33)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.71,.64)*(.8+.4*n3),cu*ye*.6);}`) } }
     if (k === 'lejos') m[k].onBeforeCompile = s => { s.uniforms.rui = { value: ruido }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + RUIDO).replace('#include <map_fragment>', '#include <map_fragment>\nvec2 wc=vMapUv*3200.;float lc=length(vViewPosition);diffuseColor.rgb=GRADO(diffuseColor.rgb);diffuseColor.rgb*=1.+(nc(wc*.13+3.)-.5)*.13+(nc(wc*.42)-.5)*.14*smoothstep(900.,200.,lc);') }
