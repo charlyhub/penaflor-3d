@@ -533,6 +533,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Ruido al frenar y al derrapar**, hecho por código: la goma chilla más aguda en los coches y más ronca en los tractores; en tierra o nieve rasca y con lluvia sisea. También al frenar a tamaño real.
 - **La Rubia echa paja amarilla por detrás**, más cuanto más corre, y **a Melocotón se le va cayendo la fruta** sin parar, más con los golpes. Bota, rueda cuesta abajo y a los pocos segundos desaparece. Es adorno: no frena ni estorba. También sale en la repetición.
 
+## Versión 64
+- **Carreras con amigos, en pruebas**: hasta seis jugadores con nombre y vehículo, sala con código, nombre encima de cada coche, posición y vuelta en directo, ver a los demás al acabar (cambia cada 5 segundos), foto del podio en la plaza y todos los números de cada uno. Solo aparece con un enlace especial; los demás no ven nada.
+- **Falta poner en marcha el servidor** en Cloudflare (`servidor/LEEME.md`) y apuntar su dirección en `src/carreras/red.js`. Hasta entonces, no funciona en la web.
+- Los coches de los demás se atraviesan: no se chocan entre sí. Las sillas, la fruta y la paja que tira cada uno solo las ve él.
+- Quien se queda sin conexión tiene 25 segundos para volver. Cuando llega el primero, los demás tienen otro tanto de su tiempo más medio minuto (como poco, minuto y medio); quien no llega, sale como «Sin terminar».
+- Probado con dos navegadores y dos jugadores simulados, contra el servidor en este equipo. **Falta probarlo con móviles de verdad y por internet.**
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

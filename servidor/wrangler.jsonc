@@ -1,0 +1,10 @@
+{
+  // Servidor de las carreras con amigos. Se publica solo al subir a GitHub (ver LEEME.md)
+  "name": "penaflor-salas",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "vars": { "ORIGENES": "https://charlyhub.github.io" },
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+}
