@@ -540,6 +540,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Quien se queda sin conexión tiene 25 segundos para volver. Cuando llega el primero, los demás tienen otro tanto de su tiempo más medio minuto (como poco, minuto y medio); quien no llega, sale como «Sin terminar».
 - Probado con dos navegadores y dos jugadores simulados, contra el servidor en este equipo. **Falta probarlo con móviles de verdad y por internet.**
 
+## Versión 65
+- Servidor de las salas en marcha en Cloudflare: `penaflor-salas.penaflor3d.workers.dev`. Las carreras con amigos ya se pueden jugar desde la web con el enlace especial. **Falta probarlo entre varios móviles de verdad.**
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

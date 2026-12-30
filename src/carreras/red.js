@@ -1,5 +1,5 @@
-// Conexion con el servidor de las salas (servidor/). La direccion se pone aqui cuando esta publicado
-export const SERVIDOR = ''
+// Conexion con el servidor de las salas (servidor/). No es secreta: para crear salas hace falta la clave
+export const SERVIDOR = 'https://penaflor-salas.penaflor3d.workers.dev'
 const DE = (location.hash === '#prueba' && window.__servidor) || SERVIDOR, dir = () => DE
 export const hayServidor = () => !!dir()
 export async function creaSala(clave) { const r = await fetch(dir() + '/sala', { method: 'POST', headers: { 'x-clave': clave } }), o = await r.json().catch(() => ({})); if (!r.ok || !o.codigo) throw Error(o.mal || 'El servidor no contesta. Prueba dentro de un rato'); return o.codigo }
