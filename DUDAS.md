@@ -502,6 +502,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los escalones muy altos siguen siendo pared para todos.
 - Las puertas de los circuitos valen ahora también si se pasa por la acera de al lado (hasta 1,3 m más allá del poste). Los tiempos y retos de antes siguen valiendo.
 
+## Versión 59
+- **Pantalla de carreras en el móvil**: mapa, tiempo y velocidad en una tira arriba del todo, sin recuadros. Cámara, sonido y «Tamaño real» pasan a la pausa. El turbo que queda se ve en su propio botón. En ordenador no cambia.
+- **Dirección**: una corredera de izquierda a derecha en lugar del círculo. También al llevar el tractor a tamaño real y en «A la meta».
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
