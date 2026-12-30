@@ -14,21 +14,21 @@ class Codo {
 const yaw = (x, y, z, w) => Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)), vuelta = a => ((a + 128) % 256 + 256) % 256 - 128
 const recorre = (z, n, f) => { const a = [0, 0, 0, 0], b = [0, 0, 0, 0], L = []; for (let i = 0; i < n; i++) { const v = f?.(i), o = []; for (let j = 0; j < 4; j++) { const pre = j === 2 ? a[2] : a[j] + (i > 1 ? b[j] : 0); let e = v ? v[j] - pre : 0; if (j === 3) e = vuelta(e); e = z.num('xzyg'[j] + (i ? '' : 'i'), e); let q = pre + e; if (j === 3) q = vuelta(q); if (Math.abs(q) > 60000) throw Error('lejos'); b[j] = j === 3 ? vuelta(q - a[j]) : q - a[j]; a[j] = q; o.push(q) } L.push(o) } return L }
 // d: la vuelta guardada (8 veces por segundo: sitio y postura); suave: altura del suelo
-export function escribe(CIR, C, t, d, suave, chispas) {
-  const z = new Codo(), n = Math.min(4095, Math.ceil(Math.floor(d.length / 7) / 2)); z.crudo(4, VER); z.crudo(4, CIR.indexOf(C) + (chispas ? 8 : 0)); z.crudo(16, marca(C)); z.crudo(22, Math.round(t * 1000)); z.crudo(12, n)
+export function escribe(CIR, C, t, d, suave, quien, LOS) {
+  const z = new Codo(), n = Math.min(4095, Math.ceil(Math.floor(d.length / 7) / 2)); const nv = LOS && LOS.indexOf(quien) > 1; z.crudo(4, nv ? 2 : VER); z.crudo(4, CIR.indexOf(C) + (quien === 'chispas' ? 8 : 0)); if (nv) z.crudo(4, LOS.indexOf(quien));      /* los retos de los dos tractores siguen siendo los de siempre */ z.crudo(16, marca(C)); z.crudo(22, Math.round(t * 1000)); z.crudo(12, n)
   recorre(z, n, i => { const a = i * 14, x = d[a] / 60, y = d[a + 1] / 60, k = d[a + 2] / 60; return [Math.round(x * U), Math.round(k * U), Math.round((y - suave(x, k)) * U), Math.round(yaw(d[a + 3], d[a + 4], d[a + 5], d[a + 6]) / Math.PI / 2 * 256)] })
   const b = z.fin(), s = suma(b); b.push(s >> 8, s & 255); let r = ''; for (let i = 0; i < b.length; i += 3) { const v = b[i] << 16 | (b[i + 1] ?? 0) << 8 | (b[i + 2] ?? 0); for (let k = 0; k < (i + 2 < b.length ? 4 : b.length - i + 1); k++) r += AB[v >> 18 - 6 * k & 63] } return r
 }
 // devuelve { C, t, L, tractor } o { mal: por que no vale }
-export function leeReto(CIR, texto) {
+export function leeReto(CIR, texto, LOS = []) {
   try {
     if (typeof texto !== 'string' || texto.length > 40000) return { mal: 'No es un reto' }; const m = /reto=([\w-]+)/.exec(texto) || /^\s*([\w-]{40,})\s*$/.exec(texto); if (!m) return { mal: 'No es un reto' }; const s = m[1]; if (s.length > LARGO || s.length < 40) return { mal: 'El reto está incompleto' }
     const b = []; for (let i = 0; i < s.length; i += 4) { const q = [0, 1, 2, 3].map(k => i + k < s.length ? AB.indexOf(s[i + k]) : 0), v = q[0] << 18 | q[1] << 12 | q[2] << 6 | q[3], n = Math.min(4, s.length - i) - 1; for (let k = 0; k < n; k++) b.push(v >> 16 - 8 * k & 255) }
     const f = b.pop() | b.pop() << 8; if (suma(b) !== f) return { mal: 'El reto está incompleto o se ha estropeado al copiarlo' }
-    const z = new Codo(b); if (z.crudo(4) !== VER) return { mal: 'El reto es de otra versión del juego' }; const cual = z.crudo(4), C = CIR[cual & 7], h = z.crudo(16), t = z.crudo(22) / 1000, n = z.crudo(12); if (!C || h !== marca(C)) return { mal: 'El reto es de un circuito que ya no es igual' }
-    if (!(t > C.metros / 11 && t < 1000) || n < 8 || Math.abs(n / HZ - t) > .6) return { mal: 'El reto no cuadra' }
+    const z = new Codo(b); const ver = z.crudo(4); if (ver !== VER && ver !== 2) return { mal: 'El reto es de otra versión del juego' }; const cual = z.crudo(4), quien = ver === 2 ? LOS[z.crudo(4)] : cual & 8 ? 'chispas' : 'trueno'; if (!quien) return { mal: 'El reto es de otra versión del juego' }; const C = CIR[cual & 7], h = z.crudo(16), t = z.crudo(22) / 1000, n = z.crudo(12); if (!C || h !== marca(C)) return { mal: 'El reto es de un circuito que ya no es igual' }
+    if (!(t > C.metros / 12.5 && t < 1000) || n < 8 || Math.abs(n / HZ - t) > .6) return { mal: 'El reto no cuadra' }
     const L = recorre(z, n).map(([x, k, y, g]) => ({ x: x / U, z: k / U, y: y / U, g: g / 256 * Math.PI * 2 })); if (L.some(q => !(q.y > -1 && q.y < 6))) return { mal: 'El reto no cuadra' }
-    return { C, t, L, tractor: cual & 8 ? 'chispas' : 'trueno' }
+    return { C, t, L, tractor: quien }
   } catch { return { mal: 'No es un reto que se pueda leer' } }
 }
 // con el circuito delante: que vaya por la pista, a velocidad posible y pasando todas las puertas en orden. Da los tiempos en cada una

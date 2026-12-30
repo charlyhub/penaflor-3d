@@ -490,6 +490,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Tramo asfaltado que faltaba: el camino que baja desde la carretera del monte hacia la ronda norte.
 - Hierba alta de las cunetas: repartida al azar en los tramos donde se ve cuneta; no son matas una a una.
 
+## Versión 57
+- **Cuatro vehículos más en las carreras**, de diseño propio y sin marcas: La Rubia (cosechadora amarilla), Melocotón (camión de la fruta), Perdigón (utilitario antiguo) y Relámpago (deportivo). Pediste «2 más» y nombraste cuatro: están los cuatro.
+- **El «dos caballos»** es un utilitario inventado al aire de la época, no una copia del coche de verdad, porque su forma es un diseño con dueño.
+- Cada uno tiene su velocidad, aceleración, agarre, giro y estabilidad, y sus propios tiempos y retos. Los datos son de juego, no medidos.
+- **Vuelcos**: si se fuerza una curva se levantan dos ruedas y luego vuelca; también al caer de un salto de lado o por un golpe fuerte de costado. Da la vuelta entera y siempre acaba sobre las ruedas. También los dos tractores, en las carreras; a tamaño real y en «A la meta», no.
+- Los cuatro nuevos solo están en las carreras: el tractor grande y «A la meta» siguen con Trueno y Chispas.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
