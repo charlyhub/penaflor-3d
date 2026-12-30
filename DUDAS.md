@@ -563,6 +563,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Aceras fuera del circuito** (aviso del vecino): a más de 12 m de la pista los vehículos de carreras iban a la altura de la calle y se hundían 11 cm en las aceras. Ahora usan la altura dibujada en todo el pueblo (`lejos.cjs`: de unos 4.900 puntos hundidos a 65, todos en el canto del bordillo).
 - Si se cambia `src/bar/plano.js`, hay que repetir `node herramientas/13_luz_bar.mjs` (un minuto). Prueba: `herramientas/pruebas-coche/bar.cjs`.
 
+## Versión 68 · circuito nuevo: La ratonera
+
+- 550 m y 17 curvas (una cada 32 m), sin saltos; la recta más larga tiene 44 m. Plaza Mayor, Mayor, Hospital, San Antón, Mayor, travesía José Antonio, San Juan, Ancha, Sol, Hospital, plaza del Salvador, Cantarranas y vuelta a la plaza bordeando la fuente. Enseñado antes al vecino y aprobado.
+- Sirve también para los retos y las carreras con amigos. El servidor de salas tiene que publicarse a la vez (lo hace solo al subir la rama main).
+- Lo más estrecho: detrás del edificio de la plaza del Salvador, con 61 cm libres a cada lado del centro. Entre las curvas 3 y 14 la ida y la vuelta pasan a 4,5 m.
+- Reparto entre los seis en este circuito: de 97,2 (cosechadora) a 102,6 (Chispas); no se ha tocado ningún vehículo.
+- En `datos/circuitos.json`, un sitio marcado `'fija'` no se mueve al redondear las curvas.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

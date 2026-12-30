@@ -1,6 +1,6 @@
 // Una sala: hasta seis jugadores, una carrera detras de otra. No guarda nada de nadie: a las tres horas sin uso se borra entera
 import { DurableObject } from 'cloudflare:workers'
-const MAX = 6, VEH = ['trueno', 'chispas', 'cosechadora', 'camion', 'utilitario', 'deportivo'], CIR = ['iglesia', 'triana', 'pueblo', 'ronda'], VIDA = 3 * 3600e3, VUELVE = 25e3, CARGA = 30e3, SALIDA = 5000, PASO = 24      // PASO: bytes de cada posicion
+const MAX = 6, VEH = ['trueno', 'chispas', 'cosechadora', 'camion', 'utilitario', 'deportivo'], CIR = ['iglesia', 'triana', 'pueblo', 'ronda', 'ratonera'], VIDA = 3 * 3600e3, VUELVE = 25e3, CARGA = 30e3, SALIDA = 5000, PASO = 24      // PASO: bytes de cada posicion
 const DATOS = ['media', 'punta', 'metros', 'saltos', 'aire', 'derrape', 'turbo', 'golpes', 'vuelcos', 'rescates', 'estrellas']
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : a
 export class Sala extends DurableObject {

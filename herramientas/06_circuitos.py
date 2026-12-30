@@ -57,6 +57,7 @@ for c in C['circuitos']:
     for a,b in zip(W,W[1:]+W[:1]):
         if len(a)>2 and a[2]=='salto': L+=[(a[0]+(b[0]-a[0])*t/12,a[1]+(b[1]-a[1])*t/12) for t in range(12)]; m=((a[0]+b[0])/2,(a[1]+b[1])/2); fijo.append((m,math.dist(a[:2],b[:2])/2+.3))
         else: L+=camino(a,b)[:-1]
+        if len(a)>2 and a[2]=='fija': fijo.append((a[:2],1.3))      # la curva no se mueve de ahi al redondear
     L=alisa(L,fijo); L,l=reparte(L,1.); d,_=T.query(L); dv=np.array([M[int((Y1-y)/P),int((x-X0)/P)] for x,y in L]); fj=np.array([any(math.dist(p,a)<r+1 for a,r in fijo) for p in L]) if fijo else np.zeros(len(L),bool)
     a,b,e=np.roll(L,2,0),L,np.roll(L,-2,0); cr=np.abs((b-a)[:,0]*(e-a)[:,1]-(b-a)[:,1]*(e-a)[:,0])*2; ra=np.hypot(*(b-a).T)*np.hypot(*(e-b).T)*np.hypot(*(e-a).T)/np.maximum(cr,1e-6)
     print(c['id'],round(l),'m; radio min',round(ra.min(),1),'en',L[ra.argmin()].round(),'; hueco min',round(d[~fj].min(),2),'en',L[~fj][d[~fj].argmin()].round(),'; fuera',int((dv[~fj]==0).sum()))
