@@ -1,7 +1,8 @@
 // Sonido hecho por codigo: motor, derrape, golpes, turbo, estrellas y una melodia propia. Empieza apagado y solo se crea al encenderlo
 const GRAVE = .72      // cuanto baja el tono del motor: 1, como en la version 46; menos, mas grave
+import { MOTORES, arrancaMotor } from './motor.js'
 export function sonido() {
-  let motor = { r: 1, grande: .75 }, A = null, sal = null, mo = null, si = false, calla = true, ruido = null
+  let motor = { r: 1, grande: .75 }, A = null, sal = null, mo = null, si = false, calla = true, ruido = null, suyo = null, antes = 0, iba = 0
   const fuente = (tipo, f, g0, a) => { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.value = f; g.gain.value = g0; o.connect(g).connect(a); o.start(); return { o, g } }
   // un diesel viejo y cascado: cada explosion es un golpe ronco con traqueteo de chapa; van a destiempo, alguna falla y de vez en cuando petardea. 32 explosiones que se repiten; la velocidad de lectura son las vueltas
   const cascado = () => { const R = A.sampleRate, NE = 32, paso = R / 15, n = Math.round(NE * paso), b = A.createBuffer(1, n, R), d = b.getChannelData(0); let semilla = 7; const az = () => (semilla = semilla * 16807 % 2147483647) / 2147483647
@@ -20,16 +21,20 @@ export function sonido() {
     mo = { a, b, c, fil, gm, die, die2, g2, dg, t: 0, v: 1, chi: zumba('bandpass', 1500, 5), aire: zumba('bandpass', 700, .8), suelo: zumba('lowpass', 420, .4) }; return true }
   const sube = (p, v, s = .05) => p.setTargetAtTime(v, A.currentTime, s)
   const nota = (f, t, d, v = .16, tipo = 'triangle') => { const o = A.createOscillator(), g = A.createGain(), t0 = A.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + d); o.connect(g).connect(sal); o.start(t0); o.stop(t0 + d + .03) }
+  const tris = (f, d, v) => { const s = A.createBufferSource(), F = A.createBiquadFilter(), g = A.createGain(), t = A.currentTime; s.buffer = ruido; F.type = 'bandpass'; F.frequency.value = f; F.Q.value = .7; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(F).connect(g).connect(sal); s.start(t, Math.random() * .4, d + .05) }
   const suena = () => si && !calla && A
   return {
-    get si() { return si }, get A() { return A }, get mo() { return mo },
+    get si() { return si }, get A() { return A }, get sal() { return sal }, get mo() { return mo },
     pon(v) { if (v && !A && !arranca()) return false; si = v; if (A) { if (v) A.resume?.(); sube(sal.gain, v && !calla ? .5 : 0, .03) } return si },
-    motor(v) { motor = v },
+    motor(t) { motor = { ...t.motor, id: t.id, tope: t.mini.tope, topeG: t.tope || 8 }; antes = 0 },
     calla(v) { if (v === calla) return; calla = v; if (A) sube(sal.gain, si && !v ? .5 : 0, .04) },
-    paso(c, gas, tono = .72) { if (!suena()) return; const v = Math.abs(c.vel), aire = c.aire > .08, r = aire && gas ? 11 : v, f0 = 62 + r * 34 + (gas ? 14 : 0) + (c.echando ? 45 : 0), f = f0 * tono * (motor.fino || 1); sube(mo.a.o.frequency, f); sube(mo.b.o.frequency, f * 2.01); sube(mo.c.o.frequency, f * 6.1); // las vueltas suben y bajan con pereza, y al ralenti se vienen abajo y se recuperan
-      { const y = A.currentTime, dt = Math.min(.1, Math.max(0, y - mo.t)); mo.t = y; const quiere = (tono < .5 ? .8 : 1.15) * (.65 + .35 * GRAVE) + Math.min(1, r / 11) * .95 + (gas ? .3 : 0); mo.v += (quiere - mo.v) * Math.min(1, dt * (quiere > mo.v ? 1.5 : 1.1)); const cojea = Math.sin(y * 4.7) * Math.sin(y * 1.9 + 1) * (.09 - Math.min(.07, r * .012)); const vu = Math.max(.5, mo.v * (1 + cojea)); sube(mo.die.playbackRate, vu * motor.r, .03); sube(mo.die2.playbackRate, vu * .667 * motor.r, .03); sube(mo.g2.gain, motor.grande, .1); sube(mo.dg.gain, motor.fino ? .3 : .72, .1); sube(mo.a.g.gain, motor.fino ? .4 : .1, .1); sube(mo.b.g.gain, motor.fino ? .13 : .03, .1) }      /* fino: motor de coche, mas zumbido y menos traqueteo */
+    paso(c, gas, tono = .72) { if (!suena()) return; const deruedas = () => { const v = Math.abs(c.vel), aire = c.aire > .08; sube(mo.chi.g.gain, c.derrapa && !aire ? .2 : 0, .04); sube(mo.chi.F.frequency, 1250 + v * 60); sube(mo.aire.g.gain, c.echando ? .3 : 0, .08); sube(mo.suelo.g.gain, aire ? 0 : Math.min(.16, v * .017), .06) }
+      if (MOTORES[motor.id]) { const t = A.currentTime, dt = Math.min(.1, Math.max(0, t - antes)), G = tono < .5, v = Math.abs(c.vel) / (G ? motor.topeG : motor.tope); antes = t; suyo ||= arrancaMotor(A, sal); suyo.pon(motor.id); sube(mo.gm.gain, 0); const que = suyo.paso(v, gas, c.aire > .08, !!c.echando, dt, t, G ? .82 : 1)
+        if (que === 'cambio') tris(1400, .03, .1); else if (que === 'petardeo') { tris(520, .07, .5); tris(1900, .03, .22) } if (suyo.E.frenos) { iba = Math.max(iba - dt * .25, v); if (v < .05 && iba > .3) { iba = 0; tris(3200, .55, .3) } } return deruedas() } // el camion, al pararse, suelta el aire de los frenos
+      suyo?.calla(A.currentTime); const v = Math.abs(c.vel), aire = c.aire > .08, r = aire && gas ? 11 : v, f0 = 62 + r * 34 + (gas ? 14 : 0) + (c.echando ? 45 : 0), f = f0 * tono; sube(mo.a.o.frequency, f); sube(mo.b.o.frequency, f * 2.01); sube(mo.c.o.frequency, f * 6.1); // las vueltas suben y bajan con pereza, y al ralenti se vienen abajo y se recuperan
+      { const y = A.currentTime, dt = Math.min(.1, Math.max(0, y - mo.t)); mo.t = y; const quiere = (tono < .5 ? .8 : 1.15) * (.65 + .35 * GRAVE) + Math.min(1, r / 11) * .95 + (gas ? .3 : 0); mo.v += (quiere - mo.v) * Math.min(1, dt * (quiere > mo.v ? 1.5 : 1.1)); const cojea = Math.sin(y * 4.7) * Math.sin(y * 1.9 + 1) * (.09 - Math.min(.07, r * .012)); const vu = Math.max(.5, mo.v * (1 + cojea)); sube(mo.die.playbackRate, vu * motor.r, .03); sube(mo.die2.playbackRate, vu * .667 * motor.r, .03); sube(mo.g2.gain, motor.grande, .1); sube(mo.dg.gain, .72, .1); sube(mo.a.g.gain, .1, .1); sube(mo.b.g.gain, .03, .1) }
       sube(mo.fil.frequency, (950 + r * 90 + (gas ? 900 : 0)) * GRAVE); sube(mo.gm.gain, .165 + Math.min(.065, r * .0065) + (gas ? .065 : 0))
-      sube(mo.chi.g.gain, c.derrapa && !aire ? .2 : 0, .04); sube(mo.chi.F.frequency, 1250 + v * 60); sube(mo.aire.g.gain, c.echando ? .3 : 0, .08); sube(mo.suelo.g.gain, aire ? 0 : Math.min(.16, v * .017), .06) },
+      deruedas() },
     golpe(f) { if (!suena()) return; const s = A.createBufferSource(), F = A.createBiquadFilter(), g = A.createGain(), t = A.currentTime, v = Math.min(.8, .15 + f * .12); s.buffer = ruido; F.type = 'lowpass'; F.frequency.value = 500 + f * 160; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); s.connect(F).connect(g).connect(sal); s.start(t, Math.random() * .7, .2); nota(85, 0, .16, v * .7, 'sine') },
     // paredes que se caen: el golpe sordo, el retumbar y los cascotes que van cayendo. f, de 0 a 1,5
     derrumbe(f) { if (!suena()) return; f = Math.min(1.5, f); const t = A.currentTime, d = .35 + f * 1.5, tira = (tipo, fr, fr2, q, v, t0, dur, sube) => { const s = A.createBufferSource(), F = A.createBiquadFilter(), g = A.createGain(); s.buffer = ruido; s.loop = true; F.type = tipo; F.Q.value = q; F.frequency.setValueAtTime(fr, t0); F.frequency.exponentialRampToValueAtTime(fr2, t0 + dur); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v * 1.6, t0 + sube); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); s.connect(F).connect(g).connect(sal); s.start(t0, Math.random() * .9); s.stop(t0 + dur + .05) }
@@ -38,6 +43,6 @@ export function sonido() {
     pita(alto) { if (suena()) nota(alto ? 880 : 440, 0, alto ? .5 : .16, .2, 'square') },
     puerta(bien) { if (suena()) nota(bien ? 990 : 660, 0, .14, .12) },
     record() { if (suena()) [[523, 0], [659, .13], [784, .26], [1047, .39], [880, .59], [1047, .72], [1319, .85]].forEach(([f, t], i) => { nota(f, t, i === 6 ? .9 : .22, .17); nota(f / 2, t, i === 6 ? .9 : .2, .1, 'sine') }) },
-    cierra() { si = false; A?.close?.(); A = null }
+    cierra() { si = false; suyo = null; A?.close?.(); A = null }
   }
 }

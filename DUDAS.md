@@ -506,6 +506,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Pantalla de carreras en el móvil**: mapa, tiempo y velocidad en una tira arriba del todo, sin recuadros. Cámara, sonido y «Tamaño real» pasan a la pausa. El turbo que queda se ve en su propio botón. En ordenador no cambia.
 - **Dirección**: una corredera de izquierda a derecha en lugar del círculo. También al llevar el tractor a tamaño real y en «A la meta».
 
+## Versión 60
+- **Los seis vehículos, igualados en el conjunto** de los cuatro circuitos. Medido con seis estilos de conductor automático: la diferencia entre el mejor y el peor baja de 20 puntos a unos 2 (100 es la media). Según el automático, a Melocotón y Relámpago les va mejor la vuelta al pueblo; a Relámpago y Perdigón, Triana; a La Rubia, Melocotón y Perdigón, la ronda de los saltos, donde Relámpago sufre. En la vuelta a la iglesia van casi iguales. Trueno no se ha tocado: es la referencia. Son datos de juego.
+- Con personas al volante puede salir distinto: el conductor automático no coge las curvas como un jugador. **Falta probarlo con gente.**
+- **Arreglado**: en «El salto de Triana» un vehículo largo podía dar con el morro en el pretil en plena rampa y quedarse atascado.
+- Las marcas hechas antes en un vehículo que ha cambiado (todos menos Trueno) siguen guardadas, pero ya no se comparan en igualdad.
+- **Motores nuevos, hechos por código y sin grabaciones de nadie**: dos cilindros viejo y traqueteante (Chispas), diésel grande con ruido de trilla (La Rubia), diésel de cuatro cilindros con turbo, marchas y aire de los frenos (Melocotón), dos cilindros petardeante (Perdigón) y ocho cilindros con marchas y petardeo al soltar (Relámpago). Trueno conserva el sonido ronco que ya se dio por bueno.
+- Los sonidos están medidos (volumen, sin saturar, sin chasquidos) pero **nadie los ha escuchado todavía**.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
