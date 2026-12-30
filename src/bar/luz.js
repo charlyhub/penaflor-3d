@@ -1,5 +1,5 @@
 // Interior del Bar Hornija: cuanta luz llega a cada punto. Lo calcula una vez herramientas/13_luz_bar.mjs (con sombras) y se guarda en datos/bar_luz.json
-import { LAMPARAS, SUAVES, SALA } from './plano.js'
+import { LAMPARAS, SUAVES, SALA, VENTANAS } from './plano.js'
 const { v0, v1, u0, puerta } = SALA
 const corta = (OC, x, y, z, dx, dy, dz, max) => {            // primer estorbo en el camino
   let t0 = max; for (const [cx, cy, cz, c, s, hx, hy, hz] of OC) { const ax = x - cx, ay = y - cy, az = z - cz, px = ax * c + az * s, pz = -ax * s + az * c, qx = dx * c + dz * s, qz = -dx * s + dz * c; let a = 1e-3, b = t0; for (const [p, q, h] of [[px, qx, hx], [ay, dy, hy], [pz, qz, hz]]) { if (Math.abs(q) < 1e-7) { if (Math.abs(p) > h) { a = 1; b = 0; break } continue } let m = (-h - p) / q, n = (h - p) / q; if (m > n) [m, n] = [n, m]; if (m > a) a = m; if (n < b) b = n; if (a > b) break } if (a <= b && a < t0) t0 = a } return t0 }
@@ -7,14 +7,19 @@ const corta = (OC, x, y, z, dx, dy, dz, max) => {            // primer estorbo e
 const HU = { A: [[puerta[0], puerta[1], 0, 2.62], [5.87, 7, 1.03, 2.62], [1.9, 3, 1.03, 2.62]], B: [[1.65, 3.55, 1.03, 2.62], [6.5, 8, 1.03, 2.62]], D: [[2.72, 3.52, 0, 2.1], [5.95, 6.65, 0, 2.02]] }
 const pasa = (x, y, z, X, Y, Z) => { const cruza = (t, L, k) => { const h = y + (Y - y) * t, q = k ? -(z + (Z - z) * t) : x + (X - x) * t; return L.some(o => q > o[0] - .02 && q < o[1] + .02 && h > o[2] - .02 && h < o[3] + .02) }; if (-z > v1 + .012 && !cruza((-v1 - z) / (Z - z), HU.D)) return 0; if (-z < v0 - .012 && !cruza((-v0 - z) / (Z - z), HU.A)) return 0; if (x < u0 - .012 && !cruza((u0 - x) / (X - x), HU.B, 1)) return 0; return 1 }
 const R2 = i => [(.5 + i * .7548776662466927) % 1, (.5 + i * .5698402909980532) % 1]
+// claridad de la calle que entra por las ventanas; dentro del hueco se da casi entera
+const cielo = (OC, a, b, c, nx, ny, nz, fino) => { let s = 0; const v = -c
+  for (const [p, q0, q1, h0, h1] of VENTANAS) { const A = p === 'A', prof = A ? v0 - v : u0 - a, q = A ? a : v; if (prof > .012 && prof < .5 && q > q0 - .15 && q < q1 + .15) return .55 + .5 * Math.max(0, A ? nz : -nx) + .3 * Math.max(0, ny)
+    const n = fino ? 24 : 4, S = (q1 - q0) * (h1 - h0); for (let i = 0; i < n; i++) { const [m, w] = R2(i), Q = q0 + (q1 - q0) * m, Y = h0 + (h1 - h0) * w, X = A ? Q : u0, Z = A ? -v0 : -Q, dx = X - a, dy = Y - b, dz = Z - c, d = Math.hypot(dx, dy, dz) || 1, co = (dx * nx + dy * ny + dz * nz) / d, cs = (A ? dz : -dx) / d; if (co <= 0 || cs <= 0) continue; if (fino && corta(OC, a, b, c, dx / d, dy / d, dz / d, d) < d - .02) continue; s += co * cs / (3.1416 * d * d + S / n) * S / n } }
+  return s }
 export function luzEn(OC, x, y, z, nx, ny, nz, fino = 0) {
   const e = .012, a = x + nx * e, b = y + ny * e, c = z + nz * e; let W = 0, F = 0
   const de = (L, I, r, k) => { let s = 0; const n = fino ? k : 1; for (let i = 0; i < n; i++) { const [p, q] = R2(i), g = fino ? r * Math.sqrt(p) : 0, X = L[0] + Math.cos(q * 6.283) * g, Y = L[1], Z = L[2] + Math.sin(q * 6.283) * g, dx = X - a, dy = Y - b, dz = Z - c, d = Math.hypot(dx, dy, dz), co = (dx * nx + dy * ny + dz * nz) / d; if (co <= 0 || !pasa(a, b, c, X, Y, Z)) continue; if (fino && corta(OC, a, b, c, dx / d, dy / d, dz / d, d - .15) < d - .16) continue; s += co / (d * d + .35) } return s / n * I }
   for (const L of LAMPARAS) W += de(L, 1.15, .1, 8); for (const L of SUAVES) F += de(L, 2.4, .7, 20)
   let ao = .8; if (fino) { const n = 96; let s = 0, tx = Math.abs(ny) < .9 ? [0, 1, 0] : [1, 0, 0], ux = tx[1] * nz - tx[2] * ny, uy = tx[2] * nx - tx[0] * nz, uz = tx[0] * ny - tx[1] * nx, l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l; const wx = ny * uz - nz * uy, wy = nz * ux - nx * uz, wz = nx * uy - ny * ux; for (let i = 0; i < n; i++) { const [p, q] = R2(i), r = Math.sqrt(p), f = q * 6.283, h = Math.sqrt(1 - p), A = Math.cos(f) * r, B = Math.sin(f) * r, dx = ux * A + wx * B + nx * h, dy = uy * A + wy * B + ny * h, dz = uz * A + wz * B + nz * h; let t = corta(OC, a, b, c, dx, dy, dz, 1.6); const w = (o, d) => { if (d > 1e-5) t = Math.min(t, Math.max(0, o / d)) }; if (-c < v1 && -c > v0 && a > u0) { w(b, -dy); w(3.1 - b, dy); w(a - u0, -dx); w(8.2 - a, dx); w(c + v1, -dz); w(-v0 - c, dz) } else t = Math.min(t, .7); s += Math.min(1, t / 1.6) } ao = Math.pow(s / n, .8) } else ao = .55
-  const fuera = -z > v1 + .3 || -z < v0 - .3; F += ao * (fuera ? .2 : .42); W += ao * .16; return [W, F]
+  const fuera = -z > v1 + .3 || -z < v0 - .3; F += ao * (fuera ? .2 : .42); W += ao * .16; const D = -z > v1 + .02 ? 0 : cielo(OC, a, b, c, nx, ny, nz, fino) + ao * .035; return [W, F, D]
 }
 export const MAX = 3, cod = v => Math.round(Math.sqrt(Math.min(1, v / MAX)) * 255)
 export const firma = P => { let f = 7; for (const [n, g] of Object.entries(P.G)) { f = (f * 31 + g.p.length + n.length) | 0; for (let i = 0; i < g.p.length; i += 97) f = (f * 31 + Math.round(g.p[i] * 100)) | 0 } return (f * 31 + P.OC.length) | 0 }
 // altura a la que se mira la luz de cada cosa repetida
-export const enCosa = (OC, n, q, fino) => { const y = q[1] + ({ silla: .75, taburete: .9 }[n] ?? .15), L = [[0, 1, 0], [.8, .6, 0], [-.8, .6, 0], [0, .6, .8], [0, .6, -.8]].map(v => luzEn(n === 'silla' || n === 'taburete' ? OC : [], q[0], y, q[2], ...v, fino)); return [0, 1].map(k => L.reduce((s, v) => s + v[k], 0) / 5) }
+export const enCosa = (OC, n, q, fino) => { const y = q[1] + ({ silla: .75, taburete: .9 }[n] ?? .15), L = [[0, 1, 0], [.8, .6, 0], [-.8, .6, 0], [0, .6, .8], [0, .6, -.8]].map(v => luzEn(n === 'silla' || n === 'taburete' ? OC : [], q[0], y, q[2], ...v, fino)); return [0, 1, 2].map(k => L.reduce((s, v) => s + v[k], 0) / 5) }

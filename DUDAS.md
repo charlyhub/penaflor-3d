@@ -558,7 +558,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - A ojo: la altura del techo (3,10 m), el sitio exacto de cada mesa y silla, lo que hay detrás de la barra a ras de suelo, el pasillo de los servicios y la cocina (solo se ve su claridad; no hay foto).
 - **Carteles, cuadros, fotos y marcas no se han copiado**: en su sitio y con sus colores hay dibujos propios (jarrones, un árbol, una guitarra, manchas). El azulejo es un dibujo propio del mismo estilo. Los tres pergaminos llevan letra que no dice nada.
 - No se han puesto **la clave del wifi, el teléfono, el número de lotería ni los nombres** que salen en las fotos, ni retratos. Tampoco los adornos de Navidad.
-- Luz siempre encendida y persianas bajadas, como en las fotos; no cambia con la hora. La luz del techo sobre las mesas no se ve en ninguna foto: se ha puesto claridad sin lámpara.
+- Luz siempre encendida, como en las fotos (las persianas se subieron en la versión 69). La luz del techo sobre las mesas no se ve en ninguna foto: se ha puesto claridad sin lámpara.
 - En la terraza, la mesa que quedaba delante de la puerta (y sus dos sillas) se ha corrido 75 cm para poder pasar.
 - **Aceras fuera del circuito** (aviso del vecino): a más de 12 m de la pista los vehículos de carreras iban a la altura de la calle y se hundían 11 cm en las aceras. Ahora usan la altura dibujada en todo el pueblo (`lejos.cjs`: de unos 4.900 puntos hundidos a 65, todos en el canto del bordillo).
 - Si se cambia `src/bar/plano.js`, hay que repetir `node herramientas/13_luz_bar.mjs` (un minuto). Prueba: `herramientas/pruebas-coche/bar.cjs`.
@@ -570,6 +570,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Lo más estrecho: detrás del edificio de la plaza del Salvador, con 61 cm libres a cada lado del centro. Entre las curvas 3 y 14 la ida y la vuelta pasan a 4,5 m.
 - Reparto entre los seis en este circuito: de 97,2 (cosechadora) a 102,6 (Chispas); no se ha tocado ningún vehículo.
 - En `datos/circuitos.json`, un sitio marcado `'fija'` no se mueve al redondear las curvas.
+
+## Versión 69 · desde el bar se ve la calle
+
+- Las cuatro ventanas del bar tienen la persiana subida y a través del cristal se ve el pueblo de verdad, con la hora y el tiempo elegidos (faroles de noche, lluvia, nieve). Por la fachada, la plaza, con las rejas y el toldo; por el costado, la calle de al lado. Entra algo de claridad según la hora: su fuerza es a ojo.
+- Fuera, en el costado del bar **no están dibujadas las dos ventanas** que se ven desde dentro: están en las fotos del interior, pero no hay foto de cómo son por la calle. Desde fuera, los cristales de la fachada siguen oscuros: no se ve el interior.
+- El pueblo solo se dibuja en el trozo de pantalla de las ventanas, y nada si no se mira hacia ellas.
 
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
