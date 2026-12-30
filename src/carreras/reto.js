@@ -26,7 +26,7 @@ export function leeReto(CIR, texto, LOS = []) {
     const b = []; for (let i = 0; i < s.length; i += 4) { const q = [0, 1, 2, 3].map(k => i + k < s.length ? AB.indexOf(s[i + k]) : 0), v = q[0] << 18 | q[1] << 12 | q[2] << 6 | q[3], n = Math.min(4, s.length - i) - 1; for (let k = 0; k < n; k++) b.push(v >> 16 - 8 * k & 255) }
     const f = b.pop() | b.pop() << 8; if (suma(b) !== f) return { mal: 'El reto está incompleto o se ha estropeado al copiarlo' }
     const z = new Codo(b); const ver = z.crudo(4); if (ver !== VER && ver !== 2) return { mal: 'El reto es de otra versión del juego' }; const cual = z.crudo(4), quien = ver === 2 ? LOS[z.crudo(4)] : cual & 8 ? 'chispas' : 'trueno'; if (!quien) return { mal: 'El reto es de otra versión del juego' }; const C = CIR[cual & 7], h = z.crudo(16), t = z.crudo(22) / 1000, n = z.crudo(12); if (!C || h !== marca(C)) return { mal: 'El reto es de un circuito que ya no es igual' }
-    if (!(t > C.metros / 12.5 && t < 1000) || n < 8 || Math.abs(n / HZ - t) > .6) return { mal: 'El reto no cuadra' }
+    if (!(t > C.metros / 15 && t < 1000) || n < 8 || Math.abs(n / HZ - t) > .6) return { mal: 'El reto no cuadra' }
     const L = recorre(z, n).map(([x, k, y, g]) => ({ x: x / U, z: k / U, y: y / U, g: g / 256 * Math.PI * 2 })); if (L.some(q => !(q.y > -1 && q.y < 6))) return { mal: 'El reto no cuadra' }
     return { C, t, L, tractor: quien }
   } catch { return { mal: 'No es un reto que se pueda leer' } }

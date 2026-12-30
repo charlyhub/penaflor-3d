@@ -1,6 +1,7 @@
 // Fisica del coche: solido con cuatro muelles, a paso fijo. No dibuja ni sabe de pantallas
 import { Quaternion as Q, Vector3 as V } from 'three'
 export const DT = 1 / 120, RUEDA = .055, EJE = .15, VIA = .125, TOPE = 35 / 3.6, CRUCERO = 27 / 3.6      // sin turbo se queda en 27 km/h; con turbo llega a 35
+export const LARGA = 15 / 3.6      // lo que da de mas la marcha larga
 const MASA = 3, G = 9.81, MU = 2, REPOSO = .105, K = 380, C = 17, IN = { x: .054, y: .065, z: .02 }, RAD = .18, BOLAS = [[1, .165], [-1, .18], [0, .135]]      // morro, ruedas de atras y panza
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, giraA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI
 const tau = new V(), fz = new V(), d = new V(), n = new V(), N = new V(), A = new V(), F = new V(), S = new V(), t1 = new V(), t2 = new V(), dq = new Q(), iq = new Q()
@@ -10,14 +11,14 @@ const NORMAL = { crucero: CRUCERO, tope: TOPE, giro: 1, fuerza: 1, agarre: 1, fr
 export class Coche {
   constructor(m, mini = NORMAL) { this.m = m; mini = this.T = { ...NORMAL, ...mini }; this.p = new V(); this.v = new V(); this.w = new V(); this.q = new Q(); this.f = new V(); this.r = new V(); this.u = new V(); this.pa = new V(); this.qa = new Q()
     this.ruedas = [[-mini.via, -mini.eje], [mini.via, -mini.eje], [-mini.via, mini.eje], [mini.via, mini.eje]].map(([x, z]) => ({ l: new V(x, 0, z), c: 0, toca: false, h: 0, x: 0, z: 0, gira: 0 })); this.sucesos = []; this.bueno = new V(); this.cuenta = { saltos: 0, clavados: 0, golpes: 0, vuelcos: 0, atascos: 0, vueltas: 0 }; this.pon(0, 0, 0) }
-  pon(x, z, g) { this.p.set(x, this.m.suave(x, z) + REPOSO - MASA * G / 4 / K, z); this.pa.copy(this.p); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.q.setFromAxisAngle(t1.set(0, 1, 0), g); this.qa.copy(this.q); this.volante = 0; this.turbo = .35; this.derrapa = 0; this.tDer = 0; this.aire = 0; this.suelta = 0; this.tumbado = 0; this.empujando = false; this.golpe = 0; this.bueno.copy(this.p); this.ref = { x, z, t: 0, x4: x, z4: z, t4: 0 }; this.saca = 0; this.vuelco = null; this.ries = 0; this.ladea = 1; this.tras = 0; for (const r of this.ruedas) { r.h = r.hp = this.m.suave(x, z); r.c = 0; r.trepa = false } this.ejes(); this.toca = 4; this.vel = 0 }
+  pon(x, z, g) { this.p.set(x, this.m.suave(x, z) + REPOSO - MASA * G / 4 / K, z); this.pa.copy(this.p); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.q.setFromAxisAngle(t1.set(0, 1, 0), g); this.qa.copy(this.q); this.volante = 0; this.turbo = .35; this.derrapa = 0; this.tDer = 0; this.aire = 0; this.suelta = 0; this.tumbado = 0; this.empujando = false; this.golpe = 0; this.bueno.copy(this.p); this.ref = { x, z, t: 0, x4: x, z4: z, t4: 0 }; this.saca = 0; this.larga = 0; this.tLar = 0; this.cambia = 0; this.vuelco = null; this.ries = 0; this.ladea = 1; this.tras = 0; for (const r of this.ruedas) { r.h = r.hp = this.m.suave(x, z); r.c = 0; r.trepa = false } this.ejes(); this.toca = 4; this.vel = 0 }
   ejes() { this.f.set(0, 0, -1).applyQuaternion(this.q); this.r.set(1, 0, 0).applyQuaternion(this.q); this.u.set(0, 1, 0).applyQuaternion(this.q) }
   get rumbo() { return Math.atan2(-this.f.x, -this.f.z) }
   suceso(q, v) { if (this.sucesos.length < 40) this.sucesos.push([q, v]) }
   // lo que se ladea sobre dos ruedas antes de volcar: + hacia la derecha
   get ladeo() { return this.vuelco ? 0 : this.ladea * Math.max(0, Math.min(1, this.ries) - .25) * .56 }
   // vuelta de campana: rueda de lado hasta dar la vuelta entera, y siempre acaba sobre las cuatro ruedas. s: 1, hacia la derecha
-  vuelca(s) { if (this.vuelco || this.tras > 0) return; const { p, u, m } = this, cy = this.T.caja.h - .086, a0 = Math.max(0, this.ladeo * s), x = p.x + u.x * cy, z = p.z + u.z * cy; this.vuelco = { s, a0, t: 0, g: this.rumbo, x, y: p.y + u.y * cy, z, h: m.suave(p.x, p.z), dy: null, bien: [x, z] }; this.derrapa = 0; this.ries = 0; this.saca = 0; this.cuenta.vuelcos++; this.suceso('vuelca', Math.hypot(this.v.x, this.v.z)) }
+  vuelca(s) { if (this.vuelco || this.tras > 0) return; this.larga = this.tLar = 0; const { p, u, m } = this, cy = this.T.caja.h - .086, a0 = Math.max(0, this.ladeo * s), x = p.x + u.x * cy, z = p.z + u.z * cy; this.vuelco = { s, a0, t: 0, g: this.rumbo, x, y: p.y + u.y * cy, z, h: m.suave(p.x, p.z), dy: null, bien: [x, z] }; this.derrapa = 0; this.ries = 0; this.saca = 0; this.cuenta.vuelcos++; this.suceso('vuelca', Math.hypot(this.v.x, this.v.z)) }
   rueda() {
     const { p, v, w, q, u, m, vuelco: R } = this, dt = DT, { w: W, h: H } = this.T.caja, DURA = 1.05, cy = H - .086; R.t += dt; const k = Math.min(1, R.t / DURA), a = R.a0 + (2 * Math.PI - R.a0) * (k * k * (3 - 2 * k) * .6 + k * .4)
     let sp = Math.hypot(v.x, v.z); const e = sp > .01 ? Math.max(.0, 1 - 6 * dt / sp) : 0; v.x *= e; v.z *= e; v.y = 0; R.x += v.x * dt; R.z += v.z * dt
@@ -29,8 +30,9 @@ export class Coche {
     if (k >= 1) { this.vuelco = null; this.tras = 1.3; this.bueno.copy(p); this.ref = { x: p.x, z: p.z, t: 0, x4: p.x, z4: p.z, t4: 0 }; v.y = -.4; this.suceso('cae', .3) }
   }
   paso(M) {
-    const { p, v, w, q, f, r, u, m } = this, dt = DT, { crucero: CRUCERO, tope: TOPE, giro: GI, fuerza: FU, eje: EJE, bolas: BOLAS, agarre: PEGA, frena: FRE, aguanta, tropieza, trompazo } = this.T; this.pa.copy(p); this.qa.copy(q); if (this.vuelco) { this.rueda(); return } if (this.tras > 0) this.tras -= dt; this.ejes()
+    const { p, v, w, q, f, r, u, m } = this, dt = DT, { crucero: CR0, tope: TP0, giro: GI, fuerza: FU, eje: EJE, bolas: BOLAS, agarre: PEGA, frena: FRE, aguanta, tropieza, trompazo } = this.T; this.pa.copy(p); this.qa.copy(q); if (this.vuelco) { this.rueda(); return } if (this.tras > 0) this.tras -= dt; this.ejes()
     const giro = lim(M.giro || 0, -1, 1); this.volante += (giro - this.volante) * (1 - Math.exp(-dt * 10))                // la direccion entra y sale redonda
+    const CRUCERO = CR0 + (this.larga ? LARGA : 0), TOPE = TP0 + (this.larga ? LARGA : 0)
     // ---- muelles ----
     fz.set(0, -MASA * G, 0); tau.set(0, 0, 0); N.set(0, 0, 0); let toca = 0, hunde = 0, blando = 0; const aqui = m.suave(p.x, p.z)
     for (const o of this.ruedas) {
@@ -52,6 +54,8 @@ export class Coche {
     if (parte > 0) {
       let vf = vf0, vs = vs0, wy; const gas = M.gas || 0, freno = M.freno || 0
       let a = gas && !freno ? gas * 5 * FU * Math.max(0, 1 - Math.pow(Math.max(0, vf) / CRUCERO, 3)) + (this.echando && vf < TOPE ? 5.5 * Math.min(1, (TOPE - vf) / 1.5) : 0) : 0; a = Math.min(a, mu * G * .9)
+      // marcha larga: tras un momento a fondo y en recto, corta, entra y empuja; se va al frenar, al derrapar o al perder velocidad
+      if (this.cambia > 0) { this.cambia -= dt; if (gas) a = this.larga ? -1.1 : Math.min(a, .5) } else if (this.larga) { if (freno || this.derrapa || vf < CR0 * .8) { this.larga = this.tLar = 0; this.suceso('marcha', -1) } else { this.larga += dt; if (this.larga < 3 && gas) a += 3.6 * (1 - Math.max(0, this.larga - 1.4) / 1.6) } } else if (gas && !freno && !this.derrapa && toca > 2 && vf > CR0 * .87 && Math.abs(this.volante) < .4) { if ((this.tLar += dt) > .3) { this.larga = .001; this.cambia = .26; this.suceso('marcha', 1) } } else this.tLar = Math.max(0, this.tLar - dt * 2)
       const roce = .35 + .02 * vf * vf * .5 + blando * 1.1 + (gas ? 0 : 1.6); if (gas) a -= blando * .4 * Math.min(1, vf / 3)
       if (freno) a = vf > .15 ? -9 * FRE * freno * Math.min(1.15, agarre) : vf > -2.4 ? -4.5 : 0; else if (!gas) a = -Math.sign(vf) * Math.min(roce, Math.abs(vf) / dt)
       const lanza = gas && !freno && m.impulso?.(p.x, p.z); if (lanza && vf < 8) a = 15

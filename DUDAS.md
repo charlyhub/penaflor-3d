@@ -543,6 +543,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 65
 - Servidor de las salas en marcha en Cloudflare: `penaflor-salas.penaflor3d.workers.dev`. Las carreras con amigos ya se pueden jugar desde la web con el enlace especial. **Falta probarlo entre varios móviles de verdad.**
 
+## Versión 66 · cabinas, marcha larga y más fluido
+
+- **Vista desde dentro.** Trueno: cabina moderna con volante negro, dos pantallas (km/h de verdad), palancas de colores y montantes. Chispas: volante nuevo de tres radios, que gira (también visto desde fuera). Camión: salpicadero, relojes y espejos. Cosechadora: se ve el peine entero, volante, pantalla y palanca. El Dos caballos y el deportivo se revisaron y no se han tocado. Son cabinas de diseño propio, sin marcas; no copian un modelo concreto.
+- **Marcha larga.** A fondo y en recto, a los 0,3 s de llegar cerca de la punta entra otra marcha: corte, golpe de cambio, la velocidad se pone amarilla y se abre el campo de vista. Medido en rectas (`larga.cjs`): +15 km/h en los seis, con turbo y sin él. Se pierde al frenar, derrapar, volcar o perder velocidad. Reparto entre los seis tras el cambio: de 98,9 a 101,3 en el conjunto de circuitos. Los récords anteriores siguen guardados, aunque ahora son más fáciles de batir.
+- **Botones de vista y sonido** arriba mientras se conduce: carreras, tractor grande y «A la meta».
+- **Más fluido.** En las carreras ya no se dibuja lo que tapan las casas: medido de antemano cada 6 m (`11_visibles.cjs`, `12_junta_visibles.py`, `datos/visibles.json`). **Si cambian las casas o los datos del pueblo hay que volver a medir** (una hora larga); si no se hace, el juego lo nota y lo dibuja todo como antes. Entre un 37 y un 55 % menos de piezas y entre un 25 y un 47 % menos de triángulos; comparadas las imágenes con y sin (`visibles.cjs`), no hay diferencia apreciable. Y si el aparato no llega, baja sola la definición, y la devuelve si no sirve de nada (`ritmo.mjs`).
+- Sin comprobar: la fluidez en un móvil de verdad (aquí no hay tarjeta gráfica; se ha medido el trabajo que se ahorra, no las imágenes por segundo).
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

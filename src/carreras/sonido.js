@@ -1,5 +1,6 @@
 // Sonido: los motores salen de motores.mp3; lo demas se hace por codigo: derrape, golpes, turbo, estrellas y una melodia propia. Empieza apagado y solo se crea al encenderlo
 import { arrancaMotor } from './motor.js'
+import { LARGA } from './fisica.js'
 import trozos from './trozos.js'
 import mp3 from './motores.mp3?url'
 export function sonido() {
@@ -29,8 +30,8 @@ export function sonido() {
     calla(v) { if (v === calla) return; calla = v; if (A) sube(sal.gain, si && !v ? .5 : 0, .04) },
     paso(c, gas, tono = .72, q = {}) { if (!suena()) return; const deruedas = () => { const v = Math.abs(c.vel), aire = c.aire > .08; chirria(c, v, aire, q, tono < .5); sube(mo.aire.g.gain, c.echando ? .3 : 0, .08); sube(mo.suelo.g.gain, aire ? 0 : Math.min(.16, v * .017), .06) }
       if (!simu || !motor) return deruedas()
-      const t = A.currentTime, dt = Math.min(.1, Math.max(0, t - antes)), G = tono < .5, v = Math.abs(c.vel) / (G ? motor.topeG : motor.tope); antes = t; suyo ||= arrancaMotor(A, sal); suyo.pon(motor.id, simu); const que = suyo.paso(v, gas || c.vel < -.3, c.aire > .08, !!c.echando, dt, t, G ? .82 : 1) // marcha atras tambien es con gas
-      if (que === 'cambio') tris(1400, .03, .1); else if (que === 'petardeo') { tris(520, .07, .5); tris(1900, .03, .22) } if (suyo.E.frenos) { iba = Math.max(iba - dt * .25, v); if (v < .05 && iba > .3) { iba = 0; tris(3200, .55, .3) } } deruedas() }, // el camion, al pararse, suelta el aire de los frenos
+      const t = A.currentTime, dt = Math.min(.1, Math.max(0, t - antes)), G = tono < .5, v = Math.abs(c.vel) / (G ? motor.topeG : motor.tope); antes = t; suyo ||= arrancaMotor(A, sal); suyo.pon(motor.id, simu); const que = suyo.paso(v, gas || c.vel < -.3, c.aire > .08, !!c.echando, dt, t, G ? .82 : 1, !G && c.larga > 0 ? LARGA / motor.tope : 0) // marcha atras tambien es con gas
+      if (que === 'cambio') tris(1400, .03, .1); else if (que === 'larga') { tris(900, .05, .5); tris(2400, .16, .28); nota(95, 0, .09, .5, 'sine') } else if (que === 'petardeo') { tris(520, .07, .5); tris(1900, .03, .22) } if (suyo.E.frenos) { iba = Math.max(iba - dt * .25, v); if (v < .05 && iba > .3) { iba = 0; tris(3200, .55, .3) } } deruedas() }, // el camion, al pararse, suelta el aire de los frenos
     golpe(f) { if (!suena()) return; const s = A.createBufferSource(), F = A.createBiquadFilter(), g = A.createGain(), t = A.currentTime, v = Math.min(.8, .15 + f * .12); s.buffer = ruido; F.type = 'lowpass'; F.frequency.value = 500 + f * 160; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); s.connect(F).connect(g).connect(sal); s.start(t, Math.random() * .7, .2); nota(85, 0, .16, v * .7, 'sine') },
     // paredes que se caen: el golpe sordo, el retumbar y los cascotes que van cayendo. f, de 0 a 1,5
     derrumbe(f) { if (!suena()) return; f = Math.min(1.5, f); const t = A.currentTime, d = .35 + f * 1.5, tira = (tipo, fr, fr2, q, v, t0, dur, sube) => { const s = A.createBufferSource(), F = A.createBiquadFilter(), g = A.createGain(); s.buffer = ruido; s.loop = true; F.type = tipo; F.Q.value = q; F.frequency.setValueAtTime(fr, t0); F.frequency.exponentialRampToValueAtTime(fr2, t0 + dur); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v * 1.6, t0 + sube); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); s.connect(F).connect(g).connect(sal); s.start(t0, Math.random() * .9); s.stop(t0 + dur + .05) }
