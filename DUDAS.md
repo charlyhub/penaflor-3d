@@ -529,6 +529,10 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Versión 62
 - El audio de los motores se lee también en los visores que no dejan a la página pedir archivos (al abrir `paseo.html` desde una aplicación).
 
+## Versión 63
+- **Ruido al frenar y al derrapar**, hecho por código: la goma chilla más aguda en los coches y más ronca en los tractores; en tierra o nieve rasca y con lluvia sisea. También al frenar a tamaño real.
+- **La Rubia echa paja amarilla por detrás**, más cuanto más corre, y **a Melocotón se le va cayendo la fruta** sin parar, más con los golpes. Bota, rueda cuesta abajo y a los pocos segundos desaparece. Es adorno: no frena ni estorba. También sale en la repetición.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

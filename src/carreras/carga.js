@@ -1,0 +1,26 @@
+// Lo que van soltando: paja la cosechadora y fruta el camion. Dos montones de tamano fijo: al llenarse se reusa lo mas viejo
+import * as T from 'three'
+const NPAJA = 1100, NFRUTA = 130, DPAJA = 9, DFRUTA = 16, azar = (a, b) => a + Math.random() * (b - a)
+// color, radio y cuanto se alarga: naranja, manzana, limon, melon, melocoton y ciruela, como las de las cajas
+const FRUTAS = [['#f08a1f', .0135, 1], ['#c8281f', .013, 1], ['#f2c62e', .012, 1.25], ['#7fb23a', .021, 1.2], ['#f3a36b', .013, 1], ['#5b2c66', .0105, 1.1]], PAJAS = ['#e8c34a', '#f0d068', '#d9ae35', '#f5dc85']
+export function carga(m) {
+  const g = new T.Group(), O = new T.Object3D(), col = new T.Color(), t = new T.Vector3(), monton = (geo, mat, n) => { const w = new T.InstancedMesh(geo, mat, n); w.frustumCulled = false; w.castShadow = false; w.receiveShadow = true; for (let i = 0; i < n; i++) { O.scale.setScalar(0); O.updateMatrix(); w.setMatrixAt(i, O.matrix); w.setColorAt(i, col.set('#ffffff')) } g.add(w); return { w, L: Array(n).fill(null), i: 0, vivos: 0 } }
+  const paja = monton(new T.BoxGeometry(.0044, .0032, .06), new T.MeshStandardMaterial({ roughness: .8 }), NPAJA), fruta = monton(new T.IcosahedronGeometry(1, 2), new T.MeshStandardMaterial({ roughness: .45 }), NFRUTA)
+  { const e = fruta.w.geometry; e.setAttribute('normal', e.attributes.position.clone()) }
+  const mete = (q, o, c) => { const i = q.i; q.i = (i + 1) % q.L.length; if (!q.L[i]) q.vivos++; q.L[i] = o; q.w.setColorAt(i, col.set(c).multiplyScalar(azar(.88, 1.08))); q.w.instanceColor.needsUpdate = true }
+  const mueve = (q, dura, dt, f) => { if (!q.vivos) return; for (let i = 0; i < q.L.length; i++) { const o = q.L[i]; if (!o) continue; o.t += dt; if (o.t >= dura) { q.L[i] = null; q.vivos--; O.scale.setScalar(0) } else { const quieta = o.q; if (!quieta) f(o, dt); if (quieta && o.t < dura - 1.2) continue; const k = Math.min(1, (dura - o.t) / 1.2); O.position.set(o.x, o.y, o.z); O.rotation.set(o.a, o.b, o.c); O.scale.set(o.s * k, o.s * k, o.s * k * (o.l || 1)) } O.updateMatrix(); q.w.setMatrixAt(i, O.matrix); q.w.instanceMatrix.needsUpdate = true } }
+  let dp = 0, df = 0
+  const cae = (o, dt, bote, roce) => { o.vy -= 9.8 * dt; o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt; const s = m.suelo(o.x, o.z) + o.r; if (o.y < s) { if (s - o.y > .12) { o.x -= o.vx * dt; o.z -= o.vz * dt; o.vx *= -.35; o.vz *= -.35; o.y -= o.vy * dt; return false } o.y = s; if (o.vy < -.5) o.vy *= -bote; else o.vy = 0; const k = Math.max(0, 1 - roce * dt); o.vx *= k; o.vz *= k; return true } return false }
+  return {
+    g, paja, fruta,
+    // boca(x, y, z): de coordenadas del vehiculo a las del mundo. anda: velocidad
+    suelta(id, dt, c, boca, golpe) { const v = Math.hypot(c.v.x, c.v.z), fx = c.f.x, fz = c.f.z
+      if (id === 'cosechadora') { dp = Math.min(dp + dt * (26 + Math.min(92, v * 15)), 14); while (dp >= 1) { dp--; const u = azar(-.085, .085), p = boca(u, .012, .335); mete(paja, { x: p.x, y: p.y, z: p.z, vx: c.v.x * .35 - fx * azar(.5, 1.5) - fz * u * 5 + azar(-.25, .25), vz: c.v.z * .35 - fz * azar(.5, 1.5) + fx * u * 5 + azar(-.25, .25), vy: azar(.3, 1.1), a: azar(0, 6), b: azar(0, 6), c: 0, w: azar(-9, 9), s: azar(.7, 1.25), r: azar(.002, .011), t: 0 }, PAJAS[Math.floor(Math.random() * 4)]) } }
+      if (id === 'camion') { df = Math.min(df + dt * (v > .4 ? 3.6 + v * .35 : 1.2) + golpe * 1.6, 7); while (df >= 1) { df--; const s = Math.random() < .5 ? -1 : 1, atras = Math.random() < .45, p = atras ? boca(azar(-.11, .11), .155, .41) : boca(s * .152, .155, azar(-.02, .36)), [co, r, l] = FRUTAS[Math.floor(Math.random() * 6)], e = atras ? 0 : s * azar(.25, .7), d = atras ? azar(.2, .6) : 0; mete(fruta, { x: p.x, y: p.y, z: p.z, vx: c.v.x * .72 - fz * e - fx * d, vz: c.v.z * .72 + fx * e - fz * d, vy: azar(.15, .7), a: azar(0, 6), b: azar(0, 6), c: 0, s: r, l, r: r * .97, t: 0 }, co) } } },
+    paso(dt) { dt = Math.min(dt, .05)
+      mueve(paja, DPAJA, dt, o => { const k = Math.exp(-dt * 2.2); o.vx *= k; o.vz *= k; if (o.vy < -.75) o.vy = -.75; o.a += o.w * dt; o.b += o.w * .5 * dt; if (cae(o, dt, 0, 14)) { o.a *= Math.max(0, 1 - dt * 30); o.w = 0; if (Math.abs(o.vx) + Math.abs(o.vz) < .03) { o.a = 0; o.q = true } } })
+      mueve(fruta, DFRUTA, dt, o => { const x = o.x, z = o.z, toca = cae(o, dt, .42, .55), v = Math.hypot(o.vx, o.vz); if (toca && v < .5) { const e = .06; o.vx += (m.suelo(o.x - e, o.z) - m.suelo(o.x + e, o.z)) / (2 * e) * 5 * dt; o.vz += (m.suelo(o.x, o.z - e) - m.suelo(o.x, o.z + e)) / (2 * e) * 5 * dt }      /* en cuesta, rueda */ if (v > .02) { const r = Math.hypot(o.x - x, o.z - z) / o.r; o.b = Math.atan2(o.vx, o.vz); o.a += Math.min(r, .9) } t.set(o.x, o.y, o.z); const p = m.pasa; m.pasa = true; if (v > .05 && m.empuja(t, o.r + .006) > 1e-4) { o.x = t.x; o.z = t.z; o.vx *= -.3; o.vz *= -.3 } m.pasa = p; if (toca && v < .035 && !o.vy) { o.quieta = (o.quieta || 0) + dt; if (o.quieta > .4) o.q = true } else o.quieta = 0 }) },
+    corta() { for (const q of [paja, fruta]) { q.L.fill(null); q.vivos = 0; O.scale.setScalar(0); O.updateMatrix(); for (let i = 0; i < q.L.length; i++) q.w.setMatrixAt(i, O.matrix); q.w.instanceMatrix.needsUpdate = true } dp = df = 0 },
+    dispose() { for (const q of [paja, fruta]) { q.w.geometry.dispose(); q.w.material.dispose(); q.w.dispose() } }
+  }
+}

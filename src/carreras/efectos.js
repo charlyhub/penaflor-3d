@@ -20,6 +20,8 @@ export function efectos(m) {
     estalla(x, y, z, que, n = 10) { const c = que === 'estrella' ? ORO : POLVO; for (let i = 0; i < n; i++) { const a = azar(0, 6.283), f = azar(.6, 1.9); echa(x, y, z, Math.cos(a) * f, azar(.6, 2.4), Math.sin(a) * f, 7, azar(.3, .6), que === 'estrella' ? .035 : .022, 0, c, que === 'estrella' ? 1.5 : .8) } },
     // polvo de pared rota: una nube que sale hacia la calle
     nube(x, y, z, nx, nz, n) { for (let i = 0; i < n; i++) { const c = azar(.8, 1.1); echa(x + azar(-.7, .7), y + azar(-.3, 1.2), z + azar(-.7, .7), nx * azar(.2, 2.4) + azar(-.9, .9), azar(.1, 1.1), nz * azar(.2, 2.4) + azar(-.9, .9), 0, azar(1, 2.4), azar(.4, .8), azar(.5, 1.1), [.74 * c, .66 * c, .55 * c], azar(.3, .6)) } },
+    // el tamo que levanta la paja
+    tamo(x, y, z, vx, vz) { echa(x, y, z, vx + azar(-.3, .3), azar(.1, .45), vz + azar(-.3, .3), 0, azar(.7, 1.4), .1, .55, [.9, .72, .3], .42) },
     // humo negro del escape: mucho al arrancar y al pedirle fuerza, un hilo a marcha constante
     escape(dt, b, c, gas, tope, esc = 1) { const v = Math.max(0, c.vel), pide = gas ? c.echando ? 1 : Math.max(.22, 1 - v / tope * 1.05) : 0; negro = Math.min(negro + dt * (pide ? 6 + 30 * pide : 0), 4); while (negro >= 1) { negro--; const k = esc > 1 ? esc * .75 : 1; this.cuenta.negro = (this.cuenta.negro || 0) + 1; echa(b.x + azar(-.004, .004) * k, b.y, b.z + azar(-.004, .004) * k, c.v.x * .3 + azar(-.07, .07) * k ** .6, (.35 + pide * .5 + azar(0, .2)) * k ** .6, c.v.z * .3 + azar(-.07, .07) * k ** .6, 0, azar(.6, 1) * (esc > 1 ? 1.7 : 1), .028 * k, (.1 + .16 * pide) * k * (esc > 1 ? .6 : 1), NEGRO, .3 + .5 * pide) }
       if (c.echando) { this.cuenta.turbo++; echa(b.x, b.y + .004, b.z, c.v.x * .9, .5, c.v.z * .9, 0, .09, .045, -.1, LUMBRE, 1.2) } },
