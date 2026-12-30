@@ -2,7 +2,7 @@
 const TIERRA = new Set(['tierra', 'terrizo', 'campo', 'campo_lejos', 'lejos', 'cesped', 'arena', 'camino'])
 // las aceras y plazas son suelo aunque queden muy por encima del terreno; lo demas (alfeizares, bancos), no
 const PISO = new Set(['baldosa', 'losetas', 'cemento', 'losa', 'adoquin', 'canto', 'hierba'])
-export function hazSuelo(MU, H, [x0, x1, z0, z1], pista, P = .2) {
+export function hazSuelo(MU, H, [x0, x1, z0, z1], pista, P = .2, aparte = () => null) {
   const nx = Math.ceil((x1 - x0) / P) + 1, nz = Math.ceil((z1 - z0) / P) + 1, base = new Float32Array(nx * nz), G = new Float32Array(nx * nz), t = new Uint8Array(nx * nz)
   const F = 12, cu = 2, mx = Math.ceil((x1 - x0) / cu) + 1, mz = Math.ceil((z1 - z0) / cu) + 1, cer = new Uint8Array(mx * mz).fill(pista ? 0 : 1); for (const [px, pz] of pista ?? []) { const a = Math.floor((px - x0) / cu), b = Math.floor((pz - z0) / cu), r = F / cu; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r) { const u = a + i, v = b + j; if (u >= 0 && v >= 0 && u < mx && v < mz) cer[v * mx + u] = 1 } }
   const vale = new Uint8Array(nx * nz); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) if (cer[Math.floor(j * P / cu) * mx + Math.floor(i * P / cu)]) { vale[k] = 1; base[k] = G[k] = H(x0 + i * P, -(z0 + j * P)) } else base[k] = G[k] = NaN
@@ -14,8 +14,8 @@ export function hazSuelo(MU, H, [x0, x1, z0, z1], pista, P = .2) {
   MU.traverse(o => {
     const p = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position; if (!p) return
     const e = o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere), w = o.matrixWorld.elements, ex = w[0] * e.center.x + w[4] * e.center.y + w[8] * e.center.z + w[12], ez = w[2] * e.center.x + w[6] * e.center.y + w[10] * e.center.z + w[14]; if (ex + e.radius < x0 || ex - e.radius > x1 || ez + e.radius < z0 || ez - e.radius > z1) return
-    const a = p.array, ix = o.geometry.index?.array, n = ix ? ix.length : p.count, q = o.matrixWorld.elements, blando = TIERRA.has(o.userData.mat) ? 1 : PISO.has(o.userData.mat) ? 2 : 0, tope = blando === 2 ? .95 : .34
-    for (let t = 0; t + 2 < n; t += 3) {
+    const a = p.array, ix = o.geometry.index?.array, n = ix ? ix.length : p.count, q = o.matrixWorld.elements, blando = TIERRA.has(o.userData.mat) ? 1 : PISO.has(o.userData.mat) ? 2 : 0, tope = blando === 2 ? .95 : .34, fuera = aparte(o); let sl = 0
+    for (let t = 0; t + 2 < n; t += 3) { if (fuera) { while (sl < fuera.length && fuera[sl][1] <= t) sl++; if (sl < fuera.length && t >= fuera[sl][0]) { t = fuera[sl][1] - 3; continue } }
       for (let k = 0; k < 3; k++) { const i = (ix ? ix[t + k] : t + k) * 3, x = a[i], y = a[i + 1], z = a[i + 2]; c[k * 3] = (q[0] * x + q[4] * y + q[8] * z + q[12] - x0) / P; c[k * 3 + 1] = q[1] * x + q[5] * y + q[9] * z + q[13]; c[k * 3 + 2] = (q[2] * x + q[6] * y + q[10] * z + q[14] - z0) / P }
       const xa = Math.min(c[0], c[3], c[6]), xb = Math.max(c[0], c[3], c[6]), za = Math.min(c[2], c[5], c[8]), zb = Math.max(c[2], c[5], c[8]); if (xb < 0 || zb < 0 || xa > nx || za > nz) continue
       const dd = Math.abs((c[5] - c[8]) * (c[0] - c[6]) + (c[6] - c[3]) * (c[2] - c[8])); if (dd < 1e-7) continue

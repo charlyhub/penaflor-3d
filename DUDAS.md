@@ -514,6 +514,18 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Motores nuevos, hechos por código y sin grabaciones de nadie**: dos cilindros viejo y traqueteante (Chispas), diésel grande con ruido de trilla (La Rubia), diésel de cuatro cilindros con turbo, marchas y aire de los frenos (Melocotón), dos cilindros petardeante (Perdigón) y ocho cilindros con marchas y petardeo al soltar (Relámpago). Trueno conserva el sonido ronco que ya se dio por bueno.
 - Los sonidos están medidos (volumen, sin saturar, sin chasquidos) pero **nadie los ha escuchado todavía**.
 
+## Versión 61
+- **Sonido de los motores cambiado en los seis vehículos**, elegido tras escuchar la comparación. Salen de un simulador que calcula cada cilindro, [firing-order](https://github.com/Meenic/firing-order), de Meenic, con licencia MIT (copia y licencia en `herramientas/motores/`). No hay grabaciones de nadie.
+- Suenan igual en las carreras, con el tractor a tamaño real (algo más graves) y en «A la meta». También marcha atrás.
+- Melocotón y Relámpago usan el diésel de camión y el V8 del simulador tal cual. Trueno, Chispas, La Rubia y Perdigón están montados con sus piezas y datos aproximados: no son la medida de ningún modelo real. El ruido de la trilla es propio.
+- El audio (0,6 MB) solo se baja al encender el sonido; si la red va lenta, el motor tarda unos segundos en oírse.
+- **Cosas que se pueden llevar por delante** (88 en el pueblo): 22 sillas, 5 mesas y 2 barriles del bar, bancos, papeleras, farolas, postes de luz de las calles, la vallita de colores de los juegos y las barandillas del parque.
+  - En miniatura, los coches empujan y tumban sillas, mesas y barriles. Lo demás les sigue parando.
+  - Con el tractor grande, y en «A la meta», las sillas, mesas, bancos y papeleras se aplastan o salen despedidas; farolas, postes y vallas caen hacia donde hay sitio. En «A la meta» suman daños.
+  - Una farola caída apaga su luz. Todo vuelve a su sitio al reiniciar o al salir.
+  - No se mueven: farolas de pared, árboles, columpios, marquesina, cruces, macetones, ni la tela metálica de la finca del oeste. Tampoco los postes de luz con cable de las carreteras ni las señales, que quedan fuera de la zona del tractor grande.
+- Para rehacer los motores: `herramientas/motores/genera.cpp` y después `junta.py`.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

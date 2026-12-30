@@ -1,10 +1,11 @@
 // Lo que el mapa presta al juego, en metros de three.js: x este, y arriba, z sur
 import { hazSuelo } from './suelo.js'
 import { hazSolido } from './solido.js'
+import { aparte, hazCosas } from './cosas.js'
 export function prestado(M, pista, pretiles = []) {
   // sin pista: el pueblo entero, para el tractor a tamano real
-  const xs = pista?.map(p => p[0]), zs = pista?.map(p => p[1]), S = !pista ? hazSuelo(M.MU, M.H, [-150, 250, -160, 220], null, .25) : hazSuelo(M.MU, M.H, [Math.min(...xs) - 14, Math.max(...xs) + 14, Math.min(...zs) - 14, Math.max(...zs) + 14], pista), extra = [], ramp = [], caja = pista ? [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10] : [-150, 250, -160, 220], MAC = pista ? hazSolido(M.MU, S.real, caja, pista, .05, .07, .31) : hazSolido(M.MU, S.real, caja, null, .1, .36, 2.2)
-  const cerca = (x, y) => m.cerca ? m.cerca(x, y) : M.cercaDe(x, y)      // con paredes rotas, las que quedan
+  const fuera = aparte(M.MU, !pista), xs = pista?.map(p => p[0]), zs = pista?.map(p => p[1]), S = !pista ? hazSuelo(M.MU, M.H, [-150, 250, -160, 220], null, .25, fuera) : hazSuelo(M.MU, M.H, [Math.min(...xs) - 14, Math.max(...xs) + 14, Math.min(...zs) - 14, Math.max(...zs) + 14], pista, .2, fuera), extra = [], ramp = [], caja = pista ? [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10] : [-150, 250, -160, 220], MAC = pista ? hazSolido(M.MU, S.real, caja, pista, .05, .07, .31, fuera) : hazSolido(M.MU, S.real, caja, null, .1, .36, 2.2, fuera)
+  const cerca = (x, y) => m.cerca ? m.cerca(x, y) : m.base(x, y)      // con paredes rotas, las que quedan
   const porEncima = p => (p.y < 1e2 || m.vuela) && pretiles.some(q => p.y > q.y - .25 && Math.hypot(p.x - q.x, p.z - q.z) < q.r)       // el salto: por encima del pretil no hay pared
   const altoRampa = (x, z, real) => { let y = -1e9; for (const r of ramp) { const dx = x - r.x, dz = z - r.z, u = dx * r.fx + dz * r.fz, l = -dx * r.fz + dz * r.fx; if (u >= 0 && u <= r.largo && Math.abs(l) <= r.ancho / 2) y = Math.max(y, r.y + r.alto * u / r.largo) } return y }
   const suma = (s, x, z) => ramp.length ? Math.max(s, altoRampa(x, z)) : s
@@ -14,9 +15,9 @@ export function prestado(M, pista, pretiles = []) {
     const g0 = S.real(p.x, p.z), y0 = p.y - g0 < .22 ? m.sube > .065 ? g0 + m.sube : Math.min(p.y - .04, g0 + .065) : p.y - .04; let mx = 0, bx = 0, bz = 0; for (const [a, b] of RAYOS) { if (S.real(p.x + a * r, p.z + b * r) < y0) continue; let ant = S.real(p.x, p.z); for (let d = .04; d < r + .039; d += .04) { const e = Math.min(d, r), h = S.real(p.x + a * e, p.z + b * e); if (h > y0 && h - ant > .05) { let a0 = Math.max(0, e - .04), b0 = e; for (let k = 0; k < 3; k++) { const c = (a0 + b0) / 2; S.real(p.x + a * c, p.z + b * c) > y0 ? b0 = c : a0 = c } const q = r - a0; if (q > mx) { mx = q; bx = a; bz = b } break } ant = h } }
     if (mx < .003) return false; p.x -= bx * mx; p.z -= bz * mx; return true }
   const m = {
-    vuela: false, sube: 0, MAC,      // sube: hasta que altura de bordillo puede trepar ahora mismo quien pregunta
+    vuela: false, sube: 0, MAC, pasa: false, sinCosas: false, cosas: null, base: (x, y) => m.cosas?.cerca?.(x, y) ?? M.cercaDe(x, y),      // sube: hasta que altura de bordillo puede trepar ahora mismo quien pregunta
     pretiles, suelo: (x, z) => suma(S.real(x, z), x, z), suave: (x, z) => suma(S.suave(x, z), x, z), tierra: S.tierra, ramp,
-    dentro: (x, z, y = 1e3) => M.dentro(x, -z) || m.abierto && x > caja[0] + 2 && x < caja[1] - 2 && z > caja[2] + 2 && z < caja[3] - 2 || porEncima({ x, y, z }),
+    dentro: (x, z, y = 1e3) => M.dentro(x, -z) || m.abierto && x > caja[0] + 2 && x < caja[1] - 2 && z > caja[2] + 2 && z < caja[3] - 2 || m.cosas?.hueco(x, z) || porEncima({ x, y, z }),
     detras: (h, x, z, aqui) => h > aqui + .025 && !M.dentro(x, -z),      // terreno de detras de una pared: no es suelo para el coche
     // saca un punto de dentro de las paredes; devuelve cuanto lo ha movido
     empuja(p, r) {
@@ -24,6 +25,7 @@ export function prestado(M, pista, pretiles = []) {
         muros(p.x, -p.z, s => { if (alto && s.length < 6) return; const y = -p.z, t = Math.max(0, Math.min(1, ((p.x - s[0]) * s[2] + (y - s[1]) * s[3]) / s[4])), ex = p.x - s[0] - s[2] * t, ey = y - s[1] - s[3] * t, d = Math.hypot(ex, ey); if (d < r && d > 1e-6 && !(s[5] && p.y > s[5](t))) { p.x += ex / d * (r - d); p.z -= ey / d * (r - d); toca = true } }, r)
         for (const [a, b, q] of M.postes) { const ex = p.x - a, ez = p.z + b, d = Math.hypot(ex, ez); if (d < q + r && d > 1e-6) { p.x += ex / d * (q + r - d); p.z += ez / d * (q + r - d); toca = true } }
         if (p.y < 1e2 && !alto && (r > .3 || p.y - S.real(p.x, p.z) < .34)) { const e = MAC.saca(p.x, p.z, r); if (e) { p.x += e[0]; p.z += e[1]; toca = true } }
+        if (m.cosas && !m.sinCosas) { const e = m.cosas.saca(p, r); if (e) { p.x += e[0]; p.z += e[1]; toca = true } }
         if (r < .3 && p.y < 1e2 && bordillo(p, r)) toca = true
         if (!toca) break }
       return Math.hypot(p.x - X, p.z - Z)
@@ -40,5 +42,5 @@ export function prestado(M, pista, pretiles = []) {
     quita() { ramp.length = extra.length = 0 },
     agarre: () => M.activo('nevado') ? .55 : M.activo('mojado') ? .78 : 1
   }
-  return m
+  m.cosas = hazCosas({ M, m, grande: !pista, caja }); return m
 }
