@@ -526,6 +526,9 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
   - No se mueven: farolas de pared, árboles, columpios, marquesina, cruces, macetones, ni la tela metálica de la finca del oeste. Tampoco los postes de luz con cable de las carreteras ni las señales, que quedan fuera de la zona del tractor grande.
 - Para rehacer los motores: `herramientas/motores/genera.cpp` y después `junta.py`.
 
+## Versión 62
+- El audio de los motores se lee también en los visores que no dejan a la página pedir archivos (al abrir `paseo.html` desde una aplicación).
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

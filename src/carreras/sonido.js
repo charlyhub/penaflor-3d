@@ -5,7 +5,8 @@ import mp3 from './motores.mp3?url'
 export function sonido() {
   let motor = null, A = null, sal = null, mo = null, si = false, calla = true, ruido = null, suyo = null, antes = 0, iba = 0, simu = null, baja = null
   // los motores se bajan al encender el sonido; si falla la red, se vuelve a intentar
-  const trae = async (Y, n) => { try { const r = await fetch(mp3); if (!r.ok) throw Error(r.status); const audio = await Y.decodeAudioData(await r.arrayBuffer()); if (Y === A) simu = { audio, trozos } } catch { if (n && Y === A) { await new Promise(r => setTimeout(r, 2500)); return trae(Y, n - 1) } } }
+  const trae = async (Y, n) => { try { let b; if (mp3.startsWith('data:')) b = Uint8Array.from(atob(mp3.slice(mp3.indexOf(',') + 1)), c => c.charCodeAt(0)).buffer; else { const r = await fetch(mp3); if (!r.ok) throw Error(r.status); b = await r.arrayBuffer() } const audio = await Y.decodeAudioData(b);      /* en el archivo unico va dentro: sin pedirlo, que algunos visores no dejan */
+    if (Y === A) simu = { audio, trozos } } catch { if (n && Y === A) { await new Promise(r => setTimeout(r, 2500)); return trae(Y, n - 1) } } }
   const arranca = () => {
     const C = globalThis.AudioContext || globalThis.webkitAudioContext; if (!C) return false; A = new C(); sal = A.createGain(); sal.gain.value = 0; const co = A.createDynamicsCompressor(); sal.connect(co).connect(A.destination)
     ruido = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
