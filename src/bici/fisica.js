@@ -7,6 +7,8 @@ export const BICIS = [
   { id: 'btt', nombre: 'BTT', lema: 'Gira mejor y los bordillos apenas la frenan', tope: 7.8, acel: 3.2, giro: 1.25, bordillo: .1, ficha: [.62, .84, 1, 1] }
 ]
 export const BICI = id => BICIS.find(b => b.id === id) || BICIS[0]
+// quien persigue corre un poco mas con la misma bici, con sprint y sin el
+export const PERSIGUE = 1.08, bicide = (id, papel) => papel === 'persigue' ? { ...BICI(id), tope: BICI(id).tope * PERSIGUE } : BICI(id)
 export const SPRINT = { corre: 1.25, tira: 1.9, dura: 5, recarga: 18 }      // dura: segundos seguidos hasta gastarlo; recarga: lo que tarda en volver a llenarse
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, R = .3, DEL = .5, DET = -.42      // un circulo en cada rueda
 export class Bici {

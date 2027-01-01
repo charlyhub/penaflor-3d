@@ -587,6 +587,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Coches aparcados: 14 en el nivel medio y 40 en el alto, sacados a suertes entre 193 sitios de 27 calles donde cabe un coche y queda paso para una bici. **No se ha mirado si alguno tapa una puerta o una cochera.**
 - Sin comprobar: el sonido, el juego en un móvil de verdad y la partida entre dos aparatos por internet.
 
+## Versión 71 · retrovisores y más velocidad para quien persigue
+
+- Cada bici lleva dos retrovisores que enseñan de verdad lo que hay detrás, al revés como en un espejo. El nombre del otro no sale en ellos. Su forma y su tamaño son a ojo.
+- Para verlos hay que dibujar el pueblo otra vez, en pequeño, cada dos cuadros en el ordenador y cada tres en el móvil (cada cinco si va justo). **No se ha comprobado cómo va en un móvil de verdad.**
+- Quien persigue corre un 8 % más con la misma bici, con sprint y sin él. Con robots, 3 minutos y 5 segundos de ventaja, derriba en 21 de 36 con el pueblo limpio (antes 17 de 36), 14 de 24 con algún coche (antes 6 de 24) y 21 de 36 con muchos (antes 12 de 36).
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
