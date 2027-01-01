@@ -2,6 +2,7 @@ import { pintaMural } from './mural.js'
 import * as T from 'three'
 import { paisaje, follaje } from './paisaje.js'
 import { senales } from './senales.js'
+import CHIM from '../datos/chimeneas.json'
 import ELEC from '../datos/electricos.json'
 import { escala } from './materiales.js'
 // Todo se junta por material: pocas piezas, movimiento fluido.
@@ -514,6 +515,16 @@ function triana(g, Q, H) {
   const r = azar(53); for (const [x, y, R] of Q.matas) { const z = H(x, y); hojas(gr, 420, (i, d, tinte) => { const e = .06 + .05 * r(); d.position.copy(V(x + (r() - .5) * 2 * R, y + (r() - .5) * 2 * R, z + r() * 1.6)); d.scale.set(e * 1.4, e * .8, e); d.rotation.set(r() * 3, r() * 6, 0); tinte(new T.Color().setHSL(.25 + .05 * r(), .4, .07 + .05 * r())) }) }
   for (const [x, y, gi] of Q.farola) cosa('farola', () => { const a = gi * Math.PI / 180; farola(x, y, H(x, y) + 5, [Math.sin(a), Math.cos(a)]); barra('cemento', V(x, y, H(x, y) - .2), V(x, y, H(x, y) + 5.2), .1, '#d8d4ca', 6) })
 }
+// Chimeneas: su sitio sale de la foto aerea (datos/chimeneas.json). La forma es sencilla: cana de ladrillo o de revoco, hueco del humo y losa encima
+function chimeneas() {
+  for (const [x, y, z, alto, gi, claro] of CHIM.chimeneas) {
+    const n = [Math.cos(gi), Math.sin(gi)], t = [-n[1], n[0]], a = alto > .95 ? .27 : .2, h = a * .86, m = marco([x - t[0], y - t[1]], [x + t[0], y + t[1]], n), k = ((x * 7.3 + y * 3.1) % 1 + 1) % 1, v = .9 + .16 * k, mat = claro ? 'revoco' : 'ladrillo', co = claro ? [.78 * v, .72 * v, .62 * v] : [v, v * .97, v * .94], c1 = 1 - a, c2 = 1 + a, s = z + alto
+    bloque(m, mat, c1, c2, z - .35, s - .2, -h, h, co); bloque(m, 'revoco', c1 - .025, c2 + .025, s - .26, s - .2, -h - .025, h + .025, [.6, .57, .52])
+    bloque(m, 'liso', c1 + .05, c2 - .05, s - .2, s - .06, -h + .05, h - .05, '#1d1a18'); for (const u of [c1, c2 - .07]) for (const d of [-h, h - .07]) bloque(m, mat, u, u + .07, s - .2, s - .06, d, d + .07, co)
+    bloque(m, 'revoco', c1 - .05, c2 + .05, s - .06, s, -h - .05, h + .05, claro ? [.84, .81, .75] : [.5, .4, .34])
+    bloque(m, 'revoco', c1 - .03, c2 + .03, z + .02, z + .14, -h - .03, h + .03, [.62, .5, .42])      // encuentro con las tejas
+  }
+}
 // Torre redonda del paseo: fuste de piedra algo mas ancho abajo, banda blanca con arquillos y tejadillo
 function torreon([x, y, r], H) {
   const z = H(x, y), h = 13.2, hb = 1.95, n = 32, up = new T.Vector3(0, 1, 0), q = k => [Math.cos(k / n * 6.28319), Math.sin(k / n * 6.28319)], p = (c, R, w) => V(x + c[0] * R, y + c[1] * R, z + w), R1 = r * .93, t1 = h - hb
@@ -767,7 +778,7 @@ export async function mundo(E, mats, H, avisa = () => {}) {
   matMata = mats.hojas
   const g = new T.Group(), arriba = new T.Vector3(0, 1, 0)
   const gi = .355, giro = q => [q[0] * Math.cos(gi) + q[1] * Math.sin(gi), q[1] * Math.cos(gi) - q[0] * Math.sin(gi)]
-  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['rosa', .01, 'losetas', '#f2b9b0'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['rojas', .11, 'losetas', '#eebdb2'], ['asfalto', .02, 'cemento', '#a9adb5'], ['empedrado', .03, 'canto', '#fff3df'], ['paseo', 0, 'canto', '#ffffff'], ['camino', .02, 'tierra', '#efe6d2'], ['prado', 0, 'hierba', '#b9d08e'], ['orilla', .06, 'cemento', '#f6efe2'], ['parque', .1, 'losetas', '#ffffff'], ['cancha', .1, 'cemento', '#d8b5a4'], ['caucho1', .11, 'cemento', '#5d8a80'], ['caucho2', .11, 'cemento', '#6f9f74'], ['bascula', .03, 'cemento', '#eceae6'], ['jardin', .3, 'cemento', '#efe6d4'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
+  for (const [k, z, mt, c] of [['solar', 0, 'tierra', '#e2dccb'], ['plaza', 0, 'adoquin'], ['enlosado', 0, 'losa', '#ffffff'], ['cesped', .05, 'hierba'], ['terrizo', 0, 'tierra', '#efe2c4'], ['cemento', 0, 'cemento'], ['rosa', .01, 'losetas', '#f2b9b0'], ['acera', .11, 'baldosa'], ['losas', .11, 'cemento', '#efe7da'], ['rojas', .11, 'losetas', '#eebdb2'], ['asfalto', .02, 'cemento', '#a9adb5'], ['empedrado', .03, 'canto', '#f5f1ea'], ['paseo', 0, 'canto', '#ffffff'], ['camino', .02, 'tierra', '#efe6d2'], ['prado', 0, 'hierba', '#b9d08e'], ['orilla', .06, 'cemento', '#f6efe2'], ['parque', .1, 'losetas', '#ffffff'], ['cancha', .1, 'cemento', '#d8b5a4'], ['caucho1', .11, 'cemento', '#5d8a80'], ['caucho2', .11, 'cemento', '#6f9f74'], ['bascula', .03, 'cemento', '#eceae6'], ['jardin', .3, 'cemento', '#efe6d4'], ['campo', 0, 'campo']]) for (const t of E.suelo[k]) {
     const q = [0, 3, 6].map(i => [t[i], t[i + 1], t[i + 2]]), uv = k === 'campo' ? q.map(p => [(p[0] + 680) / 1800, (p[1] + 500) / 1400]) : ['plaza', 'acera', 'enlosado'].includes(k) ? q.map(giro) : k === 'paseo' ? q.map(p => [p[0] * .56 - p[1] * .83, p[0] * .83 + p[1] * .56]) : q
     const p = q.map(v => V(v[0], v[1], v[2] + z)), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize(); if (n.y < 0) n.negate(); tri(mt, p, n, uv, c)
   }
@@ -829,7 +840,9 @@ export async function mundo(E, mats, H, avisa = () => {}) {
   bar(g, E.mob.bar, H)
   avisa('campo'); await respira(); salvador(g, H); g.add(cipres(-28.4, 6.4)); farola(-1.25, 6.85, 5.1, [.9, .43]); farola(6.45, -12.9, 5.2, [.935, .355])
   for (const [kk, l] of Object.entries(lotes)) { const k = kk.split('|')[0]; const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = !['adoquin', 'cemento', 'baldosa', 'losa', 'tierra', 'hierba', 'campo', 'valle', 'lejos'].includes(k); me.receiveShadow = true; me.userData.mat = k; if (l.s) me.userData.sueltas = l.s; b.computeBoundingSphere(); g.add(me) }
-  await respira(); g.userData.paisaje = paisaje(g, H, mats, E.bajada.ejes)
+  // las chimeneas van en piezas aparte y no entran en la cuenta de lo visible en las carreras: asi vale la medida que ya estaba hecha
+  lotes = {}; chimeneas(); { const J = {}; for (const [kk, l] of Object.entries(lotes)) { const q = J[kk.split('|')[0]] ??= { p: [], n: [], u: [], c: [] }; for (const w in q) for (const v of l[w]) q[w].push(v) } for (const [k, l] of Object.entries(J)) { const b = new T.BufferGeometry(); for (const [n, d, s] of [['position', l.p, 3], ['normal', l.n, 3], ['uv', l.u, 2], ['color', l.c, 3]]) b.setAttribute(n, new T.Float32BufferAttribute(d, s)); const me = new T.Mesh(b, mats[k]); me.castShadow = me.receiveShadow = true; me.userData.mat = k; me.userData.aparte = true; b.computeBoundingSphere(); g.add(me) } }
+  await respira(); g.userData.paisaje = paisaje(g, H, mats, E.bajada.ejes, E.suelo)
   lotes = {}; g.userData.luces = luces; luces = []; g.userData.cosas = cosas; cosas = []
   return g
 }

@@ -1,6 +1,6 @@
 // En las carreras no se dibuja lo que las casas tapan. Que se ve desde cada tramo esta medido de antemano (herramientas/11_visibles.cjs). Las sombras siguen contando con todo
 import V from '../../datos/visibles.json'
-export const firmaDe = MU => { const L = []; MU.traverse(o => { if (o.isMesh) L.push(o) }); let f = 0; L.forEach((o, i) => { f = (f * 31 + o.geometry.attributes.position.count + (o.count || 0) * 7 + i) | 0 }); return [L, f] }
+export const firmaDe = MU => { const L = []; MU.traverse(o => { if (o.isMesh && !o.userData.aparte) L.push(o) }); let f = 0; L.forEach((o, i) => { f = (f * 31 + o.geometry.attributes.position.count + (o.count || 0) * 7 + i) | 0 }); return [L, f] }
 export function visibles({ R, MU }) {
   const [L, firma] = firmaDe(MU), vale = V.firma === firma && V.n === L.length, hechos = new Map(); let antes = '', oculta = false, ult = 0; if (!vale) console.info('visibles: el pueblo ha cambiado; se dibuja todo')
   const abre = s => { const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o }

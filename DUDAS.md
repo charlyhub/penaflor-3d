@@ -624,6 +624,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los gritos están hechos por código, no son grabaciones. **Sin escuchar por nadie todavía**: solo se ha mirado su dibujo (tono, volumen y duración).
 - La otra bici pesa unas tres veces más que antes de dibujar (unos 43.000 triángulos, de 550.000 a 800.000 que tiene la calle entera). **Sin probar en un móvil de verdad.**
 
+## Versión 76 · texturas, suelo y chimeneas
+
+- **Piedra, empedrado y tierra, dibujados de nuevo** mirando las fotos del vecino del muro y el paseo de la Ronda de Sanchuelo: piedra más gris, de tamaños mezclados, con mortero a ras y algo de musgo seco; cantos más pequeños y más separados. La tierra de solares, caminos y campo lleva arena, chinas y paja, con relieve. Siguen siendo texturas propias, hechas por ordenador.
+- **Revocos**: grano más fino, menos churretes, alguna grieta y alguna calva al pie. **El sitio de las grietas y las calvas es inventado** y sale al azar: no dice nada del estado real de ninguna casa. Se quita en `REVOCO`, en `src/ambiente.js`.
+- **95 chimeneas** (`datos/chimeneas.json`), situadas por su sombra en la foto aérea PNOA de 2023 y repasadas una a una a ojo. Margen de 1 m. La altura es aproximada, por el tamaño de la sombra; la forma y el material (ladrillo o revoco) son supuestos. Faltan las que en la foto no se distinguen o quedan pegadas a un borde.
+- Las chimeneas no entran en la cuenta de `datos/visibles.json` (`userData.aparte`): la medida de lo visible sigue valiendo.
+- **Fallos arreglados**: crecía hierba en mitad de la calzada en la ronda del este; las persianas parecían escamas; el rojo de los tejados se corría al suelo de al lado; la sillería de la iglesia se repetía a cuadros; los claros del campo salían amarillos y borrosos.
+- Trabajo por imagen medido en cinco puntos contra la 74: entre un 3 % menos y un 8 % más, sin tarjeta gráfica. La descarga crece 0,4 MB. **Sin comprobar en un móvil de verdad.**
+- No se han movido casas, calles ni mobiliario: valen los circuitos, los récords y el plano del robot.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

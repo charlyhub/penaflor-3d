@@ -50,3 +50,4 @@
 - Versión 29, carreteras de Wamba y del monte, naves y cementerio: planta del Catastro, foto aérea PNOA del IGN y unas 50 vistas de Street View de septiembre de 2025, solo para mirar y medir. Ninguna imagen de Google está en el proyecto; las copias temporales que hace la herramienta del navegador se borraron al terminar.
 - Versión 29.1, casa 198: cuatro vistas de Street View de septiembre de 2025, solo para mirar y medir; copias temporales borradas.
 - Versión 70, pillar en bici: bicis, niño, coches aparcados y sonidos propios, hechos por ordenador. No se ha consultado ni descargado nada.
+- Versión 76, chimeneas y texturas: chimeneas situadas sobre la foto aérea PNOA del IGN de 2023, que ya estaba en la carpeta. Texturas de piedra, empedrado, tierra, revoco y hojas propias, dibujadas por ordenador mirando las fotos del vecino de la versión 23 y las dos de Wikimedia (no aparecen en el paseo). No se ha descargado nada nuevo.
