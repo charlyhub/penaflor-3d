@@ -600,6 +600,14 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Con el turbo la vista se abre un poco, salvo si el aparato pide menos movimiento.
 - **Sin comprobar** en un móvil de verdad: el tacto del botón y la fluidez a esa velocidad.
 
+## Versión 73 · cruces más claros en La ratonera y La vuelta grande
+
+- Donde el recorrido pasa dos veces por el mismo sitio, unas vallas amarillas con flechas negras cierran las calles que no tocan. Cambian según la pasada (las manda la última puerta cruzada), y solo se ven las flechas y las puertas de la pasada en curso. Paran al vehículo.
+- La ratonera: plaza del Salvador y Cantarranas, y las bocas de Hospital, San Antón y la travesía José Antonio. La vuelta grande: el cruce antes de la bajada, la curva cerrada del final de la bajada y el final de la calle Ancha.
+- El trazado no cambia: valen los récords y los retos de antes. Probado con robots en tres vehículos: mismos tiempos con vallas y sin ellas; lanzados contra cada valla por los dos lados, ninguno la atraviesa.
+- Son un invento del juego, no están en el pueblo; no salen paseando ni a tamaño real. Las posiciones están en `datos/circuitos.json` («cruces»).
+- En las carreras con amigos, cada uno ve las vallas de su propia pasada: se puede ver a otro cruzar una. **Sin probar entre varios aparatos ni en un móvil de verdad.**
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
