@@ -608,6 +608,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Son un invento del juego, no están en el pueblo; no salen paseando ni a tamaño real. Las posiciones están en `datos/circuitos.json` («cruces»).
 - En las carreras con amigos, cada uno ve las vallas de su propia pasada: se puede ver a otro cruzar una. **Sin probar entre varios aparatos ni en un móvil de verdad.**
 
+## Versión 74 · pillar en bici contra un robot
+
+- En «Pillar en bici» se puede jugar contra un robot: no hace falta otra persona, ni sala, ni servidor. Sigue saliendo solo con el enlace de amigos.
+- El robot lleva las mismas bicis, con las mismas velocidades. Solo sabe dónde está el otro si lo ve o lo tiene cerca: a menos de 30 metros cuando persigue y de 45 cuando huye.
+- El robot no toca el timbre. Su habilidad es una sola, a ojo; la dificultad que se elige es la de los coches aparcados.
+- Por dónde cabe una bici va ya medido en `src/bici/plano.json`. **Si cambian casas, calles o mobiliario hay que repetir `herramientas/15_plano_robot.cjs`**; si no, el robot puede atascarse.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

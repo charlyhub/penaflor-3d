@@ -1,5 +1,5 @@
 // Las tres bicis de «Pillar en bici» y como se mueven. A paso fijo; no dibuja ni sabe de pantallas
-export const DT = 1 / 60
+export const DT = 1 / 60, ZONA = [-146, 246, -156, 216]      // ZONA: hasta donde se juega, x y z de three.js
 // tope: m/s sin sprint; acel: lo que arranca; giro: cuanto gira; bordillo: parte de la velocidad que pierde en uno normal (12 cm)
 export const BICIS = [
   { id: 'paseo', nombre: 'De paseo', lema: 'Vale para todo', tope: 8.4, acel: 3.2, giro: 1, bordillo: .38, ficha: [.72, .8, .68, .55] },

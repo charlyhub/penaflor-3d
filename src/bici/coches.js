@@ -13,7 +13,7 @@ export function conCoches(base) {
   if (puestos.has(base)) return puestos.get(base)
   const m = Object.create(base); puestos.set(base, m); m.coches = []
   const saca = (p, r) => { let toca = false; for (const [x, z, g] of m.coches) { const dx = p.x - x, dz = p.z - z; if (dx * dx + dz * dz > (2.4 + r) ** 2) continue; const s = Math.sin(g), c = Math.cos(g), a = dx * c - dz * s, b = dx * s + dz * c, A = ANCHO / 2, B = LARGO / 2, q = .3, na = lim(a, q - A, A - q), nb = lim(b, q - B, B - q); let ea = a - na, eb = b - nb, d = Math.hypot(ea, eb), R = r + q; if (d >= R) continue; if (d < 1e-6) { if (A - Math.abs(a) < B - Math.abs(b)) { ea = a < 0 ? -1 : 1; eb = 0 } else { ea = 0; eb = b < 0 ? -1 : 1 } d = 0 } else { ea /= d; eb /= d } const k = R - d; p.x += (ea * c + eb * s) * k; p.z += (-ea * s + eb * c) * k; toca = true } return toca }
-  m.empuja = (p, r) => { const X = p.x, Z = p.z; base.empuja(p, r); if (m.coches.length && saca(p, r)) base.empuja(p, r); return Math.hypot(p.x - X, p.z - Z) }
+  m.saca = saca; m.empuja = (p, r) => { const X = p.x, Z = p.z; base.empuja(p, r); if (m.coches.length && saca(p, r)) base.empuja(p, r); return Math.hypot(p.x - X, p.z - Z) }
   m.libre = (x, z, dx, dz, max, r, bajo) => { const l = base.libre(x, z, dx, dz, max, r, bajo); if (!m.coches.length) return l; const p = {}; for (let d = .15; d <= l; d += .15) { p.x = x + dx * d; p.z = z + dz * d; if (saca(p, r)) return d - .15 } return l }
   return m
 }
