@@ -5,6 +5,6 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "vars": { "ORIGENES": "https://charlyhub.github.io" },
-  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }, { "name": "PILLAR", "class_name": "Pillar" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }, { "tag": "v2", "new_sqlite_classes": ["Pillar"] }]
 }

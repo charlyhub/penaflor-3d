@@ -2,14 +2,15 @@
 export const SERVIDOR = 'https://penaflor-salas.penaflor3d.workers.dev'
 const DE = (location.hash === '#prueba' && window.__servidor) || SERVIDOR, dir = () => DE
 export const hayServidor = () => !!dir()
-export async function creaSala(clave) { const r = await fetch(dir() + '/sala', { method: 'POST', headers: { 'x-clave': clave } }), o = await r.json().catch(() => ({})); if (!r.ok || !o.codigo) throw Error(o.mal || 'El servidor no contesta. Prueba dentro de un rato'); return o.codigo }
+// ruta: /sala para las carreras, /pillar para pillar en bici
+export async function creaSala(clave, ruta = '/sala') { const r = await fetch(dir() + ruta, { method: 'POST', headers: { 'x-clave': clave } }), o = await r.json().catch(() => ({})); if (!r.ok || !o.codigo) throw Error(o.mal || 'El servidor no contesta. Prueba dentro de un rato'); return o.codigo }
 // la llave dice al servidor que eres el mismo si se corta y vuelves
 const llaveDe = c => { const k = 'penaflor-sala-' + c; let v = null; try { v = sessionStorage.getItem(k) } catch { /* sin memoria */ } if (!v) { v = [...crypto.getRandomValues(new Uint8Array(18))].map(n => n.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem(k, v) } catch { /* vale mientras no se cierre */ } } return v }
-export function conecta(codigo, yo, avisa) {      // avisa(que, dato): 'sala', 'mal', 'pos', 'corte', 'fuera'
+export function conecta(codigo, yo, avisa, ruta = '/sala') {      // avisa(que, dato): 'sala', 'mal', 'pos', 'corte', 'fuera'
   const llave = llaveDe(codigo); let ws = null, viva = true, n = 0, temp = 0, reloj = 0, mejor = 1e9, dif = 0, dentro = false
   const di = o => { if (ws?.readyState === 1) { ws.send(o instanceof ArrayBuffer ? o : JSON.stringify(o)); return true } return false }
   const mide = () => di({ t: 'reloj', c: performance.now() }), abre = () => {
-    clearTimeout(temp); if (!viva) return; const s = ws = new WebSocket(dir().replace(/^http/, 'ws') + '/sala/' + codigo); s.binaryType = 'arraybuffer'; const tarda = setTimeout(() => { if (s.readyState === 0) s.close() }, 9000)
+    clearTimeout(temp); if (!viva) return; const s = ws = new WebSocket(dir().replace(/^http/, 'ws') + ruta + '/' + codigo); s.binaryType = 'arraybuffer'; const tarda = setTimeout(() => { if (s.readyState === 0) s.close() }, 9000)
     s.onopen = () => { clearTimeout(tarda); n = 0; di({ t: 'hola', llave, ...yo() }); mejor = 1e9; for (let k = 0; k < 6; k++) setTimeout(mide, k * 250); clearInterval(reloj); reloj = setInterval(() => { mejor += 4; mide() }, 15e3) }
     s.onmessage = e => { if (s !== ws) return; if (typeof e.data !== 'string') return avisa('pos', e.data); let m; try { m = JSON.parse(e.data) } catch { return } if (m.t === 'reloj') { const t = performance.now(), v = t - m.c; if (v < mejor) { mejor = v; dif = m.s + v / 2 - t } } else if (m.t === 'mal') { if (m.fuera) { viva = false; avisa('fuera', m.que) } else avisa('mal', m.que) } else if (m.t === 'sala') { dentro = true; avisa('sala', m) } }
     s.onclose = e => { clearTimeout(tarda); if (s !== ws || !viva) return; clearInterval(reloj); if (e.code === 4001) { viva = false; return avisa('fuera', 'Has entrado en esta sala desde otra pestaña') } if (e.code === 4000) { viva = false; return avisa('fuera', 'La sala se ha cerrado por falta de uso') } if (++n > 12) { viva = false; return avisa('fuera', dentro ? 'Se ha perdido la conexión' : 'El servidor no contesta. Prueba dentro de un rato') } avisa('corte'); temp = setTimeout(abre, Math.min(6000, 400 * 2 ** (n - 1))) } }

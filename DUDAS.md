@@ -577,6 +577,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Fuera, en el costado del bar **no están dibujadas las dos ventanas** que se ven desde dentro: están en las fotos del interior, pero no hay foto de cómo son por la calle. Desde fuera, los cristales de la fachada siguen oscuros: no se ve el interior.
 - El pueblo solo se dibuja en el trozo de pantalla de las ventanas, y nada si no se mira hacia ellas.
 
+## Versión 70 · pillar en bici
+
+- Juego para dos, cada uno en su aparato. Solo aparece a quien entra con el enlace de amigos (o con el enlace de una sala, `#pillar=CODIGO`).
+- Las tres bicis, el niño y los coches aparcados son dibujos propios y sencillos, sin marcas ni matrículas. Las medidas de las bicis y de los coches son a ojo.
+- Velocidades sin sprint: de paseo 30 km/h, con cambios 37, BTT 28; con sprint, un cuarto más. Son de juego, no de un niño de verdad.
+- Fuerza del que huye: 100. Cada choque quita 10 más 9 por cada metro por segundo a los que se le echa encima el otro, con un máximo de 60. Hacen falta dos como mínimo.
+- Equilibrio medido con robots, no con personas, en partidas de 3 minutos y 5 segundos de ventaja: derriba en 17 de 36 con el pueblo limpio, 6 de 24 con algún coche y 12 de 36 con muchos. Pocas partidas: sirve de orientación.
+- Coches aparcados: 14 en el nivel medio y 40 en el alto, sacados a suertes entre 193 sitios de 27 calles donde cabe un coche y queda paso para una bici. **No se ha mirado si alguno tapa una puerta o una cochera.**
+- Sin comprobar: el sonido, el juego en un móvil de verdad y la partida entre dos aparatos por internet.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

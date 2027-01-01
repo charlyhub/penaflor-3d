@@ -2,6 +2,8 @@
 import { hazSuelo } from './suelo.js'
 import { hazSolido } from './solido.js'
 import { aparte, hazCosas } from './cosas.js'
+let pueblo = null
+export const puebloEntero = M => pueblo ??= prestado(M, null)      // uno solo para el tractor y las bicis
 export function prestado(M, pista, pretiles = []) {
   // sin pista: el pueblo entero, para el tractor a tamano real
   const fuera = aparte(M.MU, !pista), xs = pista?.map(p => p[0]), zs = pista?.map(p => p[1]), S = !pista ? hazSuelo(M.MU, M.H, [-150, 250, -160, 220], null, .25, fuera) : hazSuelo(M.MU, M.H, [Math.min(...xs) - 14, Math.max(...xs) + 14, Math.min(...zs) - 14, Math.max(...zs) + 14], pista, .2, fuera), extra = [], ramp = [], caja = pista ? [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10] : [-150, 250, -160, 220], MAC = pista ? hazSolido(M.MU, S.real, caja, pista, .05, .07, .31, fuera) : hazSolido(M.MU, S.real, caja, null, .1, .36, 2.2, fuera)

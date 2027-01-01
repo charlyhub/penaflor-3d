@@ -11,8 +11,8 @@ Reparte las posiciones entre los jugadores de cada sala. Funciona en el plan gra
 
 ## Enlaces
 - Para crear salas: `https://charlyhub.github.io/penaflor-3d/#amigos=TU_CLAVE`. No la escribas en ningún archivo del proyecto: el repositorio es público.
-- Para entrar en una sala basta el enlace que se manda desde ella, `#sala=CODIGO`.
+- Para entrar en una sala basta el enlace que se manda desde ella, `#sala=CODIGO`; en «Pillar en bici», `#pillar=CODIGO`.
 - Para cerrar el paso a quien tenga la clave, cámbiala en el paso 4.
 
 ## Probarlo en el ordenador
-`wrangler dev` con `CLAVE=prueba` en `.dev.vars`, y `node prueba.mjs`.
+`wrangler dev` con `CLAVE=prueba` en `.dev.vars`, y `node prueba.mjs` (carreras) o `node prueba-pillar.mjs` (pillar en bici).
