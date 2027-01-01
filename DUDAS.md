@@ -615,6 +615,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - El robot no toca el timbre. Su habilidad es una sola, a ojo; la dificultad que se elige es la de los coches aparcados.
 - Por dónde cabe una bici va ya medido en `src/bici/plano.json`. **Si cambian casas, calles o mobiliario hay que repetir `herramientas/15_plano_robot.cjs`**; si no, el robot puede atascarse.
 
+## Versión 75 · ciclistas y bicis más realistas, y gritos
+
+- Las tres bicis, quien las lleva y el manillar que se ve desde la propia están dibujados de nuevo: cuadros de tubos ovalados, frenos de disco, llantas, horquilla con suspensión en la BTT, cascos con rejillas, gafas, guantes y ropa distinta en cada una. Siguen siendo diseños propios, sin marcas, y las medidas son a ojo.
+- No cambian las velocidades, los giros ni los choques: solo el dibujo y el sonido.
+- El color de la ropa sigue diciendo quién es quién: rojo, el que persigue; amarillo, el que huye.
+- El que huye grita asustado cuando el otro se le acerca a menos de 7 metros sin paredes en medio, y no vuelve a hacerlo hasta que se separan más de 10 metros o pasan 7 segundos. También grita con cada golpe y al caer. Lo oyen los dos, por el lado por el que va, y se le ve abrir la boca.
+- Los gritos están hechos por código, no son grabaciones. **Sin escuchar por nadie todavía**: solo se ha mirado su dibujo (tono, volumen y duración).
+- La otra bici pesa unas tres veces más que antes de dibujar (unos 43.000 triángulos, de 550.000 a 800.000 que tiene la calle entera). **Sin probar en un móvil de verdad.**
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
