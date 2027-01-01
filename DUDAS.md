@@ -621,7 +621,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - No cambian las velocidades, los giros ni los choques: solo el dibujo y el sonido.
 - El color de la ropa sigue diciendo quién es quién: rojo, el que persigue; amarillo, el que huye.
 - El que huye grita asustado cuando el otro se le acerca a menos de 7 metros sin paredes en medio, y no vuelve a hacerlo hasta que se separan más de 10 metros o pasan 7 segundos. También grita con cada golpe y al caer. Lo oyen los dos, por el lado por el que va, y se le ve abrir la boca.
-- Los gritos están hechos por código, no son grabaciones. **Sin escuchar por nadie todavía**: solo se ha mirado su dibujo (tono, volumen y duración).
+- Los gritos de esta versión estaban hechos por código; en la 77 se cambiaron por grabaciones.
 - La otra bici pesa unas tres veces más que antes de dibujar (unos 43.000 triángulos, de 550.000 a 800.000 que tiene la calle entera). **Sin probar en un móvil de verdad.**
 
 ## Versión 76 · texturas, suelo y chimeneas
@@ -633,6 +633,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Fallos arreglados**: crecía hierba en mitad de la calzada en la ronda del este; las persianas parecían escamas; el rojo de los tejados se corría al suelo de al lado; la sillería de la iglesia se repetía a cuadros; los claros del campo salían amarillos y borrosos.
 - Trabajo por imagen medido en cinco puntos contra la 74: entre un 3 % menos y un 8 % más, sin tarjeta gráfica. La descarga crece 0,4 MB. **Sin comprobar en un móvil de verdad.**
 - No se han movido casas, calles ni mobiliario: valen los circuitos, los récords y el plano del robot.
+
+## Versión 77 · gritos grabados
+
+- Los gritos hechos por ordenador de la versión 75 no gustaron. Ahora son grabaciones de personas, de uso libre: cinco de susto, tres de golpe y una de caída, que se van turnando. De dónde salen está en `FUENTES.md`.
+- Los trozos se han escogido mirando su dibujo (tono, volumen y duración), sin poder escucharlos. Alguno va un poco más agudo o más grave que el original, para que parezcan de la misma edad.
+- Cuándo se grita no cambia. Un grito nuevo corta al anterior.
 
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
