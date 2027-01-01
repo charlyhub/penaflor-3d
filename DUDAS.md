@@ -593,6 +593,13 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Para verlos hay que dibujar el pueblo otra vez, en pequeño, cada dos cuadros en el ordenador y cada tres en el móvil (cada cinco si va justo). **No se ha comprobado cómo va en un móvil de verdad.**
 - Quien persigue corre un 8 % más con la misma bici, con sprint y sin él. Con robots, 3 minutos y 5 segundos de ventaja, derriba en 21 de 36 con el pueblo limpio (antes 17 de 36), 14 de 24 con algún coche (antes 6 de 24) y 21 de 36 con muchos (antes 12 de 36).
 
+## Versión 72 · turbo del dron
+
+- Mientras se mantiene pulsado, el dron vuela dos veces y media más deprisa: hasta 162 km/h en alto (sin turbo, 65). También sube y baja el doble de rápido. No se gasta. La velocidad es a ojo, de juego.
+- En el ordenador, con la tecla Mayúsculas, que antes lo aceleraba menos (1,7 veces). En el móvil, con el botón «Turbo»: solo, va hacia delante, y arrastrando ese mismo dedo se gira.
+- Con el turbo la vista se abre un poco, salvo si el aparato pide menos movimiento.
+- **Sin comprobar** en un móvil de verdad: el tacto del botón y la fluidez a esa velocidad.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
