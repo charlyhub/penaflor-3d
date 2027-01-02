@@ -640,6 +640,16 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los trozos se han escogido mirando su dibujo (tono, volumen y duración), sin poder escucharlos. Alguno va un poco más agudo o más grave que el original, para que parezcan de la misma edad.
 - Cuándo se grita no cambia. Un grito nuevo corta al anterior.
 
+## Versión 78 · segunda vuelta de texturas
+
+- **Muros de piedra** dibujados otra vez mirando las fotos del vecino de la Ronda de Sanchuelo: mortero claro, ancho y a ras, que tapa parte de las piedras; piedras más planas y del mismo tono que el mortero. El mismo dibujo sirve para todas las paredes de mampostería del pueblo: **la colocación de cada piedra es inventada**.
+- **Césped** de la plaza, setos y prados: textura propia de briznas, con zonas más secas puestas al azar.
+- **Ladrillo**: cada ladrillo lleva su tono, al azar, para que la pared no se repita.
+- **Suelo de goma de los columpios**: granulado, sin las grietas del cemento que llevaba por error.
+- **Grietas de los revocos** más finas y quebradas (siguen siendo inventadas, ver versión 76), y revoco con menos bulto.
+- **Fallo arreglado**: suelos y paredes compartían sin querer el mismo retoque de color, así que a unos u otros les faltaba el suyo (`userData.tipo`, en `src/materiales.js`).
+- No se han movido casas, calles ni mobiliario: valen los circuitos, los récords y el plano del robot.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.

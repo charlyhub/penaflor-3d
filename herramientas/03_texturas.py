@@ -44,12 +44,12 @@ def mamposte(sem):
         a=(r.random()-.5)*.9; dx=(wx-px*N+N/2)%N-N/2; dy=(wy-py*N+N/2)%N-N/2; u=dx*np.cos(a)+dy*np.sin(a); v=(dy*np.cos(a)-dx*np.sin(a))*(1.2+.5*r.random()); p=2.4+1.6*r.random()
         d=(np.abs(u)**p+np.abs(v)**p)**(1/p)-rad*N; m=d<d1; d2=np.where(m,d1,np.minimum(d2,d)); k=np.where(m,q,k); d1=np.where(m,d,d1)
     return d1,d2,k,len(T)
-d1,d2,k,n=mamposte(11); b=np.minimum(-d1+13,(d2-d1)*.5+1)+(ruido(4,40,12)-.5)*8-np.clip((ruido(4,5,15)-.58)*60,0,6); m=np.clip((b-3)/3.5,0,1); lomo=np.clip((b-3)/24,0,1)**.55; fib=ruido(4,90,13); r=np.random.default_rng(5)
-pal=np.array([[214,200,170],[190,178,156],[228,217,194],[166,157,140],[208,186,146],[178,166,146],[218,202,168]],np.float32)
-ton=pal[r.integers(0,len(pal),n)]*(.84+.2*r.random((n,1)))
-ton2=np.roll(ton,3,0)[k]; mz=np.clip((ruido(4,14,14)-.45)*3,0,1)[...,None]*.5; col=(ton[k]*(1-mz)+ton2*mz)*(.72+.32*grano[...,None]+.2*fib[...,None])*(.9+.14*lomo[...,None]); som=np.clip((b+5)/8,0,1); jun=C(200,188,165)*(.78+.24*grano[...,None]+.16*fib[...,None])*(1-.2*som[...,None])
-liq=np.clip((ruido(5,11,17)-.56)*5,0,1)*np.clip(ruido(3,170,18)*2.4-1,0,1)
-guarda('piedra',(col*m[...,None]+jun*(1-m[...,None]))*(1-.3*liq[...,None]),(m**.7*.4+lomo*.75)*(1+.35*r.random(n)[k])+grano*.45+fib*.3,4.2*K,80)
+d1,d2,k,n=mamposte(11); tapa=np.clip((ruido(5,6,19)-.52)*46,0,17); b=np.minimum(-d1+13,(d2-d1)*.5+1)+(ruido(4,30,12)-.5)*13-np.clip((ruido(4,5,15)-.58)*60,0,6)-tapa; m=np.clip((b-5.5)/3,0,1); lomo=np.clip((b-4)/20,0,1)**.5; fib=ruido(4,90,13); r=np.random.default_rng(5)
+pal=np.array([[216,203,176],[196,186,166],[230,221,202],[178,171,156],[212,190,150],[190,178,158],[220,206,176]],np.float32)
+ton=pal[r.integers(0,len(pal),n)]*(.86+.18*r.random((n,1))); pla=np.clip((ruido(4,26,20)-.5)*6,-1,1)               # caras partidas: planos de luz dentro de cada piedra
+ton2=np.roll(ton,3,0)[k]; mz=np.clip((ruido(4,14,14)-.45)*3,0,1)[...,None]*.5; col=(ton[k]*(1-mz)+ton2*mz)*(.93+.24*grano[...,None]+.1*fib[...,None])*(.95+.05*pla[...,None])*(.9+.12*lomo[...,None]); som=np.clip(np.roll(np.roll(m,3,0),2,1)-m,0,1); jun=C(232,221,198)*(.84+.18*grano[...,None]+.1*fib[...,None])*(1-.26*som[...,None])      # mortero claro y ancho, a ras de las piedras
+liq=np.clip((ruido(5,9,17)-.52)*5,0,1)*np.clip(ruido(3,150,18)*2.6-1,0,1); pobl=np.clip((ruido(3,170,22)-.66)*8,0,1)
+guarda('piedra',(col*m[...,None]+jun*(1-m[...,None]))*(1-.3*liq[...,None])*(1-.3*pobl[...,None]),(m**.7*.3+lomo*.5)*(1+.35*r.random(n)[k])+pla*.16*m+grano*.45+fib*.16-pobl*.25,4*K,70)
 # hiladas (silleria y ladrillo)
 def hiladas(nf,largo,junta,sem,var):
     r=np.random.default_rng(sem); fila=(yy*nf/N).astype(int)%nf; fy=(yy*nf/N)%1; al=N/nf
@@ -107,6 +107,14 @@ chi=cv2.GaussianBlur(chi,(0,0),.8); hue=np.clip(1-ga*1.9,0,1)
 base=C(160,142,112)*(.5+.34*ga[...,None]+.26*sa[...,None]+.3*ar[...,None]); base=base*(1-chi[...,None])+C(206,196,174)*tc[...,None]*(.8+.3*ga[...,None])*chi[...,None]; som=np.clip(np.roll(np.roll(chi,2,0),2,1)-chi,0,1); base*=1-.4*som[...,None]; base=base*(1-paj[...,None]*.8)+C(208,188,140)*paj[...,None]*.8
 guarda('tierra',base,ga*.9+ar*.55+chi*1.2+paj*.5+sa*.8,2.6,72)
 N=N0; yy,xx=np.mgrid[0:N,0:N].astype(np.float32)
+# cesped segado: briznas cortas cruzadas, mas claras las de arriba, con alguna seca
+cs=np.zeros((N,N,3),np.float32)+C(70,88,44); al=np.zeros((N,N),np.float32); cl=ruido(4,5,120); r=np.random.default_rng(121)
+for i in range(21000):
+    x,y=r.random(2)*N; l=5+9*r.random(); g=r.random()*6.283; z=(i/21000)**.8; se=r.random()<.05+.16*max(0,cl[int(y),int(x)]-.55)
+    t=(C(186,176,112) if se else C(134,160,82)+(r.random()-.5)*C(44,26,22))*(.5+.62*z); dx=np.cos(g)*l; dy=np.sin(g)*l
+    def d(a,b): p0=(int(a*8),int(b*8)); p1=(int((a+dx)*8),int((b+dy)*8)); cv2.line(cs,p0,p1,t.tolist(),1,cv2.LINE_AA,3); cv2.line(al,p0,p1,float(z),1,cv2.LINE_AA,3)
+    enrolla(d,x,y,16)
+guarda('cesped',cs*(.9+.2*cl[...,None]),al*1.1,1.9,62)
 # madera (tablas verticales) y chapa
 tb=(xx*6/N).astype(int); v=cv2.resize(np.random.default_rng(10).random((12,N),np.float32),(N,N)); v=cv2.GaussianBlur(v,(0,0),1); jt=np.clip(np.minimum((xx*6/N)%1,1-(xx*6/N)%1)*N/6/3,0,1)
 guarda('madera',C(214,206,198)*(.62+.45*v[...,None])*(.4+.6*jt[...,None])*(.92+.14*np.random.default_rng(11).random(6)[tb][...,None]),v*.8+jt*1.2,2.4)
