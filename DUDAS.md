@@ -662,3 +662,12 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
+
+## Versión 80 · cuatro bicis y cuatro ciclistas
+
+- Entre dos jugadores con el servidor nuevo en este equipo: cada uno ve la bici y el ciclista del otro, y la fuerza baja igual en los dos. Falta entre dos móviles de verdad.
+- En «Pillar en bici» se eligen por separado el ciclista (chaval, chavala, señor y señora) y la bici (de paseo, con cambios, BTT y antigua). El ciclista solo cambia el aspecto y lo agudo de los gritos. Son diseños propios, sin marcas ni parecido buscado con nadie; las medidas son a ojo.
+- La bici antigua pierde el 40 % de la fuerza que perdería otra en cada choque, y frena la mitad al dar con una pared. Entre dos robots, huyendo de la bici con cambios durante 3 minutos, la derribaron en 17 de 24 partidas, con 9 a 16 choques (las otras caen con 3 a 5). Con personas está **sin comprobar**.
+- El servidor de las salas lleva la misma cuenta (`AGUANTA` en `servidor/src/pillar.js`): si cambia en `fisica.js`, hay que cambiarla allí. Con un servidor anterior, la bici antigua y el ciclista no se pueden usar entre dos.
+- Los gritos son los mismos de la 77, más graves para el señor. No hay grabaciones propias de gente mayor.
+- La otra bici pesa ahora unos 70.000 a 80.000 triángulos (antes, unos 43.000). **Sin probar en un móvil de verdad.**

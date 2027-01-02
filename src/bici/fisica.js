@@ -1,10 +1,12 @@
-// Las tres bicis de «Pillar en bici» y como se mueven. A paso fijo; no dibuja ni sabe de pantallas
+// Las cuatro bicis de «Pillar en bici» y como se mueven. A paso fijo; no dibuja ni sabe de pantallas
 export const DT = 1 / 60, ZONA = [-146, 246, -156, 216]      // ZONA: hasta donde se juega, x y z de three.js
 // tope: m/s sin sprint; acel: lo que arranca; giro: cuanto gira; bordillo: parte de la velocidad que pierde en uno normal (12 cm)
+// aguanta: parte de la fuerza que le quita cada choque del otro (el servidor lleva la misma cuenta); muro: parte de lo que frena al dar con una pared o una cosa
 export const BICIS = [
-  { id: 'paseo', nombre: 'De paseo', lema: 'Vale para todo', tope: 8.4, acel: 3.2, giro: 1, bordillo: .38, ficha: [.72, .8, .68, .55] },
-  { id: 'cambios', nombre: 'Con cambios', lema: 'La que más corre, pero tarda en coger velocidad', tope: 10.4, acel: 2.4, giro: .92, bordillo: .5, ficha: [1, .42, .5, .25] },
-  { id: 'btt', nombre: 'BTT', lema: 'Gira mejor y los bordillos apenas la frenan', tope: 7.8, acel: 3.2, giro: 1.25, bordillo: .1, ficha: [.62, .84, 1, 1] }
+  { id: 'paseo', nombre: 'De paseo', lema: 'Vale para todo', tope: 8.4, acel: 3.2, giro: 1, bordillo: .38, ficha: [.72, .8, .68, .55, .5] },
+  { id: 'cambios', nombre: 'Con cambios', lema: 'La que más corre, pero tarda en coger velocidad', tope: 10.4, acel: 2.4, giro: .92, bordillo: .5, ficha: [1, .42, .5, .25, .5] },
+  { id: 'btt', nombre: 'BTT', lema: 'Gira mejor y los bordillos apenas la frenan', tope: 7.8, acel: 3.2, giro: 1.25, bordillo: .1, ficha: [.62, .84, 1, 1, .5] },
+  { id: 'antigua', nombre: 'Antigua', lema: 'De hierro: pesa mucho, pero los golpes le hacen menos de la mitad', tope: 8.15, acel: 2.7, giro: .98, bordillo: .3, aguanta: .4, muro: .5, ficha: [.68, .55, .64, .65, 1] }
 ]
 export const BICI = id => BICIS.find(b => b.id === id) || BICIS[0]
 // quien persigue corre un poco mas con la misma bici, con sprint y sin el
@@ -37,7 +39,7 @@ export class Bici {
     for (const d of [DEL, DET]) { const x = this.x - s * d, z = this.z - c * d; t.x = x; t.z = z; t.y = m.suelo(this.x, this.z) + .1; if (m.empuja(t, R) > 1e-5) { const a = t.x - x, b = t.z - z; this.x += a; this.z += b; ex += a; ez += b; this.g += lim((-c * a + s * b) * d * 1.1, -.05, .05) } }
     const C = this.caja, x = lim(this.x, C[0], C[1]), z = lim(this.z, C[2], C[3]); this.fuera -= dt; if (x !== this.x || z !== this.z) { ex += x - this.x; ez += z - this.z; this.x = x; this.z = z; if (this.fuera <= 0) { this.fuera = 3; this.suceso('limite', 1) } }
     const l = Math.hypot(ex, ez); this.golpe -= dt
-    if (l > 1e-5) { const n = (s * ex + c * ez) / l * Math.sign(v || 1), k = n * Math.abs(v); if (k > .25) { if (k > .9 && this.golpe <= 0) { this.suceso('golpe', k); this.golpe = .4; v *= 1 - Math.min(.9, .45 + n * .5) } else v *= 1 - Math.min(.5, n * 9 * dt) } else if (Math.abs(v) > 3) v *= 1 - 1.5 * dt }
+    if (l > 1e-5) { const n = (s * ex + c * ez) / l * Math.sign(v || 1), k = n * Math.abs(v); if (k > .25) { if (k > .9 && this.golpe <= 0) { this.suceso('golpe', k); this.golpe = .4; v *= 1 - Math.min(.9, .45 + n * .5) * (T.muro || 1) } else v *= 1 - Math.min(.5, n * 9 * dt) } else if (Math.abs(v) > 3) v *= 1 - 1.5 * dt }
     if (!m.dentro(this.x, this.z, this.y)) { [this.x, this.z, this.g] = this.bueno; v *= .2 } else this.bueno = [this.x, this.z, this.g]
     // ---- bordillos: la rueda de delante es la que los nota ----
     const hd = this.alto(DEL), sube = hd - this.hd; this.salto -= dt
@@ -56,5 +58,5 @@ export function separa(a, b) {
 }
 export const CHOQUE = .5
 // la fuerza del que huye va de 100 a 0. Cada choque quita segun lo deprisa que se le echa encima el otro (m/s); el servidor hace la misma cuenta. tregua: segundos entre choque y choque
-export const GOLPE = { base: 10, porV: 9, max: 60, tregua: 1.2, rebota: .6, frena: .85, sprint: .3 }, quita = v => Math.round(Math.min(GOLPE.max, GOLPE.base + GOLPE.porV * Math.max(0, v)))
+export const GOLPE = { base: 10, porV: 9, max: 60, tregua: 1.2, rebota: .6, frena: .85, sprint: .3 }, quita = (v, id) => Math.round(Math.min(GOLPE.max, GOLPE.base + GOLPE.porV * Math.max(0, v)) * (BICI(id).aguanta || 1))
 export const embiste = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, V = o => (-Math.sin(o.g) * dx - Math.cos(o.g) * dz) / d * (o.v || 0); return Math.max(0, V(a) - V(b)) }
