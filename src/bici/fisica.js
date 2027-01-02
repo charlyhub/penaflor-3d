@@ -10,7 +10,9 @@ export const BICIS = [
 ]
 export const BICI = id => BICIS.find(b => b.id === id) || BICIS[0]
 // quien persigue corre un poco mas con la misma bici, con sprint y sin el
-export const PERSIGUE = 1.08, bicide = (id, papel) => papel === 'persigue' ? { ...BICI(id), tope: BICI(id).tope * PERSIGUE } : BICI(id)
+export const PERSIGUE = 1.08
+// cuando son varios a por uno, cada uno corre un poco menos y quita menos: [cuanto corre, parte de la fuerza que quita], por cuantos persiguen (el servidor lleva la misma cuenta)
+export const CONTRA = [, [PERSIGUE, 1], [1.04, .6], [1.02, .45]], bicide = (id, papel, n = 1) => papel === 'persigue' ? { ...BICI(id), tope: BICI(id).tope * (CONTRA[n] || CONTRA[1])[0] } : BICI(id)
 export const SPRINT = { corre: 1.25, tira: 1.9, dura: 5, recarga: 18 }      // dura: segundos seguidos hasta gastarlo; recarga: lo que tarda en volver a llenarse
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, R = .3, DEL = .5, DET = -.42      // un circulo en cada rueda
 export class Bici {
@@ -58,5 +60,5 @@ export function separa(a, b) {
 }
 export const CHOQUE = .5
 // la fuerza del que huye va de 100 a 0. Cada choque quita segun lo deprisa que se le echa encima el otro (m/s); el servidor hace la misma cuenta. tregua: segundos entre choque y choque
-export const GOLPE = { base: 10, porV: 9, max: 60, tregua: 1.2, rebota: .6, frena: .85, sprint: .3 }, quita = (v, id) => Math.round(Math.min(GOLPE.max, GOLPE.base + GOLPE.porV * Math.max(0, v)) * (BICI(id).aguanta || 1))
+export const GOLPE = { base: 10, porV: 9, max: 60, tregua: 1.2, rebota: .6, frena: .85, sprint: .3 }, quita = (v, id, n = 1) => Math.round(Math.min(GOLPE.max, GOLPE.base + GOLPE.porV * Math.max(0, v)) * (BICI(id).aguanta || 1) * (CONTRA[n] || CONTRA[1])[1])
 export const embiste = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, V = o => (-Math.sin(o.g) * dx - Math.cos(o.g) * dz) / d * (o.v || 0); return Math.max(0, V(a) - V(b)) }
