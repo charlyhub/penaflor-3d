@@ -672,7 +672,7 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - Los gritos son los mismos de la 77, más graves para el señor. No hay grabaciones propias de gente mayor.
 - La otra bici pesa ahora unos 70.000 a 80.000 triángulos (antes, unos 43.000). **Sin probar en un móvil de verdad.**
 
-## Pillar en bici: hasta tres perseguidores, el recorrido y los vehículos aparcados (ensayo del 02-01-2027)
+## Versión 81 · hasta tres perseguidores, el recorrido y los vehículos aparcados
 
 - **Cuántos juegan:** de dos a cuatro. Uno huye y los demás persiguen; los que falten pueden ser robots, que mueve el aparato de quien lleva la sala. Si se va, los sigue moviendo otro.
 - **Equilibrio, medido con partidas entre robots de 3 minutos:** uno contra uno pillan 20 de 32; dos contra uno, 15 de 20; tres contra uno, 12 de 16. Para eso, cuando son dos corren un 4 % más que el que huye y cada golpe quita el 60 %; cuando son tres, un 2 % y el 45 %. Son números elegidos probando, no salen de ninguna fuente. Con personas está sin comprobar.
