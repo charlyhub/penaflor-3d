@@ -650,6 +650,15 @@ Aquí se apunta todo lo que no se ve en ninguna fuente y se ha hecho sencillo.
 - **Fallo arreglado**: suelos y paredes compartían sin querer el mismo retoque de color, así que a unos u otros les faltaba el suyo (`userData.tipo`, en `src/materiales.js`).
 - No se han movido casas, calles ni mobiliario: valen los circuitos, los récords y el plano del robot.
 
+## Versión 79 · menús de los juegos
+
+- **Menús previos, pausa y salas de amigos** con los colores de la portada (oscuro y amarillo). «Zona de juegos», cada juego con su dibujo, que se repite en la cabecera de su menú.
+- **Los mismos dibujos en el menú y en el juego**: están una sola vez, en `src/carreras/iconos.js`, y de ahí salen los botones de durante el juego, los del menú y los de la pausa. Para cambiar uno, se cambia ahí.
+- En el menú se enseñan los botones del juego en el mismo orden. **Cámara y sonido (y «Desde arriba» en A la meta) se pueden dejar elegidos antes de empezar**; los demás solo se presentan.
+- Pillar en bici: persecutor, dificultad, minutos y ventaja se eligen con botones a la vista en lugar de listas desplegables.
+- **Fallos arreglados**: el altavoz perdía las ondas al soltar los mandos y dejaba de distinguirse si había sonido; en A la meta, un tirón con el menú abierto dejaba la partida en pausa al empezar; el motor ya no suena con ese menú abierto.
+- Sin comprobar en un teléfono real.
+
 ## Dónde está publicado
 - Desde el 27-12-2026: https://charlyhub.github.io/penaflor-3d/ (repositorio charlyhub/penaflor-3d; la página sale de la rama `gh-pages`).
 - https://penaflor-de-hornija.netlify.app solo redirige a la anterior, con los retos incluidos.
